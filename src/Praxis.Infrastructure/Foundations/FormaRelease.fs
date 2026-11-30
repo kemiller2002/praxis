@@ -262,6 +262,34 @@ module FormaMarkup =
     let faultBanner (message: string) (reference: string) =
         $"<main id=\"main\" tabindex=\"-1\"><aside class=\"forma-alert forma-fault-banner\" role=\"alert\" data-forma-intent=\"banner\" data-forma-severity=\"error\" aria-labelledby=\"fault-title\"><div class=\"forma-alert__icon forma-fault-banner__marker\" aria-hidden=\"true\">!</div><div class=\"forma-fault-banner__body\"><p class=\"forma-fault__severity\">Error</p><h1 class=\"forma-alert__title\" id=\"fault-title\">Something went wrong</h1><p>{escape message}</p><p class=\"forma-fault-reference\">Reference <code>{escape reference}</code></p></div></aside></main>"
 
+    // Forma composition for the web interface, the hub and the execution
+    // pages (visual-engineering/UI-LAYOUT-INTERACTION@1.0.0 ULI-L01/L02/L04/
+    // L09): fields stack label-above-control with Forma's rhythm, every
+    // action has one Forma button geometry, and every data-grid cell names
+    // its column so the stacked mobile grid keeps each value beside its label.
+
+    /// A labelled Forma field around `control`, whose id is `id`.
+    let formField (id: string) (label: string) (control: string) =
+        $"<div class=\"forma-field\"><label class=\"forma-field__label\" for=\"{escape id}\">{escape label}</label>{control}</div>"
+
+    /// Children separated by Forma's stack rhythm.
+    let stack (children: string list) = "<div class=\"forma-stack\">" + String.concat "\n" children + "</div>"
+
+    /// A form's related actions in one Forma action row.
+    let actions (children: string list) = "<div class=\"forma-actions\">" + String.concat " " children + "</div>"
+
+    /// A submit button with Forma's button geometry.
+    let submit (label: string) = $"<button type=\"submit\" class=\"forma-button\">{escape label}</button>"
+
+    /// The form's primary submit button.
+    let primarySubmit (label: string) = $"<button type=\"submit\" class=\"forma-button\" data-forma-variant=\"primary\">{escape label}</button>"
+
+    /// A data-grid cell that names its column (shown when the grid stacks).
+    let cell (column: string) (content: string) = $"<td data-label=\"{escape column}\">{content}</td>"
+
+    /// Several inline items as one cell item.
+    let cluster (content: string) = $"<span class=\"forma-cluster\">{content}</span>"
+
     /// The document shell every page uses: Forma first, then the Echelon
     /// theme, then the project's optional override stylesheet, a skip link and
     /// Forma's site typography.
@@ -273,8 +301,11 @@ module FormaMarkup =
     [<Literal>]
     let HtmlOpen = "<html lang=\"en\" data-forma-brand=\"" + EchelonThemePin.Brand + "\">"
 
+    /// `forma-site__main` gives the page Forma's inline gutter and block
+    /// rhythm at every width (UI-LAYOUT-INTERACTION ULI-L05/L09);
+    /// `forma-container` keeps the standard reading width inside it.
     [<Literal>]
-    let BodyOpen = "<body class=\"forma-site\"><a class=\"forma-skip-link\" href=\"#main\">Skip to main content</a><div class=\"forma-container\">"
+    let BodyOpen = "<body class=\"forma-site\"><a class=\"forma-skip-link\" href=\"#main\">Skip to main content</a><div class=\"forma-site__main\"><div class=\"forma-container\">"
 
     [<Literal>]
-    let BodyClose = "</div></body>"
+    let BodyClose = "</div></div></body>"

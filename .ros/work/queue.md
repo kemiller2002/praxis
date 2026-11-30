@@ -31,6 +31,7 @@
 | GH-234 | GH-234 | complete |  |  |
 | GH-235 | GH-235 | active |  |  |
 | GH-242 | GH-242 | complete |  |  |
+| GH-260 | Assess and adopt universal UI layout/action conformance (UI-LAYOUT-INTERACTION@1.0.0) for Praxis web, hub and public site (#260) | complete | ui-conformance, gh-260 | high |
 | GH-268 | Fix grant-draft cohort decision validation | complete |  | high |
 | GH-80 | Support auditable post-commit work-item attribution reconciliation (#80) | complete | attribution, reconciliation, provenance | high |
 | GH-84 | GH-84 | abandoned |  |  |
@@ -397,6 +398,7 @@
 | WI-0119 | Record owner acceptance (2026-11-27) of RQ-ROS-2026-6C17, 0863, 6D60 | complete |  | medium |
 | WI-0120 | PRX-VER-ADV-001: completion evidence must resolve inside the repository (revival of #303) | captured |  | medium |
 | WI-0121 | PRX-LEARN-001: governed improvement proposals domain contract (revival of #302; recaptured after WI-0120 collided with #303's revival) | captured |  | medium |
+| WI-0122 | Re-baseline GH-260 UI conformance on Forma 1.0.1 + Echelon theme after merging main, and fix the ui-conformance CI failure (queue-nav-queue) | complete |  | medium |
 | WI-ACTIVE | Active item | abandoned |  | medium |
 | WI-READY | Ready item | abandoned |  | medium |
 | WI-UPSTREAM-SYNC-20261001 | Add elapsed-time upstream synchronization policy and drift reporting | complete | governance, git, agents | high |
