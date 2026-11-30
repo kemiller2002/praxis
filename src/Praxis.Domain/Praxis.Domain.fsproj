@@ -141,5 +141,6 @@
     <Compile Include="Governance/IntegrationAudit.fs" />
     <Compile Include="Governance/TestExecution.fs" />
     <Compile Include="Governance/AuthorityDiagnostics.fs" />
+    <Compile Include="Learning/ImprovementProposal.fs" />
   </ItemGroup>
 </Project>

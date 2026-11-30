@@ -206,6 +206,7 @@
     <Compile Include="AttestedCompletionTests.fs" />
     <Compile Include="AutonomyTests.fs" />
     <Compile Include="GovernanceTests.fs" />
+    <Compile Include="ImprovementProposalTests.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
   <ItemGroup>

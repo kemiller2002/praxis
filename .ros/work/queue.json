@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "repository": "repository-operating-system",
-  "nextSeq": 121,
+  "nextSeq": 122,
   "items": [
     {
       "id": "WI-0001",
@@ -7462,6 +7462,27 @@
       "attachments": [],
       "createdAt": "2026-11-30T08:14:48.328Z",
       "updatedAt": "2026-11-30T08:14:48.328Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0121",
+      "title": "PRX-LEARN-001: governed improvement proposals domain contract (revival of #302; recaptured after WI-0120 collided with #303's revival)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-11-30T09:27:44.046Z",
+      "updatedAt": "2026-11-30T09:27:44.046Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
