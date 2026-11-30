@@ -30,7 +30,7 @@ let private revision () =
 
 let private notes =
     "Measured by tests/UiConformance.Tests (F#, Chrome DevTools Protocol; a native port of @echelon-foundry/forma-conformance 0.1.0 at "
-    + "kemiller2002/forma 6c71725, because Praxis may own no Node/Playwright tooling: RQ-ROS-2026-A024). Scope: praxis web serve "
+    + "kemiller2002/forma f37be16, because Praxis may own no Node/Playwright tooling: RQ-ROS-2026-A024). Scope: praxis web serve "
     + "(queue, item, validation, execution pages), praxis hub serve, and the public site. The praxis CLI's terminal output is not a "
     + "browser surface and is not-applicable to this standard. Actions run at 1280 CSS px; layout is measured at 320/390/768/1280 "
     + "and at 200% default text (390, 1280)."

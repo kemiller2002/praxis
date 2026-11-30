@@ -119,7 +119,7 @@ module SiteSurface =
           "site-footer-source", "Source on GitHub", Some(navigation "Project"), github
           "site-footer-releases", "Releases", Some(navigation "Project"), github + "/releases"
           "site-footer-issues", "Issues", Some(navigation "Project"), github + "/issues"
-          "site-footer-license", "MIT License", Some(navigation "Project"), github + "/blob/main/LICENSE"
+          "site-footer-license", "PolyForm Noncommercial 1.0.0", Some(navigation "Project"), github + "/blob/main/LICENSE"
           "site-footer-page-source", "Source for this page", Some(navigation "Project"), github + "/tree/main/site" ]
 
     let private scoped (scope: Target option) (target: Target) =

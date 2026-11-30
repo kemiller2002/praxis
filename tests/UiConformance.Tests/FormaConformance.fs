@@ -3,7 +3,8 @@ namespace Praxis.UiConformance
 // Native F# port of the pure evaluation layer of
 // @echelon-foundry/forma-conformance 0.1.0
 //   source: kemiller2002/forma packages/conformance/src/evaluate.mjs
-//   commit: 6c71725a927187cacd6c6fc318bf266a21bbbdf8 (Forma PR #158, unpublished)
+//   commit: f37be1661c13670ccf38746b14e2783624bfdeca (merge of Forma PR #158; evaluate.mjs is
+//   byte-identical to the PR's 6c71725 that this file was first ported from)
 //
 // Why a port and not a verbatim copy: Praxis's own repository owns no
 // JavaScript, TypeScript, npm or Node tooling (RQ-ROS-2026-A024, enforced by

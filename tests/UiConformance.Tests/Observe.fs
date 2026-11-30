@@ -3,7 +3,8 @@ namespace Praxis.UiConformance
 // Native F# counterpart of the browser adapter layer of
 // @echelon-foundry/forma-conformance 0.1.0
 //   source: kemiller2002/forma packages/conformance/src/index.mjs
-//   commit: 6c71725a927187cacd6c6fc318bf266a21bbbdf8 (Forma PR #158, unpublished)
+//   commit: f37be1661c13670ccf38746b14e2783624bfdeca (merge of Forma PR #158; evaluate.mjs is
+//   unchanged from the PR's 6c71725, index.mjs adds the activation path below)
 //
 // The module drives Playwright; Praxis may not (RQ-ROS-2026-A024), so this
 // adapter observes the same things over the Chrome DevTools Protocol with the
@@ -305,15 +306,36 @@ module Observe =
             | Some _ when (call page one "function() { return Boolean(this.closest('[inert]')); }" []).GetValue<bool>() -> Error "action control is inert"
             | Some _ -> Ok one
 
-    /// Focus as a keyboard user reaches it, then a real pointer activation at
-    /// the element's current box (computed, never a hardcoded coordinate).
-    let activate (page: BrowserPage) (element: Element) =
-        page.Send("DOM.focus", Cdp.args [ "backendNodeId", Cdp.num element.Backend ]) |> ignore
+    // forma-conformance 0.1.0 at f37be16 (PR #158 CI fix f9e29cd): the user's
+    // real activation path. A control a pointer can hit (itself or its own
+    // <label>) is clicked with no programmatic focus first, because focus has
+    // effects of its own. A control a pointer cannot hit but that its own
+    // focus moves into view (a skip link) is activated from the keyboard:
+    // Enter for links, Space otherwise. A control still covered after focus
+    // is clicked anyway, so the interception is reported as the defect it is.
+
+    /// Scrolls the control into view instantly (a smooth scroll would still
+    /// be moving when read) and reports whether its centre hits it.
+    let private hittableDeclaration =
+        "function() { this.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'instant' }); "
+        + "const r = this.getBoundingClientRect(); const x = r.left + r.width / 2; const y = r.top + r.height / 2; "
+        + "if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) return false; "
+        + "const hit = this.ownerDocument.elementFromPoint(x, y); const targets = [this, ...(this.labels ?? [])]; "
+        + "return Boolean(hit) && targets.some(target => target === hit || target.contains(hit)); }"
+
+    let private hittable (page: BrowserPage) (element: Element) =
+        settle page |> ignore
+        (call page element hittableDeclaration []).GetValue<bool>()
+
+    let private boxText (page: BrowserPage) (element: Element) =
+        (call page element "function() { const r = this.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(','); }" []).GetValue<string>()
+
+    /// A real pointer click at the element's current viewport box (computed,
+    /// never a hardcoded coordinate).
+    let private click (page: BrowserPage) (element: Element) =
         page.Send("DOM.scrollIntoViewIfNeeded", Cdp.args [ "backendNodeId", Cdp.num element.Backend ]) |> ignore
         settle page |> ignore
 
-        // The viewport-relative box (DOM.getBoxModel reports document
-        // coordinates, which miss once the page is scrolled).
         let current =
             box page element |> Option.defaultWith (fun () -> failwith "the control has no box to activate")
 
@@ -322,6 +344,32 @@ module Observe =
 
         for kind in [ "mouseMoved"; "mousePressed"; "mouseReleased" ] do
             page.Send("Input.dispatchMouseEvent", Cdp.args [ "type", Cdp.str kind; "x", Cdp.real x; "y", Cdp.real y; "button", Cdp.str "left"; "clickCount", Cdp.num 1 ]) |> ignore
+
+    /// Enter for links, Space for buttons, checkboxes and switches.
+    let private press (page: BrowserPage) (element: Element) =
+        let link = (call page element "function() { return this.tagName === 'A' || this.getAttribute('role') === 'link'; }" []).GetValue<bool>()
+        let key, code, keyCode, text = if link then "Enter", "Enter", 13, "\r" else " ", "Space", 32, " "
+
+        page.Send("Input.dispatchKeyEvent", Cdp.args [ "type", Cdp.str "keyDown"; "key", Cdp.str key; "code", Cdp.str code; "windowsVirtualKeyCode", Cdp.num keyCode; "text", Cdp.str text ]) |> ignore
+        page.Send("Input.dispatchKeyEvent", Cdp.args [ "type", Cdp.str "keyUp"; "key", Cdp.str key; "code", Cdp.str code; "windowsVirtualKeyCode", Cdp.num keyCode ]) |> ignore
+
+    let activate (page: BrowserPage) (element: Element) (timeoutMs: int) =
+        if hittable page element then
+            click page element
+        else
+            let before = boxText page element
+            page.Send("DOM.focus", Cdp.args [ "backendNodeId", Cdp.num element.Backend ]) |> ignore
+
+            let deadline = DateTime.UtcNow.AddMilliseconds(float timeoutMs)
+
+            let rec revealed () =
+                let moved = try boxText page element <> before && hittable page element with _ -> false
+
+                if moved then true
+                elif DateTime.UtcNow > deadline then false
+                else revealed ()
+
+            if revealed () then press page element else click page element
 
     /// Capture the pre-state, activate the control through its role and
     /// name, wait (bounded) for the declared post-state, and report.
@@ -336,7 +384,7 @@ module Observe =
             match Evaluate.evaluateActionPremise declared pre None with
             | Some premise -> premise
             | None ->
-                activate page control
+                activate page control declared.TimeoutMs
 
                 let observePost () =
                     try Some(observeOutcome page (Some control) declared.Outcome) with _ -> None

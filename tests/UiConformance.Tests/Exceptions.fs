@@ -43,7 +43,7 @@ module Exceptions =
             Surfaces = [ "web-queue"; "web-execution"; "hub-home" ]
             Covers = fun line -> line.Contains "word integrity in tables"
             Reason =
-              "Forma 0.4.1 sets `:where(td, th) { overflow-wrap: anywhere }`, so the auto table layout may squeeze a data-grid column until short label words split across lines (\"Priori|ty\", \"Unregis|ter\") at 768 and 1280 CSS px. Data-grid cell wrapping is Forma's primitive (ULI-L03)."
+              "Forma 1.0.1 sets `:where(h1, …, td, th, …) { overflow-wrap: anywhere }`, so the auto table layout may squeeze a data-grid column until short label words split across lines (\"Priori|ty\", \"Unregis|ter\") at 768 and 1280 CSS px. Data-grid cell wrapping is Forma's primitive (ULI-L03)."
             Owner = forma
             ReviewTrigger = trigger
             Evidence = [ "word integrity in tables: see the surface evidence lines for the split words per width" ] }
@@ -51,7 +51,7 @@ module Exceptions =
             Surfaces = [ "hub-home" ]
             Covers = fun line -> line.Contains "Unregister=" && onlyTheseDiffer [ "Unregister"; "Copy link" ] line
             Reason =
-              "The same Forma data-grid wrapping splits the Unregister button label inside its table cell, so that button grows taller than the hub's other buttons; every button now uses one Forma geometry (ef-button)."
+              "The same Forma data-grid wrapping splits the Unregister button label inside its table cell, so that button grows taller than the hub's other buttons; every button now uses one Forma geometry (forma-button)."
             Owner = forma
             ReviewTrigger = trigger
             Evidence = [ "button heights: Unregister grows only inside the repositories data grid" ] }
@@ -59,25 +59,10 @@ module Exceptions =
             Surfaces = [ "web-queue"; "web-item"; "web-validate"; "web-execution"; "hub-home" ]
             Covers = onlyTheseDiffer [ "Copy link" ]
             Reason =
-              "Copy link starts `hidden` and the approved url-state.js (DF-ROS-2026-A058) reveals it. Forma 0.4.1's `.ef-site .ef-button { display: inline-flex }` overrides the `hidden` attribute, so giving Copy link the Forma button geometry would show it with JavaScript off (caught by the browser suite). It keeps the base button geometry, a few pixels shorter than the other buttons, until Forma honours `[hidden]` on ef-button."
+              "Copy link starts `hidden` and the approved url-state.js (DF-ROS-2026-A058) reveals it. Forma 1.0.1's `.forma-site .forma-button { display: inline-flex }` overrides the `hidden` attribute, so giving Copy link the Forma button geometry would show it with JavaScript off (caught by the browser suite). It keeps the base button geometry, a few pixels shorter than the other buttons, until Forma honours `[hidden]` on forma-button."
             Owner = forma
             ReviewTrigger = trigger
-            Evidence = [ "button heights: only Copy link differs; every other button shares the ef-button height" ] }
-          { RuleId = "ULI-L05"
-            Surfaces = [ "web-queue"; "web-execution"; "hub-home" ]
-            Covers = fun line -> line.Contains "200% text page"
-            Reason =
-              "At 200% default text on a 390 px viewport Forma's stacked data grid keeps its label track at `minmax(6.5rem, 0.4fr)` (208 px), leaving status lozenges no room, so they escape the viewport. The stacked data-grid composition is Forma's primitive (ULI-L03/L09)."
-            Owner = forma
-            ReviewTrigger = trigger
-            Evidence = [ "status lozenges in stacked data-grid cells escape at 390 px with 200% text" ] }
-          { RuleId = "ULI-L09"
-            Surfaces = [ "web-queue"; "web-execution"; "hub-home" ]
-            Covers = fun line -> line.Contains "200% text inline gutter"
-            Reason = "Consequence of the stacked data-grid label track above: cells pushed past the viewport edge leave no gutter at 390 px with 200% text."
-            Owner = forma
-            ReviewTrigger = trigger
-            Evidence = [ "stacked data-grid cells touch the viewport edge at 390 px with 200% text" ] } ]
+            Evidence = [ "button heights: only Copy link differs; every other button shares the forma-button height" ] } ]
 
     let private covers (surface: SurfaceRecord) (line: string) (allowance: Allowance) =
         List.contains surface.Id allowance.Surfaces && line.StartsWith(allowance.RuleId + " FAIL") && allowance.Covers line
