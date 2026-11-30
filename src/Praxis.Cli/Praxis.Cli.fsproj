@@ -14,7 +14,7 @@
     <PackageId>EchelonFoundry.Praxis</PackageId>
     <Authors>Echelon Foundry</Authors>
     <Description>Praxis (Echelon Foundry Repository Operating System): initialization, verification, work protocol, telemetry, provenance and durable checkpoints for research and engineering repositories.</Description>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageLicenseExpression>PolyForm-Noncommercial-1.0.0</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/kemiller2002/praxis</PackageProjectUrl>
     <RepositoryUrl>https://github.com/kemiller2002/praxis</RepositoryUrl>
     <PackageTags>praxis;repository;governance;provenance;telemetry;cli</PackageTags>
@@ -26,7 +26,7 @@
     <ProjectReference Include="../Praxis.Infrastructure/Praxis.Infrastructure.fsproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="EchelonFoundry.Aegis.Core" Version="1.0.0" />
+    <PackageReference Include="EchelonFoundry.Aegis.Core" Version="2.0.2" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Lifecycle.fs" />
@@ -45,6 +45,7 @@
     <Compile Include="WebInterface.fs" />
     <Compile Include="Hub.fs" />
     <Compile Include="CheckpointCommands.fs" />
+    <Compile Include="ProcessEvidenceCommands.fs" />
     <Compile Include="QualityEvidenceCommands.fs" />
     <Compile Include="RemoteCommands.fs" />
     <Compile Include="ExecutionCommands.fs" />
@@ -69,9 +70,21 @@
     <Compile Include="WorkGroupCostCommands.fs" />
     <Compile Include="PacingCommands.fs" />
     <Compile Include="SyncCommands.fs" />
+    <Compile Include="StreamsCommands.fs" />
     <Compile Include="WorkHistoryCommands.fs" />
     <Compile Include="TutelaCommands.fs" />
     <Compile Include="TelemetryUsageCommands.fs" />
+    <Compile Include="OrdoContractCommands.fs" />
+    <Compile Include="ClaimArguments.fs" />
+    <Compile Include="WorkValidationCommands.fs" />
+    <Compile Include="WorkCompletionCommands.fs" />
+    <Compile Include="VerifierCommands.fs" />
+    <Compile Include="WorkFinishCommands.fs" />
+    <Compile Include="WorkClaimCommands.fs" />
+    <Compile Include="TelemetryReliabilityCommands.fs" />
+    <Compile Include="RequirementsCommands.fs" />
+    <Compile Include="AutonomyCommands.fs" />
+    <Compile Include="GovernanceCommands.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 </Project>

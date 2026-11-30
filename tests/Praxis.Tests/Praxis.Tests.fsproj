@@ -67,8 +67,10 @@
     <Compile Include="LifecycleTests.fs" />
     <Compile Include="FoundationsTests.fs" />
     <Compile Include="RoutingFoundationsTests.fs" />
+    <Compile Include="ReliabilityDeclarationTests.fs" />
     <Compile Include="UrlStateTests.fs" />
     <Compile Include="OrdoObservationTests.fs" />
+    <Compile Include="OrdoContractAdmissionTests.fs" />
     <Compile Include="ProvenanceTests.fs" />
     <Compile Include="ProvenanceEffectTests.fs" />
     <Compile Include="WorkReconciliationTests.fs" />
@@ -76,6 +78,7 @@
     <Compile Include="ImplementationLanguagePolicyTests.fs" />
     <Compile Include="RequirementCitationTests.fs" />
     <Compile Include="InputInboxTests.fs" />
+    <Compile Include="VerificationPlanIntakeTests.fs" />
     <Compile Include="WebInterfaceTests.fs" />
     <Compile Include="HubTests.fs" />
     <Compile Include="BrowserHarness.fs" />
@@ -96,6 +99,7 @@
     <Compile Include="StatusValidateCliTests.fs" />
     <Compile Include="GitArtifactCliTests.fs" />
     <Compile Include="CliPortSupport.fs" />
+    <Compile Include="IntegrationStreamsTests.fs" />
     <Compile Include="TelemetryCliTests.fs" />
     <Compile Include="TelemetryAdapterCliTests.fs" />
     <Compile Include="AdapterCliTests.fs" />
@@ -105,6 +109,7 @@
     <Compile Include="InstalledRepositoryTests.fs" />
     <Compile Include="RemoteProtocolTests.fs" />
     <Compile Include="RemoteIdentityTests.fs" />
+    <Compile Include="AuthorityContractTests.fs" />
     <Compile Include="RemoteExecutionTests.fs" />
     <Compile Include="RemoteExecuteCliTests.fs" />
     <Compile Include="RemotePersistScriptTests.fs" />
@@ -115,6 +120,7 @@
     <Compile Include="GitDurabilityTests.fs" />
     <Compile Include="CheckpointPersistenceTests.fs" />
     <Compile Include="CheckpointCliTests.fs" />
+    <Compile Include="ProcessEvidenceTests.fs" />
     <Compile Include="CheckpointGuardTests.fs" />
     <Compile Include="ContinuationCliTests.fs" />
     <Compile Include="TelemetrySegmentationTests.fs" />
@@ -183,19 +189,36 @@
     <Compile Include="InternalNamingTests.fs" />
     <Compile Include="TelemetryCostUnitTests.fs" />
     <Compile Include="TutelaMetricsTests.fs" />
+    <Compile Include="RequirementsPreservationTests.fs" />
+    <Compile Include="RequirementManifestTests.fs" />
     <Compile Include="FormaPresentationTests.fs" />
     <Compile Include="AegisBoundaryTests.fs" />
     <Compile Include="IdentityTests.fs" />
     <Compile Include="ProvenanceAcknowledgementTests.fs" />
+    <Compile Include="OrdoTestContracts.fs" />
+    <Compile Include="DokimosTestRuntime.fs" />
+    <Compile Include="ValidationEvidenceFixtures.fs" />
+    <Compile Include="WorkClaimTests.fs" />
+    <Compile Include="ValidationEvidenceTests.fs" />
+    <Compile Include="TelemetryReliabilityReportTests.fs" />
+    <Compile Include="TelemetryAgentAttributionTests.fs" />
+    <Compile Include="ReliabilityPipelineTests.fs" />
+    <Compile Include="AttestedCompletionTests.fs" />
+    <Compile Include="AutonomyTests.fs" />
+    <Compile Include="GovernanceTests.fs" />
+    <Compile Include="ImprovementProposalTests.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Golden/*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Fixtures/claude-session-transcript.jsonl" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Fixtures/reliability/**/*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Fixtures/reliability-agents/**/*" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Fixtures/construct-008-A1-usage-only.jsonl" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Fixtures/construct-010-events-normalized.jsonl" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Fixtures/limen-0.9.0-views.routes.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Fixtures/construction/**/*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Fixtures/ordo-contract/*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Fixtures/construction/**/handwritten/*.fs" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Fixtures/construction/**/requirements/*.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

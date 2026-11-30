@@ -610,7 +610,7 @@ module HubWeb =
     let private fileRows =
         [ 1..3 ]
         |> List.map (fun _ ->
-            "<div class=\"ef-cluster\"><input type=\"file\" name=\"file\" aria-label=\"File\" /><input type=\"text\" name=\"name\" aria-label=\"File name (optional)\" placeholder=\"name (optional)\" /></div>")
+            "<div class=\"forma-cluster\"><input type=\"file\" name=\"file\" aria-label=\"File\" /><input type=\"text\" name=\"name\" aria-label=\"File name (optional)\" placeholder=\"name (optional)\" /></div>")
         |> String.concat "\n"
 
     let renderHome (repos: Result<HubRepo list, string>) (work: Result<JsonObject list, string>) (query: (string * string) list) : string =
@@ -622,14 +622,14 @@ module HubWeb =
         let reposTable =
             match repos with
             | Error message -> FormaMarkup.alert message
-            | Ok [] -> "<section class=\"ef-empty-state\"><h3>No repositories registered yet.</h3></section>"
+            | Ok [] -> "<section class=\"forma-empty-state\"><h3>No repositories registered yet.</h3></section>"
             | Ok entries ->
                 entries
                 |> List.map (fun repo ->
                     "<tr>" + FormaMarkup.cell "ID" (e repo.Id) + FormaMarkup.cell "Name" (e repo.Name) + FormaMarkup.cell "Path" $"<code>{e repo.Path}</code>"
                     + FormaMarkup.cell "Actions" ($"<form method=\"post\" action=\"/repos/{Html.segment repo.Id}/unregister\">" + FormaMarkup.submit "Unregister" + "</form>") + "</tr>")
                 |> String.concat "\n"
-                |> sprintf "<div class=\"ef-data-grid\" role=\"region\" tabindex=\"0\" aria-label=\"Registered repositories\"><table id=\"repos-table\"><thead><tr><th>ID</th><th>Name</th><th>Path</th><th><span class=\"ef-visually-hidden\">Actions</span></th></tr></thead><tbody>\n%s\n</tbody></table></div>"
+                |> sprintf "<div class=\"forma-data-grid\" role=\"region\" tabindex=\"0\" aria-label=\"Registered repositories\"><table id=\"repos-table\"><thead><tr><th>ID</th><th>Name</th><th>Path</th><th><span class=\"forma-visually-hidden\">Actions</span></th></tr></thead><tbody>\n%s\n</tbody></table></div>"
 
         let repoOptions (selected: string) =
             registered
@@ -641,24 +641,24 @@ module HubWeb =
         let workTable =
             match work with
             | Error message -> FormaMarkup.alert message
-            | Ok [] -> "<section class=\"ef-empty-state\"><h3>No work items match.</h3></section>"
+            | Ok [] -> "<section class=\"forma-empty-state\"><h3>No work items match.</h3></section>"
             | Ok rows ->
                 rows
                 |> List.map workRow
                 |> String.concat "\n"
-                |> sprintf "<div class=\"ef-data-grid\" role=\"region\" tabindex=\"0\" aria-label=\"Aggregated work\"><table id=\"work-table\"><thead><tr><th>Repo</th><th>ID</th><th>Work</th><th>Status</th><th>Tags</th><th>Priority</th></tr></thead><tbody>\n%s\n</tbody></table></div>"
+                |> sprintf "<div class=\"forma-data-grid\" role=\"region\" tabindex=\"0\" aria-label=\"Aggregated work\"><table id=\"work-table\"><thead><tr><th>Repo</th><th>ID</th><th>Work</th><th>Status</th><th>Tags</th><th>Priority</th></tr></thead><tbody>\n%s\n</tbody></table></div>"
 
         Html.page
             "Praxis Project Administration Hub"
             (String.concat
                 "\n"
-                [ "<header class=\"ef-section\">"
+                [ "<header class=\"forma-section\">"
                   "<h1>Project Administration Hub</h1>"
-                  "<p class=\"ef-lead\">Creates work in other Praxis repositories by running their own <code>./praxis</code> -- it never edits a repository's files directly.</p>"
+                  "<p class=\"forma-lead\">Creates work in other Praxis repositories by running their own <code>./praxis</code> -- it never edits a repository's files directly.</p>"
                   "</header>"
                   "<main id=\"main\" tabindex=\"-1\">"
                   Html.flash query
-                  "<section id=\"repos\" class=\"ef-section\" aria-label=\"Registered repositories\">"
+                  "<section id=\"repos\" class=\"forma-section\" aria-label=\"Registered repositories\">"
                   "<h2>Registered repositories</h2>"
                   "<form id=\"register-form\" method=\"post\" action=\"/repos\">"
                   FormaMarkup.stack [ FormaMarkup.formField "register-path" "Repository path" "<input id=\"register-path\" name=\"path\" type=\"text\" placeholder=\"/absolute/path/to/repo\" required />"
@@ -667,7 +667,7 @@ module HubWeb =
                   "</form>"
                   reposTable
                   "</section>"
-                  "<section id=\"create\" class=\"ef-section\" aria-label=\"Create work item in a repository\">"
+                  "<section id=\"create\" class=\"forma-section\" aria-label=\"Create work item in a repository\">"
                   "<h2>Create work item</h2>"
                   "<form id=\"create-form\" method=\"post\" action=\"/work\" enctype=\"multipart/form-data\">"
                   FormaMarkup.stack [ FormaMarkup.formField "create-repo" "Repository" $"<select id=\"create-repo\" name=\"repo\" required>{repoOptions repoFilter}</select>"
@@ -677,19 +677,19 @@ module HubWeb =
                                       FormaMarkup.formField "create-description" "Description" "<textarea id=\"create-description\" name=\"description\" placeholder=\"Optional longer description\"></textarea>"
                                       FormaMarkup.stack [ fileRows ]
                                       (if registered.IsEmpty then "<p id=\"create-requires-repo\">Register a repository above before creating work in it.</p>" else "") // ULI-A04: a real constraint, explained
-                                      FormaMarkup.actions [ (if registered.IsEmpty then "<button type=\"submit\" class=\"ef-button\" data-ef-variant=\"primary\" disabled aria-describedby=\"create-requires-repo\">Create</button>" else FormaMarkup.primarySubmit "Create") ] ]
+                                      FormaMarkup.actions [ (if registered.IsEmpty then "<button type=\"submit\" class=\"forma-button\" data-forma-variant=\"primary\" disabled aria-describedby=\"create-requires-repo\">Create</button>" else FormaMarkup.primarySubmit "Create") ] ]
                   "</form>"
                   "</section>"
-                  "<section id=\"filters\" class=\"ef-section\" aria-label=\"Filter aggregated work\">"
+                  "<section id=\"filters\" class=\"forma-section\" aria-label=\"Filter aggregated work\">"
                   "<h2>Filter</h2>"
                   "<form method=\"get\" action=\"/\" data-refine>"
                   FormaMarkup.stack [ FormaMarkup.formField "filter-repo" "Repo" $"<select id=\"filter-repo\" name=\"repo\"><option value=\"\">all</option>{repoOptions repoFilter}</select>"
                                       FormaMarkup.formField "filter-tag" "Tag" $"<input id=\"filter-tag\" name=\"tag\" type=\"text\" placeholder=\"e.g. wasm\" value=\"{e tagFilter}\" />"
                                       FormaMarkup.formField "filter-status" "Status" $"""<select id="filter-status" name="status"><option value="">any</option>{Html.options statusFilter WebInterface.statuses}</select>"""
-                                      FormaMarkup.actions [ FormaMarkup.submit "Filter"; "<a class=\"ef-button\" href=\"/\">Clear</a>" ] ]
+                                      FormaMarkup.actions [ FormaMarkup.submit "Filter"; "<a class=\"forma-button\" href=\"/\">Clear</a>" ] ]
                   "</form>"
                   "</section>"
-                  "<section id=\"queue\" class=\"ef-section\" aria-label=\"Aggregated work across repositories\">"
+                  "<section id=\"queue\" class=\"forma-section\" aria-label=\"Aggregated work across repositories\">"
                   "<h2>Aggregated queue</h2>"
                   workTable
                   "</section>"

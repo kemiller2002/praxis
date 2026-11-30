@@ -28,7 +28,9 @@
     <Compile Include="Lifecycle/LifecycleJson.fs" />
     <Compile Include="Work/ReconciliationJson.fs" />
     <Compile Include="Work/InputInboxJson.fs" />
+    <Compile Include="Work/VerificationPlanHandoffJson.fs" />
     <Compile Include="Work/CheckpointJson.fs" />
+    <Compile Include="Work/IntegrationContractJson.fs" />
     <Compile Include="Provenance/ProvenanceFrontMatter.fs" />
     <Compile Include="Provenance/ProvenanceReportJson.fs" />
     <Compile Include="Remote/RemoteJson.fs" />
@@ -42,5 +44,7 @@
     <Compile Include="Work/LocalWorkerSubmissionJson.fs" />
     <Compile Include="Work/LocalIntegrationJournalJson.fs" />
     <Compile Include="Work/LocalContainmentJson.fs" />
+    <Compile Include="Requirements/PreservationJson.fs" />
+    <Compile Include="Requirements/RequirementManifestJson.fs" />
   </ItemGroup>
 </Project>

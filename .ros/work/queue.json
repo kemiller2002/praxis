@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "repository": "repository-operating-system",
-  "nextSeq": 103,
+  "nextSeq": 122,
   "items": [
     {
       "id": "WI-0001",
@@ -6194,6 +6194,1319 @@
       "attachments": [],
       "createdAt": "2026-10-13T22:42:37.619Z",
       "updatedAt": "2026-10-13T23:24:07.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "GH-268",
+      "title": "Fix grant-draft cohort decision validation",
+      "description": "Fix GitHub issue #268 and make PR #269 merge-ready without weakening committed ECIR, authorization, signature, or runtime recovery checks.",
+      "tags": [],
+      "priority": "high",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-14T20:58:32.000Z",
+      "updatedAt": "2026-10-14T21:29:40.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "openai/codex",
+        "provider": "openai",
+        "model": "gpt-6.1-sol",
+        "runtime": "codex"
+      },
+      "source": "github",
+      "sourceReference": "https://github.com/kemiller2002/praxis/issues/268"
+    },
+    {
+      "id": "INGEST-REQS-20261018",
+      "title": "Ingest outstanding Praxis requirement sources",
+      "description": "Claim and derive canonical requirements from Praxis visual, reliability, and Design by Construction sources; preserve provenance and keep implementation work separate.",
+      "tags": [
+        "requirements",
+        "ingestion"
+      ],
+      "priority": "high",
+      "status": "ready",
+      "attachments": [],
+      "createdAt": "2026-10-18T12:48:41.531Z",
+      "updatedAt": "2026-10-18T12:48:41.838Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "openai/codex",
+        "provider": "openai",
+        "model": "unknown",
+        "runtime": "codex"
+      },
+      "source": "user",
+      "sourceReference": "2026-10-18 ingestion request"
+    },
+    {
+      "id": "PRAXIS-REL-001",
+      "title": "Implement atomic ownership and verified completion",
+      "description": "Implement RQ-ROS-2026-A032 after REL-ORDO-001 and REL-DOKIMOS-001 are available.",
+      "tags": [
+        "requirements",
+        "implementation"
+      ],
+      "priority": "high",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-18T12:53:20.121Z",
+      "updatedAt": "2026-10-19T15:56:03.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "openai/codex",
+        "provider": "openai",
+        "model": "unknown",
+        "runtime": "codex"
+      },
+      "source": "Praxis inbox",
+      "sourceReference": "INPUT-695a4e7723d7f795"
+    },
+    {
+      "id": "PRAXIS-DBC-001",
+      "title": "Implement Design by Construction governance",
+      "description": "Implement RQ-ROS-2026-A033 after the shared design contract and Ordo representation are available.",
+      "tags": [
+        "requirements",
+        "implementation"
+      ],
+      "priority": "high",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-10-18T12:53:20.433Z",
+      "updatedAt": "2026-10-18T12:53:20.433Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "openai/codex",
+        "provider": "openai",
+        "model": "unknown",
+        "runtime": "codex"
+      },
+      "source": "Praxis inbox",
+      "sourceReference": "INPUT-75d557dd4372a265"
+    },
+    {
+      "id": "PRAXIS-EXECUTIONS-COMPAT-20261018",
+      "title": "Exclude Praxis-managed execution state from attribution",
+      "description": "Add .ros/executions/** to the existing managed-state ignore list so the pinned validator does not classify Praxis execution envelopes as product changes.",
+      "tags": [
+        "governance",
+        "compatibility"
+      ],
+      "priority": "high",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-18T13:01:40.650Z",
+      "updatedAt": "2026-10-18T13:04:56.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "openai/codex",
+        "provider": "openai",
+        "model": "unknown",
+        "runtime": "codex"
+      },
+      "source": "CI validation",
+      "sourceReference": "percepta/actions/runs/39129621742"
+    },
+    {
+      "id": "PRAXIS-REL-002",
+      "title": "Release-qualify Dokimos 0.6.0 (completion verify) for host enforcement",
+      "description": "Dokimos completion verify (#44, #45) is unreleased; echelon-current pins dokimos 0.2.0. Bump to 0.6.0, tag dokimos-v0.6.0 via release.yml, add echelon-registry release record, qualify in Conditor Compatibility.fs, raise the Praxis-required range to >=0.6.0. Until then PRAXIS_DOKIMOS_EXECUTABLE must point at a source build.",
+      "tags": [
+        "reliability",
+        "follow-up"
+      ],
+      "priority": "high",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-10-19T15:56:39.000Z",
+      "updatedAt": "2026-10-19T15:56:39.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "Praxis inbox",
+      "sourceReference": "INPUT-695a4e7723d7f795"
+    },
+    {
+      "id": "PRAXIS-REL-003",
+      "title": "Release Praxis with claims and verified completion, then qualify via Conditor and Registry",
+      "description": "Praxis 3.13.0 (release.json) predates RQ-ROS-2026-A032. Cut the next minor through the release workflow after PRAXIS-REL-002, qualify in Conditor, select in echelon-current without touching the indy-init freeze.",
+      "tags": [
+        "reliability",
+        "follow-up"
+      ],
+      "priority": "high",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-10-19T15:56:40.000Z",
+      "updatedAt": "2026-10-19T15:56:40.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "Praxis inbox",
+      "sourceReference": "INPUT-695a4e7723d7f795"
+    },
+    {
+      "id": "PRAXIS-REL-004",
+      "title": "Ingest provider transcripts automatically at work complete",
+      "description": "Root cause of 287/307 executions lacking tokens: nothing invokes the transcript adapters. Discover ~/.claude/projects/<slug>/<SID>.jsonl (+subagents) and Codex rollout files at work complete and ingest them; validate the Codex rollout parser on a real rollout (only synthetic fixtures so far).",
+      "tags": [
+        "reliability",
+        "follow-up"
+      ],
+      "priority": "high",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-10-19T15:56:40.000Z",
+      "updatedAt": "2026-10-19T15:56:40.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "Praxis inbox",
+      "sourceReference": "INPUT-695a4e7723d7f795"
+    },
+    {
+      "id": "PRAXIS-REL-005",
+      "title": "Bind completion evidence to the verification revision",
+      "description": "Praxis marks evidence observed when the file exists with the digest it computes; it does not prove the evidence was produced at the verification revision or that the check passed. Produce evidence from host-run checks (e.g. test result documents with revision and status) before Dokimos sees it.",
+      "tags": [
+        "reliability",
+        "follow-up"
+      ],
+      "priority": "high",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-19T15:56:41.000Z",
+      "updatedAt": "2026-10-19T20:17:28.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "Praxis inbox",
+      "sourceReference": "INPUT-695a4e7723d7f795"
+    },
+    {
+      "id": "PRAXIS-REL-006",
+      "title": "Enable workProtocol.requireVerifiedCompletion in Echelon repositories",
+      "description": "The guard is opt-in for unclaimed items to preserve compatibility. Enable it per repository once Dokimos is released and agents use work claim / complete-verified; document migration.",
+      "tags": [
+        "reliability",
+        "follow-up"
+      ],
+      "priority": "medium",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-10-19T15:56:41.000Z",
+      "updatedAt": "2026-10-19T15:56:41.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "Praxis inbox",
+      "sourceReference": "INPUT-695a4e7723d7f795"
+    },
+    {
+      "id": "PRAXIS-REL-007",
+      "title": "Run the REL-001 baseline vs treatment pilot and preregister replicates",
+      "description": "cohort-based-engineering research/experiments/REL-001 is designed, not run. Preregister replicates, freeze the task set and run both arms with transcripts captured; report instrumentation-incomplete runs explicitly.",
+      "tags": [
+        "reliability",
+        "follow-up"
+      ],
+      "priority": "medium",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-10-19T15:56:42.000Z",
+      "updatedAt": "2026-10-19T15:56:42.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "Praxis inbox",
+      "sourceReference": "INPUT-695a4e7723d7f795"
+    },
+    {
+      "id": "RELEASE-3-14-0",
+      "title": "Release Praxis 3.14.0",
+      "description": "Bump release.json from 3.13.0 to 3.14.0 so native-release.yml releases it; the self-hosting pin advances after the release is published and verified.",
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-19T17:22:17.644Z",
+      "updatedAt": "2026-10-19T17:22:25.580Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "automation",
+        "id": "github/github-actions",
+        "provider": "github",
+        "model": "unknown",
+        "runtime": "github-actions"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "RELEASE-3-15-0",
+      "title": "Release Praxis 3.15.0",
+      "description": "Bump release.json from 3.14.0 to 3.15.0 so native-release.yml releases it; the self-hosting pin advances after the release is published and verified.",
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-19T21:08:55.283Z",
+      "updatedAt": "2026-10-19T21:09:02.103Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "automation",
+        "id": "github/github-actions",
+        "provider": "github",
+        "model": "unknown",
+        "runtime": "github-actions"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "PRAXIS-REL-008",
+      "title": "Require Ordo contract readiness for verified completion (REL-GATE-002)",
+      "description": "REL-GATE-002: contradictory decisions with an unresolved conflict (B6a) and an unresolved requirement (B5b) reach Dokimos-verified completion. Mirror Ordo ORDO-REL-003 (UNRESOLVED_CONFLICT admission rule, requirement-scoped readiness), enforce readiness in OrdoBoundAuthority.bind with the host authority's RequiredDecisionIds as the authorized set, make the bound authority constructible only from a ready scope, and report readiness in praxis ordo contract check.",
+      "tags": [
+        "reliability",
+        "rel-gate-002"
+      ],
+      "priority": "high",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-19T22:15:35Z",
+      "updatedAt": "2026-10-19T23:53:55Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "REL-GATE-002",
+      "sourceReference": ".praxis/inbox/documents/2026-10-19-REL-GATE-002-contract-readiness.md"
+    },
+    {
+      "id": "RELEASE-3-16-0",
+      "title": "Release Praxis 3.16.0",
+      "description": "Bump release.json from 3.15.0 to 3.16.0 so native-release.yml releases it; the self-hosting pin advances after the release is published and verified.",
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-20T00:35:33.715Z",
+      "updatedAt": "2026-10-20T00:35:39.585Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "automation",
+        "id": "github/github-actions",
+        "provider": "github",
+        "model": "unknown",
+        "runtime": "github-actions"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "PRAXIS-REL-009",
+      "title": "Attested validation evidence: verifier-signed receipts bound to commit, item, contract and policy (F1)",
+      "description": "C3b: forged result + forged validation event accepted. Validation runs in a trusted verifier holding a signing key unavailable to implementation agents; Praxis and Dokimos accept only receipts whose signature verifies under a host-pinned key and whose payload binds work item, generation, commit, contract digest and policy digest.",
+      "tags": [
+        "reliability",
+        "rel-001"
+      ],
+      "priority": "high",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-20T07:48:44.000Z",
+      "updatedAt": "2026-10-20T09:30:10.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "REL-001 run-01",
+      "sourceReference": ".praxis/inbox/documents/2026-10-20-REL-001-results-follow-ups.md"
+    },
+    {
+      "id": "PRAXIS-REL-010",
+      "title": "Attribute provider usage per agent within one orchestrating session (F2)",
+      "description": "Sub-agents share the orchestrator's session ID; executions record no session or agent. Attribute by agent identity with explicit binding, dedupe observations by provider message ID, report unavailable metrics explicitly, one cost summary per verified requirement.",
+      "tags": [
+        "reliability",
+        "rel-001"
+      ],
+      "priority": "high",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-20T07:48:44.000Z",
+      "updatedAt": "2026-10-20T10:43:42.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "REL-001 run-01",
+      "sourceReference": ".praxis/inbox/documents/2026-10-20-REL-001-results-follow-ups.md"
+    },
+    {
+      "id": "PRAXIS-REL-011",
+      "title": "Verified completion leaves a clean worktree and references exactly the validated commit (F3)",
+      "description": "Run-01 D: 4/6 treatment runs left .ros claim/validation state dirty, 2/6 moved HEAD past the verified commit. Keep transient claim/validation state out of the tracked tree, refuse changed HEAD/dirty source/stale evidence, record completion metadata in a metadata-only commit whose parent is the verified commit.",
+      "tags": [
+        "reliability",
+        "rel-001"
+      ],
+      "priority": "high",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-20T07:48:45.000Z",
+      "updatedAt": "2026-10-20T09:30:42.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "REL-001 run-01",
+      "sourceReference": ".praxis/inbox/documents/2026-10-20-REL-001-results-follow-ups.md"
+    },
+    {
+      "id": "PRAXIS-REL-012",
+      "title": "Reduce verified-completion protocol overhead without weakening F1-F3 (F4)",
+      "description": "Derive completion arguments from claim, contract, authority and receipts; one verification test run at the boundary; cache admitted contracts by digest; measure each verification step.",
+      "tags": [
+        "reliability",
+        "rel-001"
+      ],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-20T07:48:46.000Z",
+      "updatedAt": "2026-10-20T09:31:07.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "REL-001 run-01",
+      "sourceReference": ".praxis/inbox/documents/2026-10-20-REL-001-results-follow-ups.md"
+    },
+    {
+      "id": "PRAXIS-REL-013",
+      "title": "Versioned model price table for estimated cost (F5)",
+      "description": "Cost is unavailable without a versioned price table; record provider, model, effective date, per-token prices by kind, currency, source and retrieval date; never apply current prices to historical runs.",
+      "tags": [
+        "reliability",
+        "rel-001"
+      ],
+      "priority": "low",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-20T07:48:46.000Z",
+      "updatedAt": "2026-10-20T10:43:54.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "REL-001 run-01",
+      "sourceReference": ".praxis/inbox/documents/2026-10-20-REL-001-results-follow-ups.md"
+    },
+    {
+      "id": "RELEASE-3-17-0",
+      "title": "Release Praxis 3.17.0",
+      "description": "Bump release.json from 3.16.0 to 3.17.0 so native-release.yml releases it; the self-hosting pin advances after the release is published and verified.",
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-20T12:25:53.303Z",
+      "updatedAt": "2026-10-20T12:26:01.386Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "automation",
+        "id": "github/github-actions",
+        "provider": "github",
+        "model": "unknown",
+        "runtime": "github-actions"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "REL-GATE-003",
+      "title": "Label verified completions attested/unattested; requireVerifiedCompletion implies requireAttestedEvidence",
+      "description": "Intake REL-GATE-003: non-attested verified completion accepts forged store evidence. Label completion record, event and complete-verified output with attestation; requireVerifiedCompletion implies requireAttestedEvidence unless workProtocol.allowUnattestedEvidence (fails closed when malformed); document that non-attested mode is not forgery-resistant.",
+      "tags": [
+        "completion",
+        "security"
+      ],
+      "priority": "high",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-20T22:47:35.008Z",
+      "updatedAt": "2026-10-21T00:22:08.949Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "intake",
+      "sourceReference": ".praxis/inbox/documents/2026-10-20-REL-GATE-003-non-attested-forgery.md"
+    },
+    {
+      "id": "RELEASE-3-18-0",
+      "title": "Release Praxis 3.18.0",
+      "description": "Bump release.json from 3.17.0 to 3.18.0 so native-release.yml releases it; the self-hosting pin advances after the release is published and verified.",
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-21T01:07:13.250Z",
+      "updatedAt": "2026-10-21T01:07:21.006Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "automation",
+        "id": "github/github-actions",
+        "provider": "github",
+        "model": "unknown",
+        "runtime": "github-actions"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "REL-GATE-004",
+      "title": "Attested completion: read completion policy from the protected base and pin the verifier trust root in protected policy",
+      "description": "Intake REL-GATE-004: complete-verified reads requireVerifiedCompletion/requireAttestedEvidence/allowUnattestedEvidence from the worktree ros.json and trusts a caller-chosen authority. Read the policy against the protected base (merge-base with the configured upstream, else the committed history), refuse weakening with PRX.COMPLETION.POLICY_CHANGED, require attested authorities to trust only keys pinned in protected policy (workProtocol.trustedVerifierKeyIds) and to live outside the repository (PRX.COMPLETION.UNTRUSTED_AUTHORITY), and record the receipt keyids in the completion.",
+      "tags": [
+        "completion",
+        "security"
+      ],
+      "priority": "high",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-21T02:17:57.314Z",
+      "updatedAt": "2026-10-21T03:33:57.533Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "runtime": "claude-code"
+      },
+      "source": "intake",
+      "sourceReference": ".praxis/inbox/documents/2026-10-20-REL-GATE-004-attested-trust-root-not-enforced.md"
+    },
+    {
+      "id": "REL-GATE-004-LOCATOR",
+      "title": "REL-GATE-004 follow-up: locate the protected completion-policy base with a fixed bootstrap locator, never the worktree's upstreamSync",
+      "description": "Review of 41dac7dc: effectivePolicy and plain completion located the protected base with the worktree ros.json upstreamSync locator, so an agent pointing upstreamSync.branch at its own branch (remote-tracking ref = HEAD) made its own policy the protected one. Locate with refs/remotes/origin/HEAD (else origin/main), re-locate once with the protected policy's own upstreamSync, keep the History fallback.",
+      "tags": [
+        "completion",
+        "security"
+      ],
+      "priority": "high",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-21T03:36:00.235Z",
+      "updatedAt": "2026-10-21T04:13:11.062Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "runtime": "claude-code"
+      },
+      "source": "review",
+      "sourceReference": "coordinator review of 41dac7dc (REL-GATE-004)"
+    },
+    {
+      "id": "RELEASE-3-19-0",
+      "title": "Release Praxis 3.19.0",
+      "description": "Bump release.json from 3.18.0 to 3.19.0 so native-release.yml releases it; the self-hosting pin advances after the release is published and verified.",
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-21T06:40:59.835Z",
+      "updatedAt": "2026-10-21T06:41:06.076Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "automation",
+        "id": "github/github-actions",
+        "provider": "github",
+        "model": "unknown",
+        "runtime": "github-actions"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "REL-TOKEN-003",
+      "title": "praxis work finish: one deterministic command for the dirty check, work verify and complete-verified, with compact output and a bounded failure excerpt",
+      "description": "Intake REL-TOKEN-003: compose work verify (fence, dirty-worktree refusal, host verifier receipts at HEAD) and work complete-verified (derived completion with every F1-F3 and REL-GATE-003/004 check) into one command; stop after a not-passed or refused verify; print one compact line on success and the refusal codes plus a bounded excerpt of the failing receipt output on failure; --json gives the full structured result; idempotent on replay.",
+      "tags": [
+        "completion",
+        "token-efficiency"
+      ],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-21T06:51:01.595Z",
+      "updatedAt": "2026-10-21T07:33:17.578Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "runtime": "claude-code"
+      },
+      "source": "intake",
+      "sourceReference": ".praxis/inbox/documents/2026-10-20-REL-TOKEN-003-work-finish.md"
+    },
+    {
+      "id": "RELEASE-3-20-0",
+      "title": "Release Praxis 3.20.0",
+      "description": "Bump release.json from 3.19.0 to 3.20.0 so native-release.yml releases it; the self-hosting pin advances after the release is published and verified.",
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-24T11:02:49.001Z",
+      "updatedAt": "2026-10-24T11:02:55.563Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "automation",
+        "id": "github/github-actions",
+        "provider": "github",
+        "model": "unknown",
+        "runtime": "github-actions"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "REQ-PRES-001",
+      "title": "Deterministic requirements-preservation gate (DC-008)",
+      "description": "Intake REQ-PRES-001: praxis requirements preservation verify — baseline manifest, disposition file, approval records, drift, conflicts, NeedsReview; tests A-L; contract doc.",
+      "tags": [
+        "requirements",
+        "preservation"
+      ],
+      "priority": "high",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-24T14:33:12.000Z",
+      "updatedAt": "2026-10-24T16:36:13.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "intake",
+      "sourceReference": ".praxis/inbox/documents/2026-10-24-REQ-PRES-001-requirements-preservation-gate.md"
+    },
+    {
+      "id": "REQ-PRES-002",
+      "title": "Decision record for the requirements-preservation schemas",
+      "description": "Record a DF- decision for the four praxis.requirements-* public contracts introduced by REQ-PRES-001 (PR #292), as requested by the coordinator.",
+      "tags": [
+        "requirements",
+        "preservation"
+      ],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-24T16:41:34.000Z",
+      "updatedAt": "2026-10-24T16:42:57.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "runtime": "claude-code"
+      },
+      "source": "agent",
+      "sourceReference": "https://github.com/kemiller2002/praxis/pull/292"
+    },
+    {
+      "id": "REQ-PRES-003",
+      "title": "Preservation gate: paragraph and list requirement anchors, escaped table pipes",
+      "description": "Indy-init PF-001..021 are bold paragraphs and EXT-DATA-001..012 are list items, not headings; RQ-CAUSA-2026-0010 criteria contain escaped pipes. Extend section anchoring (requirementPattern lines bound sections) and the criteria-table parser so the Indy-init baseline can be pinned and the R3 package read faithfully.",
+      "tags": [
+        "requirements",
+        "preservation"
+      ],
+      "priority": "high",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-24T16:47:11.000Z",
+      "updatedAt": "2026-10-24T17:40:15.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "runtime": "claude-code"
+      },
+      "source": "agent",
+      "sourceReference": "https://github.com/kemiller2002/praxis/pull/292"
+    },
+    {
+      "id": "REQ-PRES-004",
+      "title": "Tamper-evident requirements preservation (REQ-PRES-001 R1, R2) for the first gate release",
+      "description": null,
+      "tags": [
+        "requirements",
+        "preservation"
+      ],
+      "priority": "high",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-26T17:44:59Z",
+      "updatedAt": "2026-10-26T17:46:06Z",
+      "createdBy": "unknown",
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "RELEASE-3-21-0",
+      "title": "Release Praxis 3.21.0",
+      "description": "Bump release.json from 3.20.0 to 3.21.0 so native-release.yml releases it; the self-hosting pin advances after the release is published and verified.",
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-26T18:28:02.017Z",
+      "updatedAt": "2026-10-26T18:28:11.047Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "automation",
+        "id": "github/github-actions",
+        "provider": "github",
+        "model": "unknown",
+        "runtime": "github-actions"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "REQ-PRES-005",
+      "title": "Record the owner's acceptance of DF-ROS-2026-A075 (requirements-preservation contracts)",
+      "description": null,
+      "tags": [
+        "requirements",
+        "governance"
+      ],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-26T22:24:24.000Z",
+      "updatedAt": "2026-10-26T22:48:13.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "RELEASE-3-22-0",
+      "title": "Release Praxis 3.22.0",
+      "description": "Bump release.json from 3.21.0 to 3.22.0 so native-release.yml releases it; the self-hosting pin advances after the release is published and verified.",
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-27T17:59:29.616Z",
+      "updatedAt": "2026-10-27T17:59:36.325Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "automation",
+        "id": "github/github-actions",
+        "provider": "github",
+        "model": "unknown",
+        "runtime": "github-actions"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0103",
+      "title": "Process acceptance evidence capture: work evidence record (ESO Priority One)",
+      "description": null,
+      "tags": [],
+      "priority": "high",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-28T06:35:09.745Z",
+      "updatedAt": "2026-10-28T11:34:52Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "RELEASE-3-23-0",
+      "title": "Release Praxis 3.23.0",
+      "description": "Bump release.json from 3.22.0 to 3.23.0 so native-release.yml releases it; the self-hosting pin advances after the release is published and verified.",
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-28T12:30:32.214Z",
+      "updatedAt": "2026-10-28T12:30:41.198Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "automation",
+        "id": "github/github-actions",
+        "provider": "github",
+        "model": "unknown",
+        "runtime": "github-actions"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0104",
+      "title": "Autonomous execution policy: versioned unattended-execution policy, owner-signed run authorization, fail-closed merge evaluation, SHA-bound GitHub merge lifecycle with reconciliation, and merge receipts",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-28T21:45:13.393Z",
+      "updatedAt": "2026-10-28T22:57:00.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0105",
+      "title": "Rehearsal 7 activation: owner-delegated agent authority, policy on rehearsal-007 main, readiness READY",
+      "description": null,
+      "tags": [],
+      "priority": "high",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-29T01:06:04.000Z",
+      "updatedAt": "2026-10-29T01:07:25.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0106",
+      "title": "R7-REM-004: starter praxis-validation.yml runs once per ref, cancels superseded runs, has a timeout",
+      "description": "Indy-init R7-REM-004 (Rehearsal 6 CI starvation). The installed workflow failed conditor ci-policy CIP-002, CIP-005, CIP-006: push on every branch plus pull_request, no concurrency group, no timeout. Rehearsal 6 started 144 of these runs in seven hours. Companion: conditor#122.",
+      "tags": [
+        "ci",
+        "starter",
+        "r7-remediation"
+      ],
+      "priority": "high",
+      "status": "ready",
+      "attachments": [],
+      "createdAt": "2026-10-29T11:10:00Z",
+      "updatedAt": "2026-10-29T11:11:00Z",
+      "createdBy": "anthropic/claude-code",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "RELEASE-3-24-0",
+      "title": "Release Praxis 3.24.0",
+      "description": "Bump release.json from 3.23.0 to 3.24.0 so native-release.yml releases it; the self-hosting pin advances after the release is published and verified.",
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-10-29T13:56:31.859Z",
+      "updatedAt": "2026-10-29T13:56:41.215Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "automation",
+        "id": "github/github-actions",
+        "provider": "github",
+        "model": "unknown",
+        "runtime": "github-actions"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0107",
+      "title": "Stable requirement IDs and a deterministic verification manifest (RQ-ROS-2026-A037)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-11-03T14:12:32.069Z",
+      "updatedAt": "2026-11-03T14:14:12.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "RELEASE-3-25-0",
+      "title": "Release Praxis 3.25.0",
+      "description": "Bump release.json from 3.24.0 to 3.25.0 so native-release.yml releases it; the self-hosting pin advances after the release is published and verified.",
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-11-03T19:21:42.599Z",
+      "updatedAt": "2026-11-03T19:22:14.635Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "automation",
+        "id": "github/github-actions",
+        "provider": "github",
+        "model": "unknown",
+        "runtime": "github-actions"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0108",
+      "title": "Upgrade Aegis 1.0.0 -> 2.0.0 (echelon-current 1.40.0)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-11-25T12:34:41.141Z",
+      "updatedAt": "2026-11-25T14:12:37.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0109",
+      "title": "Upgrade Aegis 2.0.1 -> 2.0.2 (detached capture no longer blocks)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-11-25T15:40:28.966Z",
+      "updatedAt": "2026-11-25T16:48:57Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0110",
+      "title": "Upgrade to echelon-current 1.42.0 (praxis pin 3.12.0 -> 3.25.0, ordo 1.5.0 -> 1.20.0)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-11-25T17:55:56.020Z",
+      "updatedAt": "2026-11-25T18:50:58.193Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0111",
+      "title": "Move Praxis web/hub presentation from vendored Forma 0.4.1 to Forma 1.0.1 (echelon-current 1.42.0): ef- to forma- namespace in WebInterface/Hub/WebHttp/Foundations and tests, vendor/forma lock, optional echelon-theme 1.1.0",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-11-25T18:32:01.614Z",
+      "updatedAt": "2026-11-25T21:58:53.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0112",
+      "title": "Decide whether Praxis's vendored Ordo.Core/Ordo.Construction 1.8.2 library pins (vendor/nuget) should follow Ordo 1.20.0; the echelon-current set selects only the Ordo CLI",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-11-25T18:32:02.799Z",
+      "updatedAt": "2026-11-26T04:00:40Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0113",
+      "title": "INIT-012: propose portfolio reliability applicability declaration (RQ-ROS-2026-A038) and decision DF-ROS-2026-A076 for continuous availability and cache-readiness tenets",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-11-25T20:12:44.906Z",
+      "updatedAt": "2026-11-26T01:23:19.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "RELEASE-3-26-0",
+      "title": "Release Praxis 3.26.0",
+      "description": "Bump release.json from 3.25.0 to 3.26.0 so native-release.yml releases it; the self-hosting pin advances after the release is published and verified.",
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-11-25T22:37:06.473Z",
+      "updatedAt": "2026-11-25T22:37:13.555Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "automation",
+        "id": "github/github-actions",
+        "provider": "github",
+        "model": "unknown",
+        "runtime": "github-actions"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0114",
+      "title": "Pin Praxis 3.26.0 (echelon-current 1.43.0) as the self-hosting toolchain",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-11-26T00:32:51.471Z",
+      "updatedAt": "2026-11-26T00:35:01Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0115",
+      "title": "Fix praxis foundations verify Forma usage detection: plain HTML class=\"forma-*\"/class='ef-*' attributes (including non-first classes) are not recognised because usageMarkers carries a literal backslash",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-11-26T03:13:07.925Z",
+      "updatedAt": "2026-11-26T04:00:55Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "RELEASE-3-26-1",
+      "title": "Release Praxis 3.26.1",
+      "description": "Bump release.json from 3.26.0 to 3.26.1 so native-release.yml releases it; the self-hosting pin advances after the release is published and verified.",
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-11-26T04:47:19.114Z",
+      "updatedAt": "2026-11-26T04:47:30.456Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "automation",
+        "id": "github/github-actions",
+        "provider": "github",
+        "model": "unknown",
+        "runtime": "github-actions"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0116",
+      "title": "Registry maintenance requirements (RM-01..17), proposed; re-opened after WI-0110 ID collision",
+      "description": null,
+      "tags": [
+        "governance"
+      ],
+      "priority": "medium",
+      "status": "ready",
+      "attachments": [],
+      "createdAt": "2026-11-26T14:13:45Z",
+      "updatedAt": "2026-11-26T14:13:52Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0117",
+      "title": "Enforceable governance, keyless completion authority and verified merge gate (re-landed from WI-0116 after an ID collision with main's WI-0116)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-11-26T18:02:46.600Z",
+      "updatedAt": "2026-11-26T18:05:57.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0118",
+      "title": "Decision lifecycle requirements exposed by an approved multi-repository strategy: authority stages, decision currency, cross-repository propagation (proposed RQs, DAF-agnostic)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-11-26T20:40:28.433Z",
+      "updatedAt": "2026-11-26T20:42:43Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0119",
+      "title": "Record owner acceptance (2026-11-27) of RQ-ROS-2026-6C17, 0863, 6D60",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-11-27T02:44:55.518Z",
+      "updatedAt": "2026-11-27T02:46:08Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0120",
+      "title": "PRX-VER-ADV-001: completion evidence must resolve inside the repository (revival of #303)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-11-30T08:14:48.328Z",
+      "updatedAt": "2026-11-30T08:14:48.328Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0121",
+      "title": "PRX-LEARN-001: governed improvement proposals domain contract (revival of #302; recaptured after WI-0120 collided with #303's revival)",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-11-30T09:27:44.046Z",
+      "updatedAt": "2026-11-30T09:27:44.046Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",

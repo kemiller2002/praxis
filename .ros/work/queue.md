@@ -13,6 +13,7 @@
 | DOC-BACKLOG-USAGE-GUIDE | DOC-BACKLOG-USAGE-GUIDE | complete |  |  |
 | DOC-PROJECT-ADMIN-README | DOC-PROJECT-ADMIN-README | complete |  |  |
 | DOC-WEB-README | DOC-WEB-README | complete |  |  |
+| EII-B-001 | EII-B-001 | complete |  |  |
 | EX-ROS-2026-A024 | EX-ROS-2026-A024 | complete |  |  |
 | EXEC-INSTALL-109 | Execution envelopes, step ledger, worktrees, legal actions, installation registration client | complete |  | high |
 | EXEC-INSTALL-109-NPM-BIN | Keep npm bin as ros only; praxis stays canonical via native release and ./praxis | complete |  | high |
@@ -31,9 +32,11 @@
 | GH-235 | GH-235 | active |  |  |
 | GH-242 | GH-242 | complete |  |  |
 | GH-260 | Assess and adopt universal UI layout/action conformance (UI-LAYOUT-INTERACTION@1.0.0) for Praxis web, hub and public site (#260) | complete | ui-conformance, gh-260 | high |
+| GH-268 | Fix grant-draft cohort decision validation | complete |  | high |
 | GH-80 | Support auditable post-commit work-item attribution reconciliation (#80) | complete | attribution, reconciliation, provenance | high |
 | GH-84 | GH-84 | abandoned |  |  |
 | GH-90 | Make remote/cloud-agent Praxis execution a first-class capability (#90) | abandoned | remote-execution, gh-90 | high |
+| INGEST-REQS-20261018 | Ingest outstanding Praxis requirement sources | blocked | requirements, ingestion | high |
 | MIG-05-BACKLOG-PERSISTENCE | Add bounded recovery for backlog queue and Markdown projection | complete | fsharp, migration, persistence | high |
 | MIG-05-PERSISTENCE | MIG-05 characterize and shadow transactional persistence recovery | complete | fsharp, migration, persistence | high |
 | MIG-05-TELEMETRY-RECOVERY | Recover telemetry execution backlinks without duplicating execution evidence | complete | fsharp, migration, telemetry, persistence | high |
@@ -77,6 +80,7 @@
 | PRAXIS-CONT-10-HARDEN | Compatibility, edge cases, validation, final end-to-end review | complete | continuity, durable-checkpoints | high |
 | PRAXIS-CONT-11-SEGMENTATION | Effective-current telemetry segmentation and continuity proof gaps | complete | continuity, durable-checkpoints | high |
 | PRAXIS-CONT-12 | work checkpoint attributes every meaningful path since the previous checkpoint to the checkpointing item, regardless of which work item produced it | complete | continuity, gh-90 | medium |
+| PRAXIS-DBC-001 | Implement Design by Construction governance | captured | requirements, implementation | high |
 | PRAXIS-DIST-NATIVE-DOTNET-TOOL | Retire npm distribution; ship native bundles and a .NET global tool | complete | distribution | high |
 | PRAXIS-EXEC-01 | Bind an execution envelope to every governed work execution (PRX-EXEC-030, 014, 055, 026, 053, 041) | complete | execution, binding | high |
 | PRAXIS-EXEC-02 | Governed evaluation runner and attributed receipts (PRX-VER-001, 002, PRX-EXEC-024, PRX-REC-007) | complete | execution, evaluation | high |
@@ -87,6 +91,7 @@
 | PRAXIS-EXEC-07 | Execution runtime docs and requirement status per row (EXECUTION-ORCHESTRATION status, docs/execution-runtime.md) | complete | execution, docs | medium |
 | PRAXIS-EXEC-08 | Consume the Ordo execution contract instead of a local copy of role, boundary and evaluator semantics (PRX-EXEC-002, PRX-ARCH-001, PRX-VER-010, PRX-BND-001, PRX-SEQ-003) | abandoned | execution, ordo | low |
 | PRAXIS-EXEC-09 | Link execution step ledger to telemetry and analyse cost and reliability by role (PRX-STEP-006, PRX-STEP-008) | captured | execution, telemetry | medium |
+| PRAXIS-EXECUTIONS-COMPAT-20261018 | Exclude Praxis-managed execution state from attribution | complete | governance, compatibility | high |
 | PRAXIS-FND-01 | ORDO-CORE-PACKAGE: consume Ordo.Core as a pinned released package for execution roles, capabilities, mutation-boundary and evaluator semantics (PRX-EXEC-002, PRX-ARCH-001) | complete | ordo, group:GROUP-FND-ORDO | high |
 | PRAXIS-FND-02 | Accept the mutation boundary and evaluator closure from the governing Ordo execution contract (PRX-BND-001, PRX-SEQ-003, PRX-VER-010) | complete | ordo, execution, group:GROUP-FND-ORDO | high |
 | PRAXIS-FND-03 | Declare Praxis's own shared foundations and make foundations verify evidence them (SAF-DEP-1, SAF-DEP-2) | complete | foundations, group:GROUP-FND-FOUNDATIONS | high |
@@ -156,6 +161,19 @@
 | PRAXIS-QUAL-09 | Verification-matrix obligation as a completion-readiness facet (PRX-QUAL-022) | complete | quality, completion | high |
 | PRAXIS-QUAL-10 | Evidence-file digests and a release-readiness evidence contract (PRX-QUAL-023 leftovers) | complete | quality, completion | medium |
 | PRAXIS-QUEUE-MD-LIVE-STATE | queue.md shows the pre-promotion backlog status after work start/complete until the next backlog write | captured | work, backlog | low |
+| PRAXIS-REL-001 | Implement atomic ownership and verified completion | complete | requirements, implementation | high |
+| PRAXIS-REL-002 | Release-qualify Dokimos 0.6.0 (completion verify) for host enforcement | captured | reliability, follow-up | high |
+| PRAXIS-REL-003 | Release Praxis with claims and verified completion, then qualify via Conditor and Registry | captured | reliability, follow-up | high |
+| PRAXIS-REL-004 | Ingest provider transcripts automatically at work complete | captured | reliability, follow-up | high |
+| PRAXIS-REL-005 | Bind completion evidence to the verification revision | complete | reliability, follow-up | high |
+| PRAXIS-REL-006 | Enable workProtocol.requireVerifiedCompletion in Echelon repositories | captured | reliability, follow-up | medium |
+| PRAXIS-REL-007 | Run the REL-001 baseline vs treatment pilot and preregister replicates | captured | reliability, follow-up | medium |
+| PRAXIS-REL-008 | Require Ordo contract readiness for verified completion (REL-GATE-002) | complete | reliability, rel-gate-002 | high |
+| PRAXIS-REL-009 | Attested validation evidence: verifier-signed receipts bound to commit, item, contract and policy (F1) | complete | reliability, rel-001 | high |
+| PRAXIS-REL-010 | Attribute provider usage per agent within one orchestrating session (F2) | complete | reliability, rel-001 | high |
+| PRAXIS-REL-011 | Verified completion leaves a clean worktree and references exactly the validated commit (F3) | complete | reliability, rel-001 | high |
+| PRAXIS-REL-012 | Reduce verified-completion protocol overhead without weakening F1-F3 (F4) | complete | reliability, rel-001 | medium |
+| PRAXIS-REL-013 | Versioned model price table for estimated cost (F5) | complete | reliability, rel-001 | low |
 | PRAXIS-RELEASE-BUMP-WORKFLOW | Release workflow: one-click version bump that publishes | complete | release | high |
 | PRAXIS-REMOTE-01 | Remote protocol v1 contract: schemas, typed domain model, validation, fingerprint, decision order | complete | remote-execution, gh-90 | high |
 | PRAXIS-REMOTE-02 | Remote provenance roles: asserted request actor, observed executor, transport principal | complete | remote-execution, gh-90 | high |
@@ -214,10 +232,28 @@
 | PRAXIS-TELEMETRY-COST-UNIT | telemetry record accepts a cost metric with a non-'currency' unit (e.g. --unit USD) that validate then rejects | complete | telemetry, bug | medium |
 | PRAXIS-WORK-ABANDON-01 | work abandon: cancel live (ready/active/blocked) work items truthfully | complete | work-protocol, cli | high |
 | PROJECT-ADMIN-HUB | PROJECT-ADMIN-HUB | complete |  |  |
+| REL-GATE-003 | Label verified completions attested/unattested; requireVerifiedCompletion implies requireAttestedEvidence | complete | completion, security | high |
+| REL-GATE-004 | Attested completion: read completion policy from the protected base and pin the verifier trust root in protected policy | complete | completion, security | high |
+| REL-GATE-004-LOCATOR | REL-GATE-004 follow-up: locate the protected completion-policy base with a fixed bootstrap locator, never the worktree's upstreamSync | complete | completion, security | high |
+| REL-TOKEN-003 | praxis work finish: one deterministic command for the dirty check, work verify and complete-verified, with compact output and a bounded failure excerpt | complete | completion, token-efficiency | medium |
 | RELEASE-3-10-0 | Release Praxis 3.10.0 | complete |  | medium |
 | RELEASE-3-11-0 | Release Praxis 3.11.0 | complete |  | medium |
 | RELEASE-3-12-0 | Release Praxis 3.12.0 | complete |  | medium |
 | RELEASE-3-13-0 | Release Praxis 3.13.0 | complete |  | medium |
+| RELEASE-3-14-0 | Release Praxis 3.14.0 | complete |  | medium |
+| RELEASE-3-15-0 | Release Praxis 3.15.0 | complete |  | medium |
+| RELEASE-3-16-0 | Release Praxis 3.16.0 | complete |  | medium |
+| RELEASE-3-17-0 | Release Praxis 3.17.0 | complete |  | medium |
+| RELEASE-3-18-0 | Release Praxis 3.18.0 | complete |  | medium |
+| RELEASE-3-19-0 | Release Praxis 3.19.0 | complete |  | medium |
+| RELEASE-3-20-0 | Release Praxis 3.20.0 | complete |  | medium |
+| RELEASE-3-21-0 | Release Praxis 3.21.0 | complete |  | medium |
+| RELEASE-3-22-0 | Release Praxis 3.22.0 | complete |  | medium |
+| RELEASE-3-23-0 | Release Praxis 3.23.0 | complete |  | medium |
+| RELEASE-3-24-0 | Release Praxis 3.24.0 | complete |  | medium |
+| RELEASE-3-25-0 | Release Praxis 3.25.0 | complete |  | medium |
+| RELEASE-3-26-0 | Release Praxis 3.26.0 | complete |  | medium |
+| RELEASE-3-26-1 | Release Praxis 3.26.1 | complete |  | medium |
 | RELEASE-3-5-0 | Release Praxis 3.5.0 with remote execution (GH-90) | complete |  | high |
 | RELEASE-3-6-0 | Release Praxis 3.6.0 | complete |  | medium |
 | RELEASE-3-7-0 | Release Praxis 3.7.0 | complete | release | high |
@@ -229,6 +265,11 @@
 | REMOTE-ENABLE-3-5-0 | Pin Praxis 3.5.0 and enable remote execution (read,mutate,complete) (GH-90) | complete |  | high |
 | REMOTE-ENABLE-3-6-0 | Pin Praxis 3.6.0 for remote execution (praxis.remote 1.3) | complete |  | high |
 | REMOTE-ENABLE-3-8-0 | Pin Praxis 3.8.0 and enable remote execution (read,mutate,complete) (GH-90) | complete |  | high |
+| REQ-PRES-001 | Deterministic requirements-preservation gate (DC-008) | complete | requirements, preservation | high |
+| REQ-PRES-002 | Decision record for the requirements-preservation schemas | complete | requirements, preservation | medium |
+| REQ-PRES-003 | Preservation gate: paragraph and list requirement anchors, escaped table pipes | complete | requirements, preservation | high |
+| REQ-PRES-004 | Tamper-evident requirements preservation (REQ-PRES-001 R1, R2) for the first gate release | complete | requirements, preservation | high |
+| REQ-PRES-005 | Record the owner's acceptance of DF-ROS-2026-A075 (requirements-preservation contracts) | complete | requirements, governance | medium |
 | ROADMAP-PHASE-2 | ROADMAP-PHASE-2 | complete |  |  |
 | ROADMAP-PHASE-3 | ROADMAP-PHASE-3 | complete |  |  |
 | ROADMAP-PHASE-4 | ROADMAP-PHASE-4 | complete |  |  |
@@ -338,6 +379,25 @@
 | WI-0100 | CONSTRUCT-008: mechanical-first construct prepare/apply with decision-bound grants, capability-scoped extensions, reuse cache and telemetry | active |  | medium |
 | WI-0101 | Pin Praxis 3.12.0 and validate with the pinned release binary in CI | complete |  | medium |
 | WI-0102 | Cumulative telemetry and cost attribution from Claude Code transcripts (CONSTRUCT-010 Phase 6, OPT-12) | complete | telemetry | high |
+| WI-0103 | Process acceptance evidence capture: work evidence record (ESO Priority One) | complete |  | high |
+| WI-0104 | Autonomous execution policy: versioned unattended-execution policy, owner-signed run authorization, fail-closed merge evaluation, SHA-bound GitHub merge lifecycle with reconciliation, and merge receipts | complete |  | medium |
+| WI-0105 | Rehearsal 7 activation: owner-delegated agent authority, policy on rehearsal-007 main, readiness READY | complete |  | high |
+| WI-0106 | R7-REM-004: starter praxis-validation.yml runs once per ref, cancels superseded runs, has a timeout | active | ci, starter, r7-remediation | high |
+| WI-0107 | Stable requirement IDs and a deterministic verification manifest (RQ-ROS-2026-A037) | complete |  | medium |
+| WI-0108 | Upgrade Aegis 1.0.0 -> 2.0.0 (echelon-current 1.40.0) | complete |  | medium |
+| WI-0109 | Upgrade Aegis 2.0.1 -> 2.0.2 (detached capture no longer blocks) | complete |  | medium |
+| WI-0110 | Upgrade to echelon-current 1.42.0 (praxis pin 3.12.0 -> 3.25.0, ordo 1.5.0 -> 1.20.0) | complete |  | medium |
+| WI-0111 | Move Praxis web/hub presentation from vendored Forma 0.4.1 to Forma 1.0.1 (echelon-current 1.42.0): ef- to forma- namespace in WebInterface/Hub/WebHttp/Foundations and tests, vendor/forma lock, optional echelon-theme 1.1.0 | complete |  | medium |
+| WI-0112 | Decide whether Praxis's vendored Ordo.Core/Ordo.Construction 1.8.2 library pins (vendor/nuget) should follow Ordo 1.20.0; the echelon-current set selects only the Ordo CLI | complete |  | medium |
+| WI-0113 | INIT-012: propose portfolio reliability applicability declaration (RQ-ROS-2026-A038) and decision DF-ROS-2026-A076 for continuous availability and cache-readiness tenets | complete |  | medium |
+| WI-0114 | Pin Praxis 3.26.0 (echelon-current 1.43.0) as the self-hosting toolchain | complete |  | medium |
+| WI-0115 | Fix praxis foundations verify Forma usage detection: plain HTML class="forma-*"/class='ef-*' attributes (including non-first classes) are not recognised because usageMarkers carries a literal backslash | complete |  | medium |
+| WI-0116 | Registry maintenance requirements (RM-01..17), proposed; re-opened after WI-0110 ID collision | blocked | governance | medium |
+| WI-0117 | Enforceable governance, keyless completion authority and verified merge gate (re-landed from WI-0116 after an ID collision with main's WI-0116) | complete |  | medium |
+| WI-0118 | Decision lifecycle requirements exposed by an approved multi-repository strategy: authority stages, decision currency, cross-repository propagation (proposed RQs, DAF-agnostic) | complete |  | medium |
+| WI-0119 | Record owner acceptance (2026-11-27) of RQ-ROS-2026-6C17, 0863, 6D60 | complete |  | medium |
+| WI-0120 | PRX-VER-ADV-001: completion evidence must resolve inside the repository (revival of #303) | captured |  | medium |
+| WI-0121 | PRX-LEARN-001: governed improvement proposals domain contract (revival of #302; recaptured after WI-0120 collided with #303's revival) | captured |  | medium |
 | WI-ACTIVE | Active item | abandoned |  | medium |
 | WI-READY | Ready item | abandoned |  | medium |
 | WI-UPSTREAM-SYNC-20261001 | Add elapsed-time upstream synchronization policy and drift reporting | complete | governance, git, agents | high |

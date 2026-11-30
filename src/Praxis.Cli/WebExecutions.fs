@@ -68,13 +68,13 @@ module WebExecutions =
     // (visual-engineering/UI-LAYOUT-INTERACTION@1.0.0 ULI-L04/L09, ULI-A06).
 
     let private lozenge (state: string) (text: string) =
-        $"<span class=\"ef-status-lozenge\" data-state=\"{FormaMarkup.lozengeState state}\">{e text}</span>"
+        $"<span class=\"forma-status-lozenge\" data-state=\"{FormaMarkup.lozengeState state}\">{e text}</span>"
 
     let private cell (column: string) (content: string) = $"<td data-label=\"{e column}\">{content}</td>"
 
     let private grid (label: string) (headers: string list) (rows: string list) =
         let head = headers |> List.map (fun header -> $"<th>{e header}</th>") |> String.concat ""
-        $"<div class=\"ef-data-grid\" role=\"region\" tabindex=\"0\" aria-label=\"{e label}\"><table><thead><tr>{head}</tr></thead><tbody>\n" + String.concat "\n" rows + "\n</tbody></table></div>"
+        $"<div class=\"forma-data-grid\" role=\"region\" tabindex=\"0\" aria-label=\"{e label}\"><table><thead><tr>{head}</tr></thead><tbody>\n" + String.concat "\n" rows + "\n</tbody></table></div>"
 
     let private requirement (a: JsonNode) =
         if str a "actorRequirement" = "human-required" then "<strong class=\"human-required\">human required</strong>" else "<span>agent or human</span>"
@@ -94,11 +94,11 @@ module WebExecutions =
 
         let identity =
             if human then
-                $"<div class=\"ef-field\"><label class=\"ef-field__label\" for=\"operator-{e action}\">Operator (recorded as a human actor)</label><input id=\"operator-{e action}\" name=\"operator\" required /></div><label><input type=\"checkbox\" name=\"human\" value=\"yes\" required /> I am a human operator authorizing this transition</label>"
+                $"<div class=\"forma-field\"><label class=\"forma-field__label\" for=\"operator-{e action}\">Operator (recorded as a human actor)</label><input id=\"operator-{e action}\" name=\"operator\" required /></div><label><input type=\"checkbox\" name=\"human\" value=\"yes\" required /> I am a human operator authorizing this transition</label>"
             else
                 ""
 
-        $"""<form method="post" action="{target}"><div class="ef-stack"><input type="hidden" name="action" value="{e action}" /><div class="ef-field"><label class="ef-field__label" for="{reasonId}">Reason for {e action}</label><input id="{reasonId}" name="reason" placeholder="reason" /></div>{identity}<div class="ef-actions"><button type="submit" class="ef-button">{e action}{(if human then " (human)" else "")}</button></div></div></form>"""
+        $"""<form method="post" action="{target}"><div class="forma-stack"><input type="hidden" name="action" value="{e action}" /><div class="forma-field"><label class="forma-field__label" for="{reasonId}">Reason for {e action}</label><input id="{reasonId}" name="reason" placeholder="reason" /></div>{identity}<div class="forma-actions"><button type="submit" class="forma-button">{e action}{(if human then " (human)" else "")}</button></div></div></form>"""
 
     let private stepRow (s: JsonNode) =
         let status = str s "status"
@@ -137,24 +137,24 @@ module WebExecutions =
             $"{id} · Praxis execution"
             (String.concat
                 "\n"
-                [ "<header class=\"ef-section\"><h1>Execution</h1><nav class=\"ef-cluster\" aria-label=\"Primary\"><a href=\"/\">Queue</a></nav></header><main id=\"main\" tabindex=\"-1\">"
+                [ "<header class=\"forma-section\"><h1>Execution</h1><nav class=\"forma-cluster\" aria-label=\"Primary\"><a href=\"/\">Queue</a></nav></header><main id=\"main\" tabindex=\"-1\">"
                   Html.flash query
                   $"""<p><a href="/work/{Html.segment (str node "workItem" |> fun w -> w.Substring(w.LastIndexOfAny [| ':'; '#' |] + 1))}">&larr; {e (str node "workItem")}</a></p>"""
-                  $"<section id=\"execution\" class=\"ef-section\" aria-label=\"Execution\"><h2>{e id}</h2>"
-                  $"""<p class="ef-cluster">{lozenge (str node "state") (str node "state")} <span>role <strong>{e (str node "role")}</strong></span></p>"""
+                  $"<section id=\"execution\" class=\"forma-section\" aria-label=\"Execution\"><h2>{e id}</h2>"
+                  $"""<p class="forma-cluster">{lozenge (str node "state") (str node "state")} <span>role <strong>{e (str node "role")}</strong></span></p>"""
                   blocked
                   $"""<dl><dt>Actor</dt><dd>{e (str actor "id")} ({e (str actor "kind")})</dd><dt>Execution host</dt><dd>{e (if host = "" then "not reported" else host)}</dd><dt>Baseline</dt><dd><code>{e (shown (str node "baselineRevision"))}</code></dd><dt>Candidate</dt><dd><code>{e (shown (str node "candidateRevision"))}</code></dd><dt>Evaluator</dt><dd><code>{e (shown (str node["evaluator"] "fingerprint"))}</code></dd><dt>Verification</dt><dd>{e (shown (str node["verification"] "outcome"))}</dd><dt>Containment</dt><dd>{e (str node "containment")} (source: {e (match str profile "source" with "" -> "no host report" | s -> s)})</dd></dl></section>"""
-                  "<section id=\"receipts\" class=\"ef-section\" aria-label=\"Step receipts\"><h3>Step receipts</h3>"
+                  "<section id=\"receipts\" class=\"forma-section\" aria-label=\"Step receipts\"><h3>Step receipts</h3>"
                   receipts
                   "</section>"
-                  "<section id=\"obligations\" class=\"ef-section\" aria-label=\"Obligations\"><h3>Obligations</h3>"
+                  "<section id=\"obligations\" class=\"forma-section\" aria-label=\"Obligations\"><h3>Obligations</h3>"
                   list "unresolved scope effects" (effects |> List.map (fun x -> $"""unresolved scope effect: {str x "resource"} ({str x "classification"})"""))
                   list "workspace divergence" (divergence |> List.map (fun d -> "workspace divergence: " + d.ToString()))
-                  "</section><section id=\"unknowns\" class=\"ef-section\" aria-label=\"Unknown effects\"><h3>Unknown effects</h3>"
+                  "</section><section id=\"unknowns\" class=\"forma-section\" aria-label=\"Unknown effects\"><h3>Unknown effects</h3>"
                   list "unknown effects" (unknown |> List.map (fun s -> $"""step {str s "stepId"}: effect unknown; reconcile before retrying"""))
-                  "</section><section id=\"containment\" class=\"ef-section\" aria-label=\"Containment\"><h3>Containment</h3><ul>"
+                  "</section><section id=\"containment\" class=\"forma-section\" aria-label=\"Containment\"><h3>Containment</h3><ul>"
                   items profile "restrictions" |> List.map (fun r -> $"""<li>{e (str r "dimension")}: {e (str r "status")}</li>""") |> String.concat ""
-                  "</ul></section><section id=\"legal-actions\" class=\"ef-section\" aria-label=\"Legal actions\"><h3>Legal actions</h3>"
+                  "</ul></section><section id=\"legal-actions\" class=\"forma-section\" aria-label=\"Legal actions\"><h3>Legal actions</h3>"
                   grid "Legal actions" [ "Transition"; "Availability"; "Who"; "Why not" ] (actions |> List.map actionRow)
                   actions
                   |> List.filter (fun a -> str a "available" = "true" && List.contains (str a "transition") [ "execution.block"; "execution.resume"; "execution.complete"; "execution.abandon"; "execution.rebind" ])
@@ -178,8 +178,8 @@ module WebExecutions =
                 + "</tr>")
             |> List.ofSeq
             |> grid "Executions" [ "Execution"; "Role"; "State"; "Actor"; "Containment" ]
-            |> sprintf "<section id=\"executions\" class=\"ef-section\" aria-label=\"Executions\"><h3>Executions</h3>%s</section>"
-        | _ -> "<section id=\"executions\" class=\"ef-section\" aria-label=\"Executions\"><h3>Executions</h3><p>No executions recorded.</p></section>"
+            |> sprintf "<section id=\"executions\" class=\"forma-section\" aria-label=\"Executions\"><h3>Executions</h3>%s</section>"
+        | _ -> "<section id=\"executions\" class=\"forma-section\" aria-label=\"Executions\"><h3>Executions</h3><p>No executions recorded.</p></section>"
 
     let private failurePage (title: string) (message: string) =
         Html.page title $"<main id=\"main\" tabindex=\"-1\">{FormaMarkup.alert message}<p><a href=\"/\">&larr; Queue</a></p></main>"

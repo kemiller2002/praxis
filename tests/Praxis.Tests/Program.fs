@@ -18,6 +18,7 @@ let main argv =
     @ PersistenceTests.tests
     @ GitTests.tests
     @ UpstreamSyncTests.tests
+    @ IntegrationStreamsTests.tests
     @ WorkTests.tests
     @ EnvelopeReconciliationTests.tests
     @ WorkPlanTests.tests
@@ -48,6 +49,11 @@ let main argv =
     @ TelemetrySummaryTests.tests
     @ TutelaTelemetryTests.tests
     @ TutelaMetricsTests.tests
+    @ RequirementsPreservationTests.tests
+    @ RequirementsPreservationTests.schemaTests
+    @ RequirementsPreservationTests.anchorTests
+    @ RequirementsPreservationTests.verbatimTests
+    @ RequirementManifestTests.tests
     @ TelemetryFinalizeTargetTests.tests
     @ TelemetryRecordMetricTests.tests
     @ TelemetryIngestTests.tests
@@ -67,8 +73,10 @@ let main argv =
     @ FoundationsTests.tests
     @ RoutingFoundationsTests.tests
     @ RoutingFoundationsTests.limenTests
+    @ ReliabilityDeclarationTests.tests
     @ UrlStateTests.tests
     @ OrdoObservationTests.tests
+    @ OrdoContractAdmissionTests.tests
     @ ProvenanceTests.tests
     @ ProvenanceEffectTests.tests
     @ WorkReconciliationTests.tests
@@ -76,6 +84,7 @@ let main argv =
     @ ImplementationLanguagePolicyTests.tests
     @ RequirementCitationTests.tests
     @ InputInboxTests.tests
+    @ VerificationPlanIntakeTests.tests
     @ WebInterfaceTests.tests
     @ HubTests.tests
     @ WorkDecisionCliTests.tests
@@ -98,6 +107,9 @@ let main argv =
     @ InstalledRepositoryTests.tests
     @ RemoteProtocolTests.tests
     @ RemoteIdentityTests.tests
+    @ AuthorityContractTests.tests
+    @ AutonomyTests.tests
+    @ ImprovementProposalTests.tests
     @ RemoteExecutionTests.tests
     @ RemoteExecuteCliTests.tests
     @ RemotePersistScriptTests.tests
@@ -108,6 +120,7 @@ let main argv =
     @ GitDurabilityTests.tests
     @ CheckpointPersistenceTests.tests
     @ CheckpointCliTests.tests
+    @ ProcessEvidenceTests.tests
     @ CheckpointGuardTests.tests
     @ ContinuationCliTests.tests
     @ TelemetrySegmentationTests.tests
@@ -180,6 +193,16 @@ let main argv =
     @ IdentityTests.tests
     @ CompletionObligationsTests.tests
     @ ProvenanceAcknowledgementTests.tests
+    @ WorkClaimTests.tests
+    @ WorkClaimTests.integration
+    @ ValidationEvidenceTests.tests
     @ UrlEnhancementTests.tests
+    @ TelemetryReliabilityReportTests.tests
+    @ TelemetryAgentAttributionTests.tests
+    @ ReliabilityPipelineTests.tests
+    @ AttestedCompletionTests.tests
+    @ AttestedCompletionTests.finishTests
+    @ AttestedCompletionTests.idempotenceTests
+    @ GovernanceTests.tests
     |> TestRunner.run
   | other -> eprintfn "unknown arguments: %s (expected none, --suite browser, or --suite pinned-release)" (String.concat " " other); 2

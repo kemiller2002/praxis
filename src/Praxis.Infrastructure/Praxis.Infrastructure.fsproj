@@ -9,7 +9,7 @@
   </ItemGroup>
   <ItemGroup>
     <!-- Released, pinned Aegis (SAF-AEGIS-6); the boundary lives here so the CLI, web and hub share it. -->
-    <PackageReference Include="EchelonFoundry.Aegis.Core" Version="1.0.0" />
+    <PackageReference Include="EchelonFoundry.Aegis.Core" Version="2.0.2" />
     <!-- Ordo's deterministic constructor, consumed as the pinned release asset
          (vendor/nuget/ordo-construction.lock; Praxis #242, Ordo #69). -->
     <PackageReference Include="EchelonFoundry.Ordo.Construction" Version="1.8.2" />
@@ -77,12 +77,15 @@
     <Compile Include="Work/FileNativeCompletionEffects.fs" />
     <Compile Include="Work/FileLocalIntegratedCompletion.fs" />
     <Compile Include="Work/PriceTableReader.fs" />
+    <Compile Include="Telemetry/ReliabilityInputs.fs" />
     <Compile Include="Work/FileTelemetryUsageRepository.fs" />
     <Compile Include="Work/FileTelemetryValidationRepository.fs" />
     <Compile Include="Work/FileAdapterRepository.fs" />
     <Compile Include="Provenance/FileProvenanceRepository.fs" />
     <Compile Include="Work/FileCheckpointRepository.fs" />
+    <Compile Include="Work/FileProcessEvidenceRepository.fs" />
     <Compile Include="Ordo/FileObservationRepository.fs" />
+    <Compile Include="Ordo/OrdoContractSource.fs" />
     <Compile Include="Lifecycle/Payload.fs" />
     <Compile Include="Lifecycle/Installation.fs" />
     <Compile Include="Remote/GitHubActionsExecutor.fs" />
@@ -98,6 +101,19 @@
     <Compile Include="Work/FileWorkGroupRepository.fs" />
     <Compile Include="Planning/FilePacingCapacity.fs" />
     <Compile Include="Work/FileInputInbox.fs" />
+    <Compile Include="Work/FileVerificationPlanIntake.fs" />
+    <Compile Include="Work/ClaimProcess.fs" />
+    <Compile Include="Work/TransientStore.fs" />
+    <Compile Include="Work/WorkClaimJson.fs" />
+    <Compile Include="Work/ValidationResultJson.fs" />
+    <Compile Include="Work/WorkClaimStores.fs" />
+    <Compile Include="Work/GitRefWorkClaimStore.fs" />
+    <Compile Include="Work/FileWorkClaims.fs" />
+    <Compile Include="Work/FileValidationRuns.fs" />
+    <Compile Include="Work/TrustedVerifier.fs" />
+    <Compile Include="Work/FileDerivedCompletion.fs" />
+    <Compile Include="Work/VerificationJson.fs" />
+    <Compile Include="Work/FileWorkFinish.fs" />
     <Compile Include="Planning/FilePlanningRepository.fs" />
     <Compile Include="Planning/FileGroupObservation.fs" />
     <Compile Include="Planning/FileWorkGroupFacts.fs" />
@@ -130,6 +146,7 @@
     <Compile Include="Construction/ConstructionHandoff.fs" />
     <Compile Include="Construction/ConstructionExtension.fs" />
     <Compile Include="Construction/ConstructionPrepared.fs" />
+    <Compile Include="Construction/ConstructionWorkspace.fs" />
     <Compile Include="Construction/ConstructionTelemetry.fs" />
     <Compile Include="Construction/ConstructionScope.fs" />
     <Compile Include="Planning/FileLocalRuntime.fs" />
@@ -137,11 +154,28 @@
     <Compile Include="Planning/LocalRuntimeService.fs" />
     <Compile Include="Planning/LocalContainmentService.fs" />
     <Compile Include="Planning/FileGroupTelemetry.fs" />
+    <Compile Include="Construction/ConstructionCheck.fs" />
     <Compile Include="Construction/ConstructionService.fs" />
+    <Compile Include="Foundations/FoundationsJson.fs" />
     <Compile Include="Foundations/LimenManifestReader.fs" />
     <Compile Include="Foundations/FormaRelease.fs" />
     <Compile Include="Foundations/RouteInventoryReader.fs" />
     <Compile Include="Foundations/RoutingFoundation.fs" />
+    <Compile Include="Foundations/ReliabilityDeclarationReader.fs" />
+    <Compile Include="Foundations/ReliabilityFoundation.fs" />
+    <Compile Include="Requirements/FilePreservationInputs.fs" />
+    <Compile Include="Work/FileIntegrationStreams.fs" />
+    <Compile Include="Autonomy/AutonomyJson.fs" />
+    <Compile Include="Autonomy/AutonomyStore.fs" />
+    <Compile Include="Autonomy/GitHubApi.fs" />
+    <Compile Include="Autonomy/MergeLifecycle.fs" />
+    <Compile Include="Autonomy/LocalReview.fs" />
+    <Compile Include="Autonomy/AutonomyOperations.fs" />
+    <Compile Include="Governance/GovernanceGit.fs" />
+    <Compile Include="Governance/GovernanceJson.fs" />
+    <Compile Include="Governance/GitHubGovernance.fs" />
+    <Compile Include="Governance/GovernanceOperations.fs" />
+    <Compile Include="Governance/GovernanceBootstrap.fs" />
   </ItemGroup>
 
   <!-- The scaffold this CLI installs, compiled into the assembly so a released
@@ -178,7 +212,7 @@
 
     <EmbeddedResource Include="$(PraxisRepositoryRoot)docs/00-governance/**/*.*" LogicalName="praxis.payload/docs/00-governance/%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="$(PraxisRepositoryRoot)framework/**/*.*" LogicalName="praxis.payload/framework/%(RecursiveDir)%(Filename)%(Extension)" />
-    <EmbeddedResource Include="$(PraxisRepositoryRoot)schemas/**/*.*" Exclude="$(PraxisRepositoryRoot)schemas/provenance-actor.schema.json;$(PraxisRepositoryRoot)schemas/artifact-provenance.schema.json;$(PraxisRepositoryRoot)schemas/echelon-doctor-v1.schema.json;$(PraxisRepositoryRoot)schemas/echelon-inventory-v1.schema.json;$(PraxisRepositoryRoot)schemas/echelon-foundations-v1.schema.json;$(PraxisRepositoryRoot)schemas/echelon-routes-v1.schema.json" LogicalName="praxis.payload/schemas/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(PraxisRepositoryRoot)schemas/**/*.*" Exclude="$(PraxisRepositoryRoot)schemas/provenance-actor.schema.json;$(PraxisRepositoryRoot)schemas/artifact-provenance.schema.json;$(PraxisRepositoryRoot)schemas/echelon-doctor-v1.schema.json;$(PraxisRepositoryRoot)schemas/echelon-inventory-v1.schema.json;$(PraxisRepositoryRoot)schemas/echelon-foundations-v1.schema.json;$(PraxisRepositoryRoot)schemas/echelon-routes-v1.schema.json;$(PraxisRepositoryRoot)schemas/praxis-requirements-*.schema.json;$(PraxisRepositoryRoot)schemas/praxis-requirement-catalog.schema.json;$(PraxisRepositoryRoot)schemas/praxis-verification-manifest.schema.json;$(PraxisRepositoryRoot)schemas/praxis-integration-contract.schema.json" LogicalName="praxis.payload/schemas/%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="$(PraxisRepositoryRoot)templates/**/*.*" Exclude="$(PraxisRepositoryRoot)templates/application-foundations.json;$(PraxisRepositoryRoot)templates/application-routes.json" LogicalName="praxis.payload/templates/%(RecursiveDir)%(Filename)%(Extension)" />
     <!-- The web interface and hub pages are rendered by the CLI itself; only
          their stylesheets ship, and `praxis web serve`/`praxis hub serve` fall back
@@ -189,6 +223,9 @@
     <!-- The pinned Forma release (SAF-FORMA-1): the unmodified release tarball and its lock. -->
     <EmbeddedResource Include="$(PraxisRepositoryRoot)vendor/forma/forma.lock" LogicalName="praxis.forma/forma.lock" />
     <EmbeddedResource Include="$(PraxisRepositoryRoot)vendor/forma/echelon-foundry-design-system-*.tgz" LogicalName="praxis.forma/forma.tgz" />
+    <!-- The pinned Echelon theme release (WI-0111): the unmodified release tarball and its lock. -->
+    <EmbeddedResource Include="$(PraxisRepositoryRoot)vendor/echelon-theme/echelon-theme.lock" LogicalName="praxis.echelon-theme/echelon-theme.lock" />
+    <EmbeddedResource Include="$(PraxisRepositoryRoot)vendor/echelon-theme/echelon-foundry-echelon-theme-*.tgz" LogicalName="praxis.echelon-theme/echelon-theme.tgz" />
 
     <EmbeddedResource Include="$(PraxisRepositoryRoot)starter/**/*.*" LogicalName="praxis.payload/starter/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>

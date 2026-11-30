@@ -28,7 +28,7 @@ module LocalChecks =
 
         let observed =
             page.Evaluate
-                "[...document.querySelectorAll('main button, main .ef-button, main .button, main input[type=submit]')].filter(e => e.checkVisibility()).map(e => `${(e.getAttribute('aria-label') || e.textContent).replace(/\\s+/g, ' ').trim()}=${e.getBoundingClientRect().height.toFixed(1)}`)"
+                "[...document.querySelectorAll('main button, main .forma-button, main .button, main input[type=submit]')].filter(e => e.checkVisibility()).map(e => `${(e.getAttribute('aria-label') || e.textContent).replace(/\\s+/g, ' ').trim()}=${e.getBoundingClientRect().height.toFixed(1)}`)"
             |> strings
 
         let heights = observed |> List.map (fun item -> item.Substring(item.LastIndexOf '=' + 1) |> float)
@@ -49,7 +49,7 @@ module LocalChecks =
 
         let touching =
             page.Evaluate
-                "(() => { const w = document.documentElement.clientWidth; const scrolled = e => { for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) { const o = getComputedStyle(n).overflowX; if (o === 'auto' || o === 'scroll') return true; } return false; }; return [...document.querySelectorAll('body *')].filter(e => e.checkVisibility() && e.children.length === 0 && !e.closest('.ef-skip-link, .skip-link') && !scrolled(e) && (e.textContent.trim() || e.matches('input, select, textarea, button'))).map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width > 0 && (r.left < 1 || r.right > w - 1)).map(([e, r]) => `${e.tagName.toLowerCase()} \"${(e.getAttribute('aria-label') || e.textContent).replace(/\\s+/g, ' ').trim().slice(0, 30)}\" ${r.left.toFixed(0)}..${r.right.toFixed(0)}`).slice(0, 8); })()"
+                "(() => { const w = document.documentElement.clientWidth; const scrolled = e => { for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) { const o = getComputedStyle(n).overflowX; if (o === 'auto' || o === 'scroll') return true; } return false; }; return [...document.querySelectorAll('body *')].filter(e => e.checkVisibility() && e.children.length === 0 && !e.closest('.forma-skip-link, .skip-link') && !scrolled(e) && (e.textContent.trim() || e.matches('input, select, textarea, button'))).map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width > 0 && (r.left < 1 || r.right > w - 1)).map(([e, r]) => `${e.tagName.toLowerCase()} \"${(e.getAttribute('aria-label') || e.textContent).replace(/\\s+/g, ' ').trim().slice(0, 30)}\" ${r.left.toFixed(0)}..${r.right.toFixed(0)}`).slice(0, 8); })()"
             |> strings
 
         match touching with
@@ -78,7 +78,7 @@ module LocalChecks =
 
         let observed =
             page.Evaluate
-                "(() => { const grids = [...document.querySelectorAll('.ef-data-grid')].filter(g => g.checkVisibility()); const stacked = grids.filter(g => { const h = g.querySelector('thead'); return h && getComputedStyle(h).display === 'none'; }); const problems = []; for (const g of stacked) for (const td of g.querySelectorAll('td')) { const label = getComputedStyle(td, '::before').content; const named = label && label !== 'none' && label !== 'normal' && label !== '\"\"'; const items = [...td.childNodes].filter(n => n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim())).length; if (!named) problems.push(`unlabelled cell \"${td.textContent.trim().slice(0, 24)}\"`); if (items > 1) problems.push(`cell with ${items} loose items \"${td.textContent.trim().slice(0, 24)}\"`); } return { grids: grids.length, stacked: stacked.length, problems: [...new Set(problems)].slice(0, 10) }; })()"
+                "(() => { const grids = [...document.querySelectorAll('.forma-data-grid')].filter(g => g.checkVisibility()); const stacked = grids.filter(g => { const h = g.querySelector('thead'); return h && getComputedStyle(h).display === 'none'; }); const problems = []; for (const g of stacked) for (const td of g.querySelectorAll('td')) { const label = getComputedStyle(td, '::before').content; const named = label && label !== 'none' && label !== 'normal' && label !== '\"\"'; const items = [...td.childNodes].filter(n => n.nodeType === 1 || (n.nodeType === 3 && n.textContent.trim())).length; if (!named) problems.push(`unlabelled cell \"${td.textContent.trim().slice(0, 24)}\"`); if (items > 1) problems.push(`cell with ${items} loose items \"${td.textContent.trim().slice(0, 24)}\"`); } return { grids: grids.length, stacked: stacked.length, problems: [...new Set(problems)].slice(0, 10) }; })()"
 
         let grids = observed["grids"].GetValue<int>()
         let stacked = observed["stacked"].GetValue<int>()

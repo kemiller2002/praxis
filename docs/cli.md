@@ -266,12 +266,15 @@ praxis validate [--json]
 praxis registry build [--dry-run] | registry check
 praxis git status [--json]
 praxis sync status [--json] | sync check [--start] [--json]
+praxis streams check [--stream ID]* [--against REF] [--contract FILE] [--json]
 praxis work <capture|list|ready|show|start|resume|block|complete|reconcile|checkpoint|continue|update|attach|context|...>
+praxis work <claim|verify|complete-verified|finish|completion-identity|claims|...>   # see work-claims.md
 praxis add "..."
 praxis step <plan|begin|resume|complete|block|abandon|record|availability|checkpoint|link|list|show>
 praxis telemetry <show|summary|finalize|record|ingest|classify|start|adapters|validate>
 praxis reconcile --envelope FILE
 praxis inbox <list|show|claim|derive|complete|release|reject|recover>
+praxis requirements preservation <verify|sections>   # see requirements-preservation.md
 praxis adapter <call|publish>
 praxis provenance <identity|record|show|audit>
 praxis plan <analyze|simulate|compare|explain|replay|freshness|groups|explain-group>
@@ -310,6 +313,32 @@ the latest successfully fetched snapshot within the configured window, not a
 guarantee that the remote cannot move after the check. See [Upstream
 synchronization and bounded drift](work-protocol.md#upstream-synchronization-and-bounded-drift).
 
+### `streams check`
+
+```
+praxis streams check [--stream ID]* [--against REF] [--contract FILE] [--json]
+```
+
+`streams check` checks the integration contract of parallel workstreams
+(`praxis.integration-contract/1`, the `integration` member of `ros.json`, or
+`--contract FILE`) against Git facts. It is read-only and never fetches.
+
+For each stream it reports:
+
+- changed paths outside the stream's ownership;
+- unapproved shared-interface changes;
+- overlap with the target (`--against`, else the contract's `target`, else
+  the upstream-sync branch) and with sibling streams before merge;
+- merge readiness: `ready`, `blocked`, `unverified` or `unavailable`.
+
+It also reports the topological integration sequence; dependency cycles are
+errors. `--stream` limits the reported streams and sibling pairs.
+
+`--json` prints `praxis.streams-check/1`. Exit `0` when every reported
+stream is ready, `3` otherwise, and `2` for invalid arguments or an
+unreadable contract. See [Integrating parallel
+workstreams](work-protocol.md#integrating-parallel-workstreams).
+
 ### `repository identity`, `instance`
 
 `praxis repository identity [set ...]` shows or records the repository's
@@ -327,7 +356,7 @@ setting.
 
 Validates one runtime-free envelope, dispatches its ordered work requests through the native work/evidence rules, imports optional execution steps into canonical telemetry, commits only the resulting canonical paths, and creates `praxis-reconcile/<transaction-id>`. Exit `0` means applied or an already-checkpointed replay, `1` means an interrupted transaction remains pending and is safe to retry, and `2` means the envelope was rejected without canonical mutation. `inbox list` inventories pending envelope/document inputs. See [`fallback-reconciliation.md`](fallback-reconciliation.md).
 
-`praxis inbox` runs the input-document lifecycle (DER-08..10): `list [--json]` reports pending inputs and every claim; `claim PATH` moves a pending input into `.praxis/processing/<claim-id>/`; `derive CLAIM-ID --kind {requirement|decision|constraint|evidence|risk|question|reference} (--id ARTIFACT-ID|--path PATH) --summary TEXT [--locator TEXT]` records what the input yielded; `complete CLAIM-ID [--no-derivations REASON]` archives it to `.praxis/processed/` only once every derived change is committed in HEAD (and every derived artifact names the claim in `derived_from`); `release CLAIM-ID --reason TEXT` returns it to the inbox; `reject PATH|CLAIM-ID --reason TEXT` moves it to `.praxis/rejected/documents/`; `recover` finishes any interrupted operation (every mutating command runs it first). Exit `0` success, `2` refused, `1` storage failure that is safe to retry. See [`fallback-reconciliation.md`](fallback-reconciliation.md) ("Input documents").
+`praxis inbox` runs the input-document lifecycle (DER-08..10): `list [--json]` reports pending inputs and every claim; `claim PATH` moves a pending input into `.praxis/processing/<claim-id>/`; `derive CLAIM-ID --kind {requirement|decision|constraint|evidence|risk|question|reference} (--id ARTIFACT-ID|--path PATH) --summary TEXT [--locator TEXT]` records what the input yielded; `complete CLAIM-ID [--no-derivations REASON]` archives it to `.praxis/processed/` only once every derived change is committed in HEAD (and every derived artifact names the claim in `derived_from`); `release CLAIM-ID --reason TEXT` returns it to the inbox; `reject PATH|CLAIM-ID --reason TEXT` moves it to `.praxis/rejected/documents/`; `recover` finishes any interrupted operation (every mutating command runs it first). Exit `0` success, `2` refused, `1` storage failure that is safe to retry. See [`fallback-reconciliation.md`](fallback-reconciliation.md) ("Input documents"). `admit-plan CLAIM-ID [--to DIR]` admits a claimed compiled verification plan (`indy-init.verification-plan/1`): it verifies the claimed bytes against the claim's SHA-256, recomputes `planIdentity.digest` over the producer's canonical serialization, checks stable id formats, uniqueness and the declared scope counts, then writes the unchanged bytes to `DIR/<planId>.verification-plan.json` (default `verification-plans/`) and a `praxis.verification-plan-handoff/1` record to `DIR/<planId>.handoff.json`, and records both as `reference` derivations, so `complete` still waits for them to be committed. The handoff names the command Ordo runs to order the work (`sde verification schedule --plan ... --expected-digest ...`, emitting `ordo.verification-schedule/1`); Praxis does not schedule, rank or reinterpret the plan. Refusal exits `2` and writes nothing.
 
 `praxis telemetry adapters` lists the ingest adapters. Besides production's
 catalog it includes the F#-only `anthropic-claude-session`, which derives
@@ -396,6 +425,25 @@ recorded; argument errors exit `2`. `--dry-run` shows the assessment without
 recording. See "Post-hoc attribution reconciliation" in
 [`work-protocol.md`](work-protocol.md) for when to use it and when not to.
 
+### `work finish`
+
+```
+praxis work finish --id ID --token TOKEN [--json] [--excerpt-lines N] [--verify-timeout-seconds N]
+  [--store local|git] [--remote NAME] [any work complete-verified flag]
+```
+
+One deterministic command for the end of claimed, verified work
+(REL-TOKEN-003): `work verify` at `HEAD` (claim fence, dirty-worktree refusal,
+host verifier over `PRAXIS_VERIFIER_SOCKET`), then, only when every receipt
+passed, `work complete-verified` with the same derivation and every
+protected-policy and trust-root check. Default output is one line on success,
+or the refusal codes plus a bounded excerpt (default 40 lines) of each
+failing receipt's stored test output; `--json` prints the full result with
+both steps' documents. Exit codes: `0` verified or replayed, `3` refused or
+not passed, `2` invalid arguments, `1` storage failure. Do not run the full
+test suite yourself immediately before `finish`; it runs it. See
+[`work-claims.md`](work-claims.md) ("One-command finish").
+
 ### `work checkpoint`, `work checkpoint show`, `work continue`
 
 ```
@@ -453,6 +501,23 @@ telemetry" in [`development-telemetry.md`](development-telemetry.md).
   `--unrecoverable-reason`.
 
 See "Durable checkpoints and continuity" in [`work-protocol.md`](work-protocol.md).
+
+### `work evidence`
+
+```text
+praxis work evidence --id ID --kind KIND --summary TEXT --occurred-at TIMESTAMP [--subject REF]* [--candidate SHA] [--reference REF]* [--decision ID] [--outcome VALUE] [--attestation TYPE:REF] [--execution EXE-ID] [--json] [IDENTITY]
+```
+
+Records one statement about how work was carried out (assignment, dependency
+decision, scope change, owner approval, independent review, release selection,
+test result, acceptance reference, final disposition) as a
+`work.evidence.recorded` event in `.ros/events/events.jsonl`. The event keeps
+the caller's `statement` apart from what Praxis `observed` (`HEAD`, the actor's
+active execution and its role, how the identity was established) and states a
+`provenance.class`; an agent's statement is always an `agent-assertion`, and
+Praxis never writes `verified-acceptance`. Argument errors exit 2; a refused
+execution (another actor's) exits 1 and records nothing. See
+[`process-evidence.md`](process-evidence.md).
 
 ### `work group`
 
@@ -696,6 +761,16 @@ rewritten only by a mutation, its history intact. Every group command prints
 exactly one `{command, schemaVersion, status, ...}` document with `--json`;
 unknown values are `null`, never `0`.
 
+### `governance inspect|drift|audit|authority|bootstrap|observe|attest`, `merge authorize`
+
+Enforceable governance (RQ-ROS-2026-A039, WI-0117). `inspect` reads the platform's branch rules (read-only)
+and reports each control as enforced, not enforced, unknown or platform-unavailable, with a readiness level;
+`drift` compares with a saved report; `audit` examines the protected branch's integrations; `authority`
+diagnoses a missing completion authority; `bootstrap` writes the keyless trust-root proposal;
+`observe`/`attest` run in the protected merge-gate workflow; `merge authorize` is the merge decision.
+Exit 0 satisfied, 3 refused / drift / audit errors / not ready, 2 invalid arguments, 1 failure. Reference:
+[docs/governance/README.md](governance/README.md).
+
 ### `tutela ingest`, `tutela metrics`
 
 ```
@@ -711,6 +786,36 @@ collection time and source sha256. Re-ingesting the same document is a no-op.
 (`praxis.tutela-metrics/1`). Missing measurements are `unknown` with a reason,
 never zero, and there is no single score. See
 [`tutela-security-metrics.md`](tutela-security-metrics.md).
+
+### `requirements preservation verify`, `requirements preservation sections`
+
+```
+praxis requirements preservation verify --baseline FILE --disposition FILE --derived DIR --source DIR [--approvals FILE --approvals-sha256 HEX] [--trusted-approver ID]... [--output FILE] [--json]
+praxis requirements preservation sections --source DIR --document PATH [--pattern REGEX] [--json]
+```
+
+`verify` is the deterministic requirements-preservation gate
+(`RQ-ROS-2026-A034`). It checks a derived requirements package against a
+pinned baseline of the authoritative requirements
+(`praxis.requirements-baseline/1`), the package's disposition of each one
+(`praxis.requirements-disposition/1`), and the approval records an approving
+authority supplied (`praxis.requirements-approvals/1`). A dropped, weakened or
+falsely equated mandatory obligation fails, and so do an unapproved exclusion
+and source drift. A declared conflict is `blocked`. An obligation only
+judgement can decide is `needs-review`, which also blocks.
+
+- **Trust.** The disposition must record the baseline file's SHA-256
+  (`baseline.sha256`). Approvals count only when the file matches
+  `--approvals-sha256` and each is signed off by a `--trusted-approver` that
+  is not an agent; reviews count only for trusted identities.
+- **Output.** `--json` prints `praxis.requirements-preservation/1`, and
+  `--output` also writes it to a file.
+- **Exit codes.** `0` pass, `3` fail or blocked, `2` invalid arguments or an
+  unreadable or non-conforming input, `1` internal failure.
+
+`sections` lists a source document's heading sections with the SHA-256
+hashes a baseline pins. See
+[`requirements-preservation.md`](requirements-preservation.md).
 
 ### `remote execute`
 
@@ -886,8 +991,17 @@ cohort under that grant, refuses decision records whose digest differs from the
 signed one, calls Ordo's default-plan generator (vocabulary 1 unless
 `--vocabulary` says otherwise), admits the generated plan through the ordinary
 plan admission and writes `praxis.construction-prepared/1` to `--out`, plus the
-agent handoff `praxis.construction-handoff/2` as `<out>.handoff.json` and its
-Markdown twin `<out>.handoff.md`. The host keeps the approved decision records
+agent handoff `praxis.construction-handoff/3` as `<out>.handoff.json` and its
+Markdown twin `<out>.handoff.md`. The handoff (CONSTRUCT-010) carries one typed
+record per default-plan obligation (requirements, relevant decisions, the
+question to escalate or the behavior to implement, extension interfaces and
+paths, allowed dispositions, verification), every approved decision once
+(operator-approved records, blueprint decision nodes, and accepted decision
+documents the cohort cites), the excerpts of every requirement key the cohort's
+required scope cites, and, for each acceptance slot, the public types of the
+contract files its stub opens. The Markdown twin is the worker-facing form; it
+states each verification expectation once and shortens Ordo's question
+boilerplate only where the exact known form matches. The host keeps the approved decision records
 and the validated artifact under its construction root, keyed by a cache key
 over every binding input; an identical key reuses the artifact byte for byte,
 any change invalidates it. `apply --prepared` re-derives the binding from
@@ -897,7 +1011,65 @@ difference from the host's validated copy, then applies the generated files
 like `apply` and the handwritten files from `--extensions` only at the
 artifact's `permittedExtensionFiles`, like `extend`. Every handwritten-file check (name, content, slot kind, links, and placement
 on the target tree) runs before any effect, so any refused entry refuses the
-whole apply with the target unchanged. Refusals are recorded under the host
+whole apply with the target unchanged. With `prepare --workspace DIR` (CONSTRUCT-010), the host also creates the
+worker workspace: `DIR/HANDOFF.md` (the Markdown handoff) and an empty
+`DIR/outbox/`, and records the binding host-side in `<out>.workspace.json`
+(`praxis.construction-workspace/1`: workspace, cache key, handoff SHA-256).
+Before anything is written, the layout is checked: the workspace must be fresh
+(absent or empty, not a link) and must neither contain nor lie inside any host
+location (the configuration directory, the governed repository, the policy,
+journal, spool, submission, integration, evidence, checkout and construction
+roots, the prepared artifact and its twins); a violation refuses the whole
+prepare. `apply --prepared P --workspace DIR` (instead of `--extensions`) is
+bound to the workspace and cache key recorded for `P`. It refuses any outbox
+entry that is not a regular file as a denied write (recorded with
+`--observations`). It stages the remaining files host-side beside `P` and
+removes that copy afterwards, so the bytes judged are the bytes applied. It
+applies them under the same slot rules as `--extensions` (anything that is not a
+permitted slot, `REPORT.md` included, refuses the apply). It keeps
+`outbox/dispositions.json` host-side as `<P>.dispositions.json` and never
+applies it. Host isolation of the worker *process* is not provided by this
+layout: it needs qualified containment (docs/containment.md) or a separate
+machine. Without either, a worker that knows an absolute host path can still
+read it.
+`construct check --host-config FILE --prepared FILE --candidate REF --check ID`
+(CONSTRUCT-010) gives a construction worker feedback without giving it a
+general command line. The host configuration declares the approved checks
+under the optional `constructionChecks` array. Each check is an
+`{ "id", "command" }` validator template: a pinned executable, arguments,
+environment, timeout and output limit, with `{candidate}` as the only
+placeholder and no TRX.
+
+`check` refuses before running when:
+- the check is unknown;
+- the executable or a dependency differs from its pin;
+- the candidate does not carry exactly the prepared artifact's generated files.
+
+Otherwise it runs the check on a fresh detached checkout of the candidate,
+inside the host's qualified containment profile (`docs/containment.md`). It
+refuses on a host without one, because a check runs submitted code. The
+checkout is observed before and after the run without following links. Any
+change outside `bin/`, `obj/` and `TestResults/` (a new, changed or removed
+file, or a planted link) makes the result `unauthorizedWrite`. Otherwise the
+status is one of:
+- `passed`;
+- `failed` (exit code);
+- `crashed` (death by signal);
+- `timedOut`;
+- `outputLimitExceeded`;
+- `cancelled`;
+- `error`.
+
+Each run is a new attempt. Its stdout, stderr and `result.json`
+(`praxis.construction-check/1`) are kept host-side under
+`<prepared>.checks/<id>/<attempt>/`, and the printed result carries the
+digests and the last 2,000 characters of each stream. The checkout is removed
+afterwards; the candidate commit never changes. Exit status: 0 passed,
+1 ran but did not pass, 2 usage, 3 refused. A check result is agent feedback
+only. It is not acceptance evidence and does not replace independent
+verification.
+
+Refusals are recorded under the host
 construction root and, with `--observations`, written as
 `dokimos.host-observations/1` (Dokimos's contract: `schema`, then one
 `observations` entry per denial with `id`, `kind`, `recordedBy: host`,

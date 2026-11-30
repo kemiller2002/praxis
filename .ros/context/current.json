@@ -1578,7 +1578,7 @@
         "EXE-20260910T203440154Z-b25c0cf1"
       ],
       "abandonedAt": "2026-10-06T20:35:43.000Z",
-      "abandonedReason": "Test fixtures, not repository work: commit 71be41f6 (PR #33) committed state from a manual smoke test that replayed tests/work-context-fsharp-differential.test.mjs's fixture commands in the canonical repository instead of a scratch root (PRAXIS-HYG-01)"
+      "abandonedReason": "Test fixtures, not repository work: commit 71be41f6 (PR #33) committed state from a manual smoke test that replayed tests/work-context-fsharp-differential.test.mjs\u0027s fixture commands in the canonical repository instead of a scratch root (PRAXIS-HYG-01)"
     },
     {
       "id": "WI-ACTIVE",
@@ -1592,7 +1592,7 @@
       ],
       "blockReason": "waiting",
       "abandonedAt": "2026-10-06T20:35:43.000Z",
-      "abandonedReason": "Test fixtures, not repository work: commit 71be41f6 (PR #33) committed state from a manual smoke test that replayed tests/work-context-fsharp-differential.test.mjs's fixture commands in the canonical repository instead of a scratch root (PRAXIS-HYG-01)"
+      "abandonedReason": "Test fixtures, not repository work: commit 71be41f6 (PR #33) committed state from a manual smoke test that replayed tests/work-context-fsharp-differential.test.mjs\u0027s fixture commands in the canonical repository instead of a scratch root (PRAXIS-HYG-01)"
     },
     {
       "id": "WI-0040",
@@ -2916,7 +2916,7 @@
       "telemetryExecutionIds": [
         "EXE-20260928T073932249Z-d48161b9"
       ],
-      "blockReason": "Praxis-side work PRAXIS-REMOTE-01..10 complete and merged via PR #91; remaining PRAXIS-REMOTE-11 (live no-.NET proof) needs: an attested release containing 'remote execute', pinned, with remote.capabilities opted in; PRAXIS-REMOTE-12 follows 11.",
+      "blockReason": "Praxis-side work PRAXIS-REMOTE-01..10 complete and merged via PR #91; remaining PRAXIS-REMOTE-11 (live no-.NET proof) needs: an attested release containing \u0027remote execute\u0027, pinned, with remote.capabilities opted in; PRAXIS-REMOTE-12 follows 11.",
       "abandonedAt": "2026-09-30T09:40:16.000Z",
       "abandonedReason": "Cancelled by the repository owner on 2026-09-30. Blocked since before durable checkpoints (27-28 Sep); remaining steps (GH-84: one-time Pages setting; GH-90: PRAXIS-REMOTE-12 in Conditor) will not be pursued under this item."
     },
@@ -3867,7 +3867,7 @@
         },
         "remoteBranch": "claude/durable-checkpoints-continuity-ywqs3w",
         "remoteCommit": "e8b973c48d8c588a97d06f249b359d43afc25484",
-        "summary": "Governance, docs and starter propagation for durable continuity; 666 F#, 253 differential/remote and 104+7 npm tests pass",
+        "summary": "Governance, docs and starter propagation for durable continuity; 666 F#, 253 differential/remote and 104\u002B7 npm tests pass",
         "nextAction": "Run final completion transition",
         "verification": {
           "status": "verified",
@@ -3992,7 +3992,7 @@
         },
         "remoteBranch": "claude/release-bump-workflow",
         "remoteCommit": "8c0aa185fc63caf9fde0a7c55bbb19c2522157a4",
-        "summary": "Release workflow: release.yml + scripts/praxis-release-bump.sh bump the version as an attributed work item and dispatch publish.yml/native-release.yml; publish.yml accepts a dispatched base",
+        "summary": "Release workflow: release.yml \u002B scripts/praxis-release-bump.sh bump the version as an attributed work item and dispatch publish.yml/native-release.yml; publish.yml accepts a dispatched base",
         "nextAction": "Run final completion transition",
         "verification": {
           "status": "verified",
@@ -4090,7 +4090,7 @@
         },
         "remoteBranch": "main",
         "remoteCommit": "f2e36f5914e6f5a00faaafd551053075d1f93223",
-        "summary": "Successor continued from agent A's checkpoint and completed step continue-proof-b; no repository code was changed",
+        "summary": "Successor continued from agent A\u0027s checkpoint and completed step continue-proof-b; no repository code was changed",
         "nextAction": "Complete the work item",
         "verification": {
           "status": "verified",
@@ -4412,7 +4412,7 @@
         },
         "remoteBranch": "claude/remote-complete-execution-ownership",
         "remoteCommit": "7b19e1f93349e8caa4f844801710c0f6d3d4615c",
-        "summary": "Remote work.complete refuses to finalize another actor's or run's active execution, named or not; tests and docs updated",
+        "summary": "Remote work.complete refuses to finalize another actor\u0027s or run\u0027s active execution, named or not; tests and docs updated",
         "nextAction": "Complete GH-113 and open the PR",
         "verification": {
           "status": "verified",
@@ -4587,7 +4587,7 @@
         },
         "remoteBranch": "claude/praxis-planning-optimization-v6dacf",
         "remoteCommit": "b48a32f69187f4cbc13f6bf31bc2e8b7a95b67d6",
-        "summary": "DF-ROS-2026-A046 and the planning requirements marked accepted on the owner's approval",
+        "summary": "DF-ROS-2026-A046 and the planning requirements marked accepted on the owner\u0027s approval",
         "nextAction": "Complete and open PR",
         "verification": {
           "status": "verified",
@@ -4595,7 +4595,7 @@
         }
       },
       "completedAt": "2026-09-29T22:31:41.000Z",
-      "conclusion": "Status-only change (review -> accepted) on the owner's approval. No new test: validity of the DF status is checked by artifact validation (ArtifactTests.fs covers that policy); ./ros validate passed."
+      "conclusion": "Status-only change (review -\u003E accepted) on the owner\u0027s approval. No new test: validity of the DF status is checked by artifact validation (ArtifactTests.fs covers that policy); ./ros validate passed."
     },
     {
       "id": "PRAXIS-CONT-12",
@@ -4629,7 +4629,7 @@
         },
         "remoteBranch": "claude/praxis-planning-optimization-v6dacf",
         "remoteCommit": "18a200653488766891c3faaa3cbf3363946e6220",
-        "summary": "Commit ownership from recorded checkpoints and reconciliations; attribution and completion/block guards use each item's own changes; 12 tests; docs",
+        "summary": "Commit ownership from recorded checkpoints and reconciliations; attribution and completion/block guards use each item\u0027s own changes; 12 tests; docs",
         "nextAction": "Complete, then reconcile PRAXIS-REMOTE-16, GH-84 and GH-90",
         "verification": {
           "status": "verified",
@@ -4637,7 +4637,7 @@
         }
       },
       "completedAt": "2026-09-30T06:21:56.000Z",
-      "conclusion": "Checkpoints no longer claim, and completion/blocking are no longer held back by, commits other items' recorded checkpoints or reconciliations own."
+      "conclusion": "Checkpoints no longer claim, and completion/blocking are no longer held back by, commits other items\u0027 recorded checkpoints or reconciliations own."
     },
     {
       "id": "WI-0064",
@@ -4687,7 +4687,7 @@
         },
         "remoteBranch": "claude/plan-work-groups",
         "remoteCommit": "370e0a4d8d8558ba8853531bcb18c4a4663bf2d1",
-        "summary": "Phase one done: read-only group model, CLI, 25 tests (786 F#, 257 differential, 104+122 Node, 7 Python pass); baseline recorded (EV-ROS-2026-A059); protocol, cohort and predictions frozen (EX-ROS-2026-A021); DF-ROS-2026-A047 in review",
+        "summary": "Phase one done: read-only group model, CLI, 25 tests (786 F#, 257 differential, 104\u002B122 Node, 7 Python pass); baseline recorded (EV-ROS-2026-A059); protocol, cohort and predictions frozen (EX-ROS-2026-A021); DF-ROS-2026-A047 in review",
         "nextAction": "Owner reviews DF-ROS-2026-A047 and the proposed cohort; the arms run under PRAXIS-PLAN-EXP-01 once gated conditions hold",
         "verification": {
           "status": "verified",
@@ -4769,7 +4769,7 @@
         },
         "remoteBranch": "claude/praxis-planning-optimization-v6dacf",
         "remoteCommit": "7ee173278a43c28144538ca391b7a11646d63094",
-        "summary": "work abandon implemented (F# + Node), validation, docs, 6 tests",
+        "summary": "work abandon implemented (F# \u002B Node), validation, docs, 6 tests",
         "nextAction": "Complete, then abandon GH-84 and GH-90",
         "verification": {
           "status": "verified",
@@ -5047,7 +5047,7 @@
         }
       },
       "completedAt": "2026-09-30T18:17:06.000Z",
-      "conclusion": "Implemented on main's base from the grouped arm with the control arm's parser, join rule and checkpoint checks ported; work group tests pass (849 total)."
+      "conclusion": "Implemented on main\u0027s base from the grouped arm with the control arm\u0027s parser, join rule and checkpoint checks ported; work group tests pass (849 total)."
     },
     {
       "id": "PRAXIS-GROUP-02",
@@ -5093,7 +5093,7 @@
         }
       },
       "completedAt": "2026-09-30T18:17:08.000Z",
-      "conclusion": "Implemented on main's base from the grouped arm with the control arm's parser, join rule and checkpoint checks ported; work group tests pass (849 total)."
+      "conclusion": "Implemented on main\u0027s base from the grouped arm with the control arm\u0027s parser, join rule and checkpoint checks ported; work group tests pass (849 total)."
     },
     {
       "id": "PRAXIS-GROUP-03",
@@ -5139,7 +5139,7 @@
         }
       },
       "completedAt": "2026-09-30T18:17:10.000Z",
-      "conclusion": "Implemented on main's base from the grouped arm with the control arm's parser, join rule and checkpoint checks ported; work group tests pass (849 total)."
+      "conclusion": "Implemented on main\u0027s base from the grouped arm with the control arm\u0027s parser, join rule and checkpoint checks ported; work group tests pass (849 total)."
     },
     {
       "id": "PRAXIS-GROUP-04",
@@ -5185,7 +5185,7 @@
         }
       },
       "completedAt": "2026-09-30T18:17:12.000Z",
-      "conclusion": "Implemented on main's base from the grouped arm with the control arm's parser, join rule and checkpoint checks ported; work group tests pass (849 total)."
+      "conclusion": "Implemented on main\u0027s base from the grouped arm with the control arm\u0027s parser, join rule and checkpoint checks ported; work group tests pass (849 total)."
     },
     {
       "id": "PRAXIS-GROUP-05",
@@ -5231,7 +5231,7 @@
         }
       },
       "completedAt": "2026-09-30T18:17:14.000Z",
-      "conclusion": "Implemented on main's base from the grouped arm with the control arm's parser, join rule and checkpoint checks ported; work group tests pass (849 total)."
+      "conclusion": "Implemented on main\u0027s base from the grouped arm with the control arm\u0027s parser, join rule and checkpoint checks ported; work group tests pass (849 total)."
     },
     {
       "id": "PRAXIS-GROUP-06",
@@ -5277,7 +5277,7 @@
         }
       },
       "completedAt": "2026-09-30T18:17:16.000Z",
-      "conclusion": "Implemented on main's base from the grouped arm with the control arm's parser, join rule and checkpoint checks ported; work group tests pass (849 total)."
+      "conclusion": "Implemented on main\u0027s base from the grouped arm with the control arm\u0027s parser, join rule and checkpoint checks ported; work group tests pass (849 total)."
     },
     {
       "id": "PRAXIS-PLAN-05",
@@ -5853,7 +5853,7 @@
         },
         "remoteBranch": "claude/praxis-internal-namespaces-s3h5rt",
         "remoteCommit": "05854ee4c4c35c5a826076bbca6cf5bc22252289",
-        "summary": "Rename complete and merged with main e6b6096: src/Praxis.*, tests/Praxis.Tests, Praxis.slnx, Praxis.* namespaces, PraxisRepositoryRoot/PraxisPackageVersion, praxis.payload/; CI/launcher/docs updated; pinned-ref workflows fall back to src/Ros.Cli; InternalNamingTests invariant added. Build 0 warnings; F# 1268/1268; Site 101/101; Python 7/7; architecture/registry/validate pass; publish+pack+tool smoke pass.",
+        "summary": "Rename complete and merged with main e6b6096: src/Praxis.*, tests/Praxis.Tests, Praxis.slnx, Praxis.* namespaces, PraxisRepositoryRoot/PraxisPackageVersion, praxis.payload/; CI/launcher/docs updated; pinned-ref workflows fall back to src/Ros.Cli; InternalNamingTests invariant added. Build 0 warnings; F# 1268/1268; Site 101/101; Python 7/7; architecture/registry/validate pass; publish\u002Bpack\u002Btool smoke pass.",
         "nextAction": "Open the draft PR, ingest session telemetry, drive CI green, then work complete with implementation/tests evidence.",
         "verification": {
           "status": "verified",
@@ -8800,7 +8800,7 @@
         },
         "remoteBranch": "chore/ordo-1.5.0",
         "remoteCommit": "621960273cd516351fb184790dfce5fa31e26db1",
-        "summary": "ordo upgrade 1.4.0/.sde 1.3.0 -> 1.5.0 committed and pushed; foundations verify passes",
+        "summary": "ordo upgrade 1.4.0/.sde 1.3.0 -\u003E 1.5.0 committed and pushed; foundations verify passes",
         "nextAction": "Finish local build/test run, complete WI-0075, open PR, get CI green, merge",
         "verification": {
           "status": "verified",
@@ -8846,7 +8846,7 @@
         },
         "remoteBranch": "feature/deep-linking-foundations",
         "remoteCommit": "9b3fe887b371e937c2d9af89d19df1283cba7d6f",
-        "summary": "SAF-URL-1..10 deep-linking standard aligned to Limen 0.9.0 (DF-LIMEN-2026-0006; a drafted DF-ROS-2026-A056 was withdrawn before commit in its favour), echelon.routes/v1 schema mirror and template, routing foundation (ECHELON-FND-ROUTING-001..005, pending until Limen 0.9.0) in Infrastructure with the CLI held to its ratchet, Praxis's own web/hub inventories; PR #209 CI green on 9b3fe887",
+        "summary": "SAF-URL-1..10 deep-linking standard aligned to Limen 0.9.0 (DF-LIMEN-2026-0006; a drafted DF-ROS-2026-A056 was withdrawn before commit in its favour), echelon.routes/v1 schema mirror and template, routing foundation (ECHELON-FND-ROUTING-001..005, pending until Limen 0.9.0) in Infrastructure with the CLI held to its ratchet, Praxis\u0027s own web/hub inventories; PR #209 CI green on 9b3fe887",
         "nextAction": "Complete WI-0077, merge PR #209 on green, release Praxis (minor), pin it, record it in echelon-registry",
         "verification": {
           "status": "verified",
@@ -8968,7 +8968,7 @@
         },
         "remoteBranch": "feature/vendor-limen-routes-schema",
         "remoteCommit": "efb5e6ae09e4b09439b24c2d8730d971d7d40d81",
-        "summary": "schemas/echelon-routes-v1.schema.json vendored byte for byte from Limen 0.9.0; legacy {name,pattern,to,params-object} and optional wildcard accepted; Limen's rendered inventory vector is a passing fixture; template and Praxis inventories in Limen's exact shape",
+        "summary": "schemas/echelon-routes-v1.schema.json vendored byte for byte from Limen 0.9.0; legacy {name,pattern,to,params-object} and optional wildcard accepted; Limen\u0027s rendered inventory vector is a passing fixture; template and Praxis inventories in Limen\u0027s exact shape",
         "nextAction": "Merge on green; release Praxis 3.9.1; pin it; record it in echelon-registry",
         "verification": {
           "status": "verified",
@@ -9970,7 +9970,7 @@
         },
         "remoteBranch": "feat/gh-231-linux-containment",
         "remoteCommit": "198716b734499db0c5bfdcbce11cdc93bae28d6b",
-        "summary": "Linux confined-launch adapter (unshare user/net/mount/pid/ipc/uts + pivot_root minimal root + prlimit + setpriv), 35-probe qualification emitting praxis.containment-evidence/1, local containment qualify/status CLI, host-config gating of containment-required workers, macOS/Windows refusal, tests (9/9 local containment, real probes 35/35 on this host), CI step, docs/containment.md and DF-ROS-2026-A073. Re-identified from WI-0089 after an ID collision with PR #246.",
+        "summary": "Linux confined-launch adapter (unshare user/net/mount/pid/ipc/uts \u002B pivot_root minimal root \u002B prlimit \u002B setpriv), 35-probe qualification emitting praxis.containment-evidence/1, local containment qualify/status CLI, host-config gating of containment-required workers, macOS/Windows refusal, tests (9/9 local containment, real probes 35/35 on this host), CI step, docs/containment.md and DF-ROS-2026-A073. Re-identified from WI-0089 after an ID collision with PR #246.",
         "nextAction": "Review draft PR #248 and three-OS CI. Decide whether CI may relax Ubuntu AppArmor userns restriction to run real probes. #243 needs an output protocol for contained workers.",
         "verification": {
           "status": "verified",
@@ -10308,7 +10308,7 @@
         },
         "remoteBranch": "wi-0101-pinned-release-validate",
         "remoteCommit": "e44659b341fc0612bb48d4e21e5066b32c3aacc6",
-        "summary": "Pinned Praxis 3.12.0; added pinned-release-validate CI job via praxis-setup (checksum + attestation) and --suite pinned-release tests; full suite 2184/2184 and pinned suite 4/4 pass locally; pushed e44659b3",
+        "summary": "Pinned Praxis 3.12.0; added pinned-release-validate CI job via praxis-setup (checksum \u002B attestation) and --suite pinned-release tests; full suite 2184/2184 and pinned suite 4/4 pass locally; pushed e44659b3",
         "nextAction": "Open PR, gate-merge on green exact head SHA including pinned-release-validate, then complete",
         "verification": {
           "status": "verified",
@@ -10317,47 +10317,6 @@
       },
       "completedAt": "2026-10-13T20:38:36Z",
       "conclusion": "Praxis 3.12.0 pinned; the pinned release is installed with checksum and attestation verification and validates this repository in CI alongside the source build"
-    },
-    {
-      "id": "GH-260",
-      "type": "task",
-      "state": "complete",
-      "semanticState": "complete",
-      "evidence": [
-        {
-          "type": "implementation",
-          "path": "tests/UiConformance.Tests/Program.fs"
-        },
-        {
-          "type": "tests",
-          "path": "quality/ui-conformance-evidence.json"
-        }
-      ],
-      "updatedAt": "2026-10-14T08:42:03.000Z",
-      "telemetryExecutionIds": [
-        "EXE-20261013T210554649Z-1e83e69f"
-      ],
-      "latestCheckpoint": {
-        "id": "aeacd93141d57b55b605bc80",
-        "recordedAt": "2026-10-14T08:41:57.000Z",
-        "executionId": "EXE-20261013T210554649Z-1e83e69f",
-        "repository": "repository-operating-system",
-        "branch": "feat/ui-conformance-2026-10",
-        "commit": "53dee754b4fe0c9616473608dbad03118aa630fd",
-        "remote": {
-          "name": "origin",
-          "url": "https://github.com/kemiller2002/praxis"
-        },
-        "remoteBranch": "feat/ui-conformance-2026-10",
-        "remoteCommit": "53dee754b4fe0c9616473608dbad03118aa630fd",
-        "summary": "UI conformance suite, Forma composition fixes, site reflow, evidence and CI job pushed (PR #267)",
-        "nextAction": "complete GH-260 and watch PR #267 CI to green",
-        "verification": {
-          "status": "verified",
-          "mechanism": "git-remote-observation"
-        }
-      },
-      "completedAt": "2026-10-14T08:42:03.000Z"
     },
     {
       "id": "WI-0102",
@@ -10403,11 +10362,2158 @@
         }
       },
       "completedAt": "2026-10-13T23:24:07.000Z"
+    },
+    {
+      "id": "GH-260",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "tests/UiConformance.Tests/Program.fs"
+        },
+        {
+          "type": "tests",
+          "path": "quality/ui-conformance-evidence.json"
+        }
+      ],
+      "updatedAt": "2026-10-14T08:42:03.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261013T210554649Z-1e83e69f"
+      ],
+      "latestCheckpoint": {
+        "id": "aeacd93141d57b55b605bc80",
+        "recordedAt": "2026-10-14T08:41:57.000Z",
+        "executionId": "EXE-20261013T210554649Z-1e83e69f",
+        "repository": "repository-operating-system",
+        "branch": "feat/ui-conformance-2026-10",
+        "commit": "53dee754b4fe0c9616473608dbad03118aa630fd",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "feat/ui-conformance-2026-10",
+        "remoteCommit": "53dee754b4fe0c9616473608dbad03118aa630fd",
+        "summary": "UI conformance suite, Forma composition fixes, site reflow, evidence and CI job pushed (PR #267)",
+        "nextAction": "complete GH-260 and watch PR #267 CI to green",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-14T08:42:03.000Z"
+    },
+    {
+      "id": "GH-268",
+      "type": "bug",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Infrastructure/Planning/LocalOperator.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/LocalRuntimeCliTests.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/ConstructionPreparedTests.fs"
+        }
+      ],
+      "updatedAt": "2026-10-14T21:29:40.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261014T205841157Z-8fa424ca"
+      ],
+      "latestCheckpoint": {
+        "id": "7f2e0ab01ba031bcd70b2a67",
+        "recordedAt": "2026-10-14T21:29:32.000Z",
+        "executionId": "EXE-20261014T205841157Z-8fa424ca",
+        "repository": "repository-operating-system",
+        "branch": "construct/grant-draft-decisions",
+        "commit": "ca32108af404674c872e2c91e4b34ba5a26ace8b",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis.git"
+        },
+        "remoteBranch": "construct/grant-draft-decisions",
+        "remoteCommit": "ca32108af404674c872e2c91e4b34ba5a26ace8b",
+        "summary": "Grant drafting now fails closed against the exact committed ECIR cohort; runtime fixtures use three independent valid cohorts and prove cross-cohort refusal writes no artifacts. Compatibility Release build: 0 errors; targeted runtime 5/5, grant refusal 2/2, local operator 4/4. Full local run: 2176/2223 passed with 47 managed-host permission/platform failures outside this diff.",
+        "nextAction": "Complete GH-268, rebuild registries, validate against current main, and require the hosted Linux/macOS/Windows checks to pass on the final SHA.",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-14T21:29:40.000Z",
+      "conclusion": "Grant-draft now reads and validates the exact committed manifest and blueprint, derives the named cohort\u0027s required Decision IDs through Ordo 1.8.2 prepareCohort, and refuses invalid, unknown, non-Decision, or cross-cohort IDs before draft/payload writes. Targeted real-CLI runtime and authority checks pass. The managed local host cannot execute 47 unrelated permission/platform-dependent full-suite cases; final hosted matrix checks remain mandatory."
+    },
+    {
+      "id": "INGEST-REQS-20261018",
+      "type": "task",
+      "state": "blocked",
+      "semanticState": "blocked",
+      "evidence": [],
+      "updatedAt": "2026-10-18T12:59:09.499Z",
+      "telemetryExecutionIds": [
+        "EXE-20261018T124842618Z-ce3f5877"
+      ],
+      "latestCheckpoint": {
+        "id": "65560bfe7e1c13f2496466e0",
+        "recordedAt": "2026-10-18T12:58:40.554Z",
+        "executionId": "EXE-20261018T124842618Z-ce3f5877",
+        "stepId": "STEP-20261018T124851481Z-eced847c",
+        "repository": "repository-operating-system",
+        "branch": "codex/ingest-outstanding-requirements-20261018",
+        "commit": "3ec2b0a4a2f0a66fb3635a007a218420fa62b198",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis.git"
+        },
+        "remoteBranch": "codex/ingest-outstanding-requirements-20261018",
+        "remoteCommit": "3ec2b0a4a2f0a66fb3635a007a218420fa62b198",
+        "summary": "Praxis visual, reliability, and Design by Construction sources ingested",
+        "nextAction": "Block the ingestion work item on the pre-existing origin/main validation error and open the review PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "blockReason": "Canonical ingestion is complete, but repository validation is blocked by pre-existing origin/main execution EXE-20261011T204811145Z-23f864b2 retaining unresolved step STEP-20261012T074830000Z-a1aad34f; historical execution state must be repaired through its native owner workflow."
+    },
+    {
+      "id": "PRAXIS-EXECUTIONS-COMPAT-20261018",
+      "type": "mechanical",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [],
+      "updatedAt": "2026-10-18T13:04:56.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261018T130141916Z-27d0f7b2"
+      ],
+      "latestCheckpoint": {
+        "id": "a2a8e8189e45db02f7cfedba",
+        "recordedAt": "2026-10-18T13:03:27.682Z",
+        "executionId": "EXE-20261018T130141916Z-27d0f7b2",
+        "repository": "repository-operating-system",
+        "branch": "codex/ingest-outstanding-requirements-20261018",
+        "commit": "e5c8ebc8bffa84ea8ad10df68210821bed3776d1",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis.git"
+        },
+        "remoteBranch": "codex/ingest-outstanding-requirements-20261018",
+        "remoteCommit": "e5c8ebc8bffa84ea8ad10df68210821bed3776d1",
+        "summary": "Aligned attribution policy with Praxis-managed execution state and verified pinned/current validators",
+        "nextAction": "Complete compatibility work and verify PR checks",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-18T13:04:56.000Z",
+      "conclusion": "Praxis-managed .ros/executions state is excluded from product attribution; pinned and current validator behavior was checked."
+    },
+    {
+      "id": "PRAXIS-REL-001",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "docs/work-claims.md"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/ReliabilityPipelineTests.fs"
+        }
+      ],
+      "updatedAt": "2026-10-19T15:56:03.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261019T155503978Z-978f54a3"
+      ],
+      "latestCheckpoint": {
+        "id": "feac49c9ac406bc721b1ab5d",
+        "recordedAt": "2026-10-19T15:55:50.000Z",
+        "executionId": "EXE-20261019T155503978Z-978f54a3",
+        "repository": "repository-operating-system",
+        "branch": "claude/echelon-reliability-integration-g8x7vn",
+        "commit": "a395712d4f402122c91c13c62147daba84b8e11d",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/echelon-reliability-integration-g8x7vn",
+        "remoteCommit": "a395712d4f402122c91c13c62147daba84b8e11d",
+        "summary": "Ordo admission, atomic claims, Dokimos-gated completion, plain-completion guard and reliability telemetry integrated; full suite 2277/2277 with real Dokimos",
+        "nextAction": "Complete PRAXIS-REL-001, then release-qualify Dokimos 0.6.0 and Praxis via Conditor/Registry",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-19T15:56:03.000Z",
+      "conclusion": "RQ-ROS-2026-A032 integrated: Ordo ecir/1 admission (PRX-REL-008), atomic claims with fencing/leases over memory/file/git-ref CAS stores, Dokimos-verified completion and legacy-completion guard (PRX-REL-001..007,010,011), provider usage ingestion and cost-per-verified-requirement report (PRX-REL-009). Full suite 2277/2277 with the real Dokimos CLI (baseline 2223/2223)."
+    },
+    {
+      "id": "RELEASE-3-14-0",
+      "type": "mechanical",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [],
+      "updatedAt": "2026-10-19T17:22:25.580Z",
+      "telemetryExecutionIds": [
+        "EXE-20261019T172219154Z-af713a7d"
+      ],
+      "latestCheckpoint": {
+        "id": "31981df4f9d99f0ff31e2728",
+        "recordedAt": "2026-10-19T17:22:23.092Z",
+        "executionId": "EXE-20261019T172219154Z-af713a7d",
+        "repository": "repository-operating-system",
+        "branch": "main",
+        "commit": "dc182705147f78d225767f02e1da6743726d91f0",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "main",
+        "remoteCommit": "dc182705147f78d225767f02e1da6743726d91f0",
+        "summary": "Bumped the package version from 3.13.0 to 3.14.0",
+        "nextAction": "Run final completion transition",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-19T17:22:25.580Z"
+    },
+    {
+      "id": "PRAXIS-REL-005",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Domain/Work/ValidationResult.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Application/Work/ValidationRuns.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/ValidationEvidenceTests.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/ReliabilityPipelineTests.fs"
+        },
+        {
+          "type": "documentation",
+          "path": "docs/work-claims.md"
+        }
+      ],
+      "updatedAt": "2026-10-19T20:17:28.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261019T190735954Z-b1bd636a"
+      ],
+      "latestCheckpoint": {
+        "id": "da0ccc02380b6cac7328607c",
+        "recordedAt": "2026-10-19T20:17:03.000Z",
+        "executionId": "EXE-20261019T190735954Z-b1bd636a",
+        "repository": "repository-operating-system",
+        "branch": "claude/echelon-reliability-integration-g8x7vn",
+        "commit": "abe8f9bc637a40a47c5294bd08ddcf75de5747b7",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/echelon-reliability-integration-g8x7vn",
+        "remoteCommit": "abe8f9bc637a40a47c5294bd08ddcf75de5747b7",
+        "summary": "validate-run, ValidatedEvidence-only packet/authority, freshness members, refusal codes, tests (2292 passed) and docs committed and pushed",
+        "nextAction": "complete PRAXIS-REL-005, complete the inbox claim, registry build, validate",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-19T20:17:28.000Z"
+    },
+    {
+      "id": "RELEASE-3-15-0",
+      "type": "mechanical",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [],
+      "updatedAt": "2026-10-19T21:09:02.103Z",
+      "telemetryExecutionIds": [
+        "EXE-20261019T210856212Z-b60641ef"
+      ],
+      "latestCheckpoint": {
+        "id": "d1b1c8623643182dc1551e1a",
+        "recordedAt": "2026-10-19T21:08:59.944Z",
+        "executionId": "EXE-20261019T210856212Z-b60641ef",
+        "repository": "repository-operating-system",
+        "branch": "main",
+        "commit": "73f95ecb2b27b32706593bc74e4ae2b496fe4850",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "main",
+        "remoteCommit": "73f95ecb2b27b32706593bc74e4ae2b496fe4850",
+        "summary": "Bumped the package version from 3.14.0 to 3.15.0",
+        "nextAction": "Run final completion transition",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-19T21:09:02.103Z"
+    },
+    {
+      "id": "PRAXIS-REL-008",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Application/Work/CompletionPolicy.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Domain/Ordo/ContractAdmission.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/ReliabilityPipelineTests.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/OrdoContractAdmissionTests.fs"
+        }
+      ],
+      "updatedAt": "2026-10-19T23:53:55Z",
+      "telemetryExecutionIds": [
+        "EXE-20261019T221538016Z-60cbdf02"
+      ],
+      "latestCheckpoint": {
+        "id": "9bdb29b25d60be84da949e25",
+        "recordedAt": "2026-10-19T23:53:51Z",
+        "executionId": "EXE-20261019T221538016Z-60cbdf02",
+        "repository": "repository-operating-system",
+        "branch": "claude/echelon-reliability-integration-g8x7vn",
+        "commit": "ab1b1d20875fb983005346ae2d1ed26004c90b06",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/echelon-reliability-integration-g8x7vn",
+        "remoteCommit": "ab1b1d20875fb983005346ae2d1ed26004c90b06",
+        "summary": "Final suite 2299 passed, 0 failed, no SKIP (real Dokimos 0.6.0); intake INPUT-59f6f1fb81fc30c2 derived and completed",
+        "nextAction": "Complete PRAXIS-REL-008",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-19T23:53:55Z",
+      "conclusion": "REL-GATE-002 closed: Ordo UNRESOLVED_CONFLICT admission rule and requirement-scoped readiness mirrored (corpus parity with ordo 1f39ff0); OrdoBoundAuthority.bind requires readiness with the host authority\u0027s RequiredDecisionIds and yields BoundCompletionAuthority (ReadyScope-only); full suite 2299 passed 0 failed with real Dokimos 0.6.0; REL-001 B re-run refuses B5b/B6a"
+    },
+    {
+      "id": "RELEASE-3-16-0",
+      "type": "mechanical",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [],
+      "updatedAt": "2026-10-20T00:35:39.585Z",
+      "telemetryExecutionIds": [
+        "EXE-20261020T003534614Z-0f6e2944"
+      ],
+      "latestCheckpoint": {
+        "id": "1d3990ebb1841e1a53111bbf",
+        "recordedAt": "2026-10-20T00:35:37.706Z",
+        "executionId": "EXE-20261020T003534614Z-0f6e2944",
+        "repository": "repository-operating-system",
+        "branch": "main",
+        "commit": "5dbba8c8b618bab76ff1c8878841969918230a4f",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "main",
+        "remoteCommit": "5dbba8c8b618bab76ff1c8878841969918230a4f",
+        "summary": "Bumped the package version from 3.15.0 to 3.16.0",
+        "nextAction": "Run final completion transition",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-20T00:35:39.585Z"
+    },
+    {
+      "id": "PRAXIS-REL-009",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Domain/Work/VerificationReceipt.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Infrastructure/Work/TrustedVerifier.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Application/Work/Verification.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/AttestedCompletionTests.fs"
+        },
+        {
+          "type": "documentation",
+          "path": "docs/work-claims.md"
+        }
+      ],
+      "updatedAt": "2026-10-20T09:30:10.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261020T075758773Z-168b3aff"
+      ],
+      "latestCheckpoint": {
+        "id": "fd26c656b94fb2fadf05674f",
+        "recordedAt": "2026-10-20T08:34:13.000Z",
+        "executionId": "EXE-20261020T075758773Z-168b3aff",
+        "repository": "repository-operating-system",
+        "branch": "claude/echelon-reliability-integration-g8x7vn",
+        "commit": "388f593ea5f8f9ff0f527392ea66167a7fa79a87",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/echelon-reliability-integration-g8x7vn",
+        "remoteCommit": "388f593ea5f8f9ff0f527392ea66167a7fa79a87",
+        "summary": "Attested receipts (I4/I6), trusted verifier serve/run, work verify client, attested-mode gate with RECEIPT_* codes, tests and docs committed at 388f593e",
+        "nextAction": "Run full suite, praxis validate, complete PRAXIS-REL-009 with evidence",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-20T09:30:10.000Z"
+    },
+    {
+      "id": "PRAXIS-REL-011",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Infrastructure/Work/TransientStore.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Infrastructure/Work/FileDerivedCompletion.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Infrastructure/Work/WorkClaimStores.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/AttestedCompletionTests.fs"
+        },
+        {
+          "type": "documentation",
+          "path": "docs/work-claims.md"
+        }
+      ],
+      "updatedAt": "2026-10-20T09:30:42.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261020T093032050Z-83327b04"
+      ],
+      "latestCheckpoint": {
+        "id": "a39a453f22cd75ef6bccb0c2",
+        "recordedAt": "2026-10-20T09:30:40.000Z",
+        "executionId": "EXE-20261020T093032050Z-83327b04",
+        "repository": "repository-operating-system",
+        "branch": "claude/echelon-reliability-integration-g8x7vn",
+        "commit": "f5239bb77af4ab0b1888c83b634465bd19a90b0b",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/echelon-reliability-integration-g8x7vn",
+        "remoteCommit": "f5239bb77af4ab0b1888c83b634465bd19a90b0b",
+        "summary": "Out-of-tree store (I8) under git-common-dir/praxis, legacy refusal \u002B claims migrate, HEAD/clean checks, metadata-only commit, completion-identity; implemented in shared commit 388f593e; full suite 2315/2315",
+        "nextAction": "Complete PRAXIS-REL-011 with evidence",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-20T09:30:42.000Z"
+    },
+    {
+      "id": "PRAXIS-REL-012",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Application/Work/DerivedCompletion.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Infrastructure/Work/FileDerivedCompletion.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Cli/WorkCompletionCommands.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/AttestedCompletionTests.fs"
+        },
+        {
+          "type": "documentation",
+          "path": "docs/work-claims.md"
+        }
+      ],
+      "updatedAt": "2026-10-20T09:31:07.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261020T093104748Z-3c25eea9"
+      ],
+      "latestCheckpoint": {
+        "id": "c5a310b0610b1b623d5d5f17",
+        "recordedAt": "2026-10-20T09:31:05.000Z",
+        "executionId": "EXE-20261020T093104748Z-3c25eea9",
+        "repository": "repository-operating-system",
+        "branch": "claude/echelon-reliability-integration-g8x7vn",
+        "commit": "10bcf921a98ab9c2911a866da47cc4b250c39748",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/echelon-reliability-integration-g8x7vn",
+        "remoteCommit": "10bcf921a98ab9c2911a866da47cc4b250c39748",
+        "summary": "Derived complete-verified (--id --token \u002B env), explicit-flag equality, contract cache by digest, per-step timings; implemented in shared commit 388f593e; full suite 2315/2315",
+        "nextAction": "Complete PRAXIS-REL-012 with evidence",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-20T09:31:07.000Z"
+    },
+    {
+      "id": "PRAXIS-REL-010",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Domain/Telemetry/AgentBinding.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/TelemetryAgentAttributionTests.fs"
+        }
+      ],
+      "updatedAt": "2026-10-20T10:43:42.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261020T104310995Z-9596f004"
+      ],
+      "latestCheckpoint": {
+        "id": "b5ebdf14e1b5bfed3a6d5db5",
+        "recordedAt": "2026-10-20T10:43:33.000Z",
+        "executionId": "EXE-20261020T104310995Z-9596f004",
+        "repository": "repository-operating-system",
+        "branch": "claude/echelon-reliability-integration-g8x7vn",
+        "commit": "4e0ffe137c99cfbf49c7edb1682dc88094ad4e14",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/echelon-reliability-integration-g8x7vn",
+        "remoteCommit": "4e0ffe137c99cfbf49c7edb1682dc88094ad4e14",
+        "summary": "Per-agent usage attribution: execution provider.sessionId/agentInstanceId, --agent-binding praxis.agent-binding/1, cross-file dedupe by message id (max per field), unattributed never split; 10 tests incl. 3-subagent fixture; real run-01 trial fully attributed",
+        "nextAction": "complete with evidence",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-20T10:43:42.000Z",
+      "conclusion": "Usage is attributed per agent within one orchestrating session with no double counting; output tokens from Claude Code transcripts remain a lower bound"
+    },
+    {
+      "id": "PRAXIS-REL-013",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Domain/Telemetry/UsageCost.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/TelemetryAgentAttributionTests.fs"
+        }
+      ],
+      "updatedAt": "2026-10-20T10:43:54.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261020T104313440Z-90c508a6"
+      ],
+      "latestCheckpoint": {
+        "id": "a9f5fe9cc85877c290a5da05",
+        "recordedAt": "2026-10-20T10:43:37.000Z",
+        "executionId": "EXE-20261020T104313440Z-90c508a6",
+        "repository": "repository-operating-system",
+        "branch": "claude/echelon-reliability-integration-g8x7vn",
+        "commit": "4e0ffe137c99cfbf49c7edb1682dc88094ad4e14",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/echelon-reliability-integration-g8x7vn",
+        "remoteCommit": "4e0ffe137c99cfbf49c7edb1682dc88094ad4e14",
+        "summary": "praxis.price-table/1 with effective-date selection, cache write 5m/1h split, cost unavailable without a matching entry; legacy format still read; Praxis ships no prices",
+        "nextAction": "complete with evidence",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-20T10:43:54.000Z",
+      "conclusion": "Versioned price tables are applied only within their effective range; missing price leaves cost unavailable while tokens are reported"
+    },
+    {
+      "id": "RELEASE-3-17-0",
+      "type": "mechanical",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [],
+      "updatedAt": "2026-10-20T12:26:01.386Z",
+      "telemetryExecutionIds": [
+        "EXE-20261020T122554816Z-fefa0cd3"
+      ],
+      "latestCheckpoint": {
+        "id": "ff4ffd796b7a9014c6d7ff66",
+        "recordedAt": "2026-10-20T12:25:58.744Z",
+        "executionId": "EXE-20261020T122554816Z-fefa0cd3",
+        "repository": "repository-operating-system",
+        "branch": "main",
+        "commit": "615836d3a226fa2e934871fbe6fc4d81c322f52a",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "main",
+        "remoteCommit": "615836d3a226fa2e934871fbe6fc4d81c322f52a",
+        "summary": "Bumped the package version from 3.16.0 to 3.17.0",
+        "nextAction": "Run final completion transition",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-20T12:26:01.386Z"
+    },
+    {
+      "id": "REL-GATE-003",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Infrastructure/Work/FileWorkClaims.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/AttestedCompletionTests.fs"
+        }
+      ],
+      "updatedAt": "2026-10-21T00:22:08.949Z",
+      "telemetryExecutionIds": [
+        "EXE-20261020T224742490Z-428829b5"
+      ],
+      "latestCheckpoint": {
+        "id": "06602ef49b9f089df4dd95cf",
+        "recordedAt": "2026-10-21T00:22:05.239Z",
+        "executionId": "EXE-20261020T224742490Z-428829b5",
+        "repository": "repository-operating-system",
+        "branch": "claude/echelon-reliability-integration-g8x7vn",
+        "commit": "4936677ed9ae555819d36f8bd19a4af05c7b8f99",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/echelon-reliability-integration-g8x7vn",
+        "remoteCommit": "4936677ed9ae555819d36f8bd19a4af05c7b8f99",
+        "summary": "Attestation label on completion record/event/output; requireVerifiedCompletion implies attestation unless allowUnattestedEvidence; docs and tests; full suite 2336/2336 passed; validate passed",
+        "nextAction": "Complete REL-GATE-003, complete the intake claim, open draft PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-21T00:22:08.949Z"
+    },
+    {
+      "id": "RELEASE-3-18-0",
+      "type": "mechanical",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [],
+      "updatedAt": "2026-10-21T01:07:21.006Z",
+      "telemetryExecutionIds": [
+        "EXE-20261021T010714753Z-2738c0de"
+      ],
+      "latestCheckpoint": {
+        "id": "397f85123353588eaea34fd0",
+        "recordedAt": "2026-10-21T01:07:18.508Z",
+        "executionId": "EXE-20261021T010714753Z-2738c0de",
+        "repository": "repository-operating-system",
+        "branch": "main",
+        "commit": "3bf2819c2b1df11f1560dc45608866c6b5756d4d",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "main",
+        "remoteCommit": "3bf2819c2b1df11f1560dc45608866c6b5756d4d",
+        "summary": "Bumped the package version from 3.17.0 to 3.18.0",
+        "nextAction": "Run final completion transition",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-21T01:07:21.006Z"
+    },
+    {
+      "id": "REL-GATE-004",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Application/Work/ProtectedCompletionPolicy.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Infrastructure/Work/FileWorkClaims.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/AttestedCompletionTests.fs"
+        }
+      ],
+      "updatedAt": "2026-10-21T03:33:57.533Z",
+      "telemetryExecutionIds": [
+        "EXE-20261021T021759961Z-c8023c01"
+      ],
+      "latestCheckpoint": {
+        "id": "69980221a10481c9e480695a",
+        "recordedAt": "2026-10-21T03:33:53.798Z",
+        "executionId": "EXE-20261021T021759961Z-c8023c01",
+        "repository": "repository-operating-system",
+        "branch": "claude/echelon-parallel-research-aikt36",
+        "commit": "e981254e3bee23f545617f089b1d5634ade0bb80",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/echelon-parallel-research-aikt36",
+        "remoteCommit": "e981254e3bee23f545617f089b1d5634ade0bb80",
+        "summary": "Protected-base completion policy (POLICY_CHANGED/POLICY_UNAVAILABLE), pinned verifier trust root (UNTRUSTED_AUTHORITY), receipt keyids on completions; docs and tests; full suite 2347/2347 passed with PRAXIS_TEST_DOKIMOS_DLL (Dokimos 0.7.0); probes PROBE-3/PROBE-4 refused; validate passed",
+        "nextAction": "Complete REL-GATE-004, complete intake INPUT-5d2d693879d4ecf3, registry build, validate, push Praxis state",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-21T03:33:57.533Z"
+    },
+    {
+      "id": "REL-GATE-004-LOCATOR",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Infrastructure/Work/FileWorkClaims.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Application/Work/ProtectedCompletionPolicy.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/AttestedCompletionTests.fs"
+        }
+      ],
+      "updatedAt": "2026-10-21T04:13:11.062Z",
+      "telemetryExecutionIds": [
+        "EXE-20261021T033602295Z-8bc63eb6"
+      ],
+      "latestCheckpoint": {
+        "id": "b8159355ccde393d0d52fed1",
+        "recordedAt": "2026-10-21T04:13:07.371Z",
+        "executionId": "EXE-20261021T033602295Z-8bc63eb6",
+        "repository": "repository-operating-system",
+        "branch": "claude/echelon-parallel-research-aikt36",
+        "commit": "5cbaa3c483f58035764f89e6756bb600947f9463",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/echelon-parallel-research-aikt36",
+        "remoteCommit": "5cbaa3c483f58035764f89e6756bb600947f9463",
+        "summary": "Protected base located with origin/HEAD (else origin/main) and re-located once to the protected policy\u0027s upstreamSync; locator attack, missing-branch and develop tests; full suite 2350/2350 with PRAXIS_TEST_DOKIMOS_DLL; PROBE-1..4 and pinned GATE-A1..A4 as expected; validate passed",
+        "nextAction": "Complete REL-GATE-004-LOCATOR, registry build, validate, push Praxis state",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-21T04:13:11.062Z"
+    },
+    {
+      "id": "RELEASE-3-19-0",
+      "type": "mechanical",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [],
+      "updatedAt": "2026-10-21T06:41:06.076Z",
+      "telemetryExecutionIds": [
+        "EXE-20261021T064100694Z-04ec46bf"
+      ],
+      "latestCheckpoint": {
+        "id": "bab2d0f9c73641b1893a6f5c",
+        "recordedAt": "2026-10-21T06:41:04.018Z",
+        "executionId": "EXE-20261021T064100694Z-04ec46bf",
+        "repository": "repository-operating-system",
+        "branch": "main",
+        "commit": "e29f1b5ec86763973bed278c0e0594c2df428c7a",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "main",
+        "remoteCommit": "e29f1b5ec86763973bed278c0e0594c2df428c7a",
+        "summary": "Bumped the package version from 3.18.0 to 3.19.0",
+        "nextAction": "Run final completion transition",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-21T06:41:06.076Z"
+    },
+    {
+      "id": "REL-TOKEN-003",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Application/Work/WorkFinish.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Infrastructure/Work/FileWorkFinish.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Cli/WorkFinishCommands.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/AttestedCompletionTests.fs"
+        },
+        {
+          "type": "documentation",
+          "path": "docs/work-claims.md"
+        }
+      ],
+      "updatedAt": "2026-10-21T07:33:17.578Z",
+      "telemetryExecutionIds": [
+        "EXE-20261021T065103492Z-2acecd00"
+      ],
+      "latestCheckpoint": {
+        "id": "5118381991348f2f90022368",
+        "recordedAt": "2026-10-21T07:33:10.568Z",
+        "executionId": "EXE-20261021T065103492Z-2acecd00",
+        "repository": "repository-operating-system",
+        "branch": "claude/echelon-parallel-research-aikt36",
+        "commit": "173cae20a3ffbd05e5b3d69cdf8fe8dfc82da3c0",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/echelon-parallel-research-aikt36",
+        "remoteCommit": "173cae20a3ffbd05e5b3d69cdf8fe8dfc82da3c0",
+        "summary": "work finish implemented, tested (2358/2358 with Dokimos 0.7.0), documented and pushed at 173cae20",
+        "nextAction": "complete REL-TOKEN-003, complete intake, registry build, validate, push",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-21T07:33:17.578Z",
+      "conclusion": "praxis work finish composes work verify and complete-verified; full suite 2358/2358 with Dokimos 0.7.0"
+    },
+    {
+      "id": "RELEASE-3-20-0",
+      "type": "mechanical",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [],
+      "updatedAt": "2026-10-24T11:02:55.563Z",
+      "telemetryExecutionIds": [
+        "EXE-20261024T110249909Z-993dcd2b"
+      ],
+      "latestCheckpoint": {
+        "id": "5db174db31e195280dffc661",
+        "recordedAt": "2026-10-24T11:02:53.339Z",
+        "executionId": "EXE-20261024T110249909Z-993dcd2b",
+        "repository": "repository-operating-system",
+        "branch": "main",
+        "commit": "432da50536ab1b78b59b77764d84d25c535d0db9",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "main",
+        "remoteCommit": "432da50536ab1b78b59b77764d84d25c535d0db9",
+        "summary": "Bumped the package version from 3.19.0 to 3.20.0",
+        "nextAction": "Run final completion transition",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-24T11:02:55.563Z"
+    },
+    {
+      "id": "REQ-PRES-001",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Domain/Requirements/Preservation.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/RequirementsPreservationTests.fs"
+        },
+        {
+          "type": "documentation",
+          "path": "docs/requirements-preservation.md"
+        },
+        {
+          "type": "requirement",
+          "path": "research/requirements/RQ-ROS-2026-A034--requirements-preservation-gate.md"
+        }
+      ],
+      "updatedAt": "2026-10-24T16:36:13.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261024T143321807Z-6c3cd34a"
+      ],
+      "latestCheckpoint": {
+        "id": "f54ee0118f4de4d62e5aff5a",
+        "recordedAt": "2026-10-24T16:36:03.000Z",
+        "executionId": "EXE-20261024T143321807Z-6c3cd34a",
+        "repository": "repository-operating-system",
+        "branch": "claude/requirements-preservation-gate",
+        "commit": "28670bcb6eaa4079cb038fb1fde5779795214e13",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/requirements-preservation-gate",
+        "remoteCommit": "28670bcb6eaa4079cb038fb1fde5779795214e13",
+        "summary": "Requirements-preservation gate implemented (Domain/Contracts/Application/Infrastructure/CLI), schemas, docs, tests A-L; full suite 2401/2401 passed with pinned Dokimos 0.7.0",
+        "nextAction": "Complete REQ-PRES-001, complete intake INPUT-5a43bc5edee67caa, open draft PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-24T16:36:13.000Z"
+    },
+    {
+      "id": "REQ-PRES-002",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "research/decisions/DF-ROS-2026-A075--requirements-preservation-contracts.md"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/RequirementsPreservationTests.fs"
+        }
+      ],
+      "updatedAt": "2026-10-24T16:42:57.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261024T164136513Z-323cd830"
+      ],
+      "latestCheckpoint": {
+        "id": "837231f90b2a33d4029ef957",
+        "recordedAt": "2026-10-24T16:42:54.000Z",
+        "executionId": "EXE-20261024T164136513Z-323cd830",
+        "repository": "repository-operating-system",
+        "branch": "claude/requirements-preservation-gate",
+        "commit": "89755d439f4838b75964de8b48720d44c47d9ab5",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/requirements-preservation-gate",
+        "remoteCommit": "89755d439f4838b75964de8b48720d44c47d9ab5",
+        "summary": "DF-ROS-2026-A075 (draft) recorded for the four requirements-preservation contracts",
+        "nextAction": "Complete REQ-PRES-002",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-24T16:42:57.000Z"
+    },
+    {
+      "id": "REQ-PRES-003",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Domain/Requirements/Preservation.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/RequirementsPreservationTests.fs"
+        },
+        {
+          "type": "documentation",
+          "path": "docs/requirements-preservation.md"
+        }
+      ],
+      "updatedAt": "2026-10-24T17:40:15.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261024T164713723Z-2c7c25f3"
+      ],
+      "latestCheckpoint": {
+        "id": "de836c910c16d53fd08f497b",
+        "recordedAt": "2026-10-24T17:40:11.000Z",
+        "executionId": "EXE-20261024T164713723Z-2c7c25f3",
+        "repository": "repository-operating-system",
+        "branch": "claude/requirements-preservation-gate",
+        "commit": "65d3b4711677370e8a9c963398fdee3804e2effc",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/requirements-preservation-gate",
+        "remoteCommit": "65d3b4711677370e8a9c963398fdee3804e2effc",
+        "summary": "Paragraph/list anchors, escaped pipes, verbatim carriage; full suite 2405/2405 with pinned Dokimos 0.7.0",
+        "nextAction": "Complete REQ-PRES-003",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-24T17:40:15.000Z"
+    },
+    {
+      "id": "REQ-PRES-004",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Domain/Requirements/Preservation.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/RequirementsPreservationTests.fs"
+        },
+        {
+          "type": "documentation",
+          "path": "docs/requirements-preservation.md"
+        }
+      ],
+      "updatedAt": "2026-10-26T17:46:06Z",
+      "telemetryExecutionIds": [
+        "EXE-20261026T163447652Z-ae64136e"
+      ],
+      "latestCheckpoint": {
+        "id": "cbf101f2dfe0f164c04a1ffa",
+        "recordedAt": "2026-10-26T17:45:35Z",
+        "executionId": "EXE-20261026T163447652Z-ae64136e",
+        "repository": "repository-operating-system",
+        "branch": "claude/requirements-preservation-gate",
+        "commit": "8531e36135fc11e36a7816b3cbbacf83154a6fc6",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/requirements-preservation-gate",
+        "remoteCommit": "8531e36135fc11e36a7816b3cbbacf83154a6fc6",
+        "summary": "Gate hardened: R1 baseline digest, R2 authenticated approvals and reviews, priority downgrade. Full suite 2409/2411 locally (the two failures were stale registries, since rebuilt); validate and architecture check pass; the Indy-init identity-derivation verifier passes all 17 cases on the candidate build",
+        "nextAction": "Merge PR #292 and release Praxis 3.21.0 through the Release workflow, then verify the published artifact against the Indy-init baseline",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-26T17:46:06Z",
+      "conclusion": "REQ-PRES-001 R1 and R2 implemented, with priority-downgrade detection; R3-R5 recorded as not implemented (RQ-ROS-2026-A035)"
+    },
+    {
+      "id": "RELEASE-3-21-0",
+      "type": "mechanical",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [],
+      "updatedAt": "2026-10-26T18:28:11.047Z",
+      "telemetryExecutionIds": [
+        "EXE-20261026T182803693Z-d6e53bed"
+      ],
+      "latestCheckpoint": {
+        "id": "eb65810d9f314f0476b73419",
+        "recordedAt": "2026-10-26T18:28:07.997Z",
+        "executionId": "EXE-20261026T182803693Z-d6e53bed",
+        "repository": "repository-operating-system",
+        "branch": "main",
+        "commit": "806df9ceb2a5e920d765068b2f34a5aea59e20e5",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "main",
+        "remoteCommit": "806df9ceb2a5e920d765068b2f34a5aea59e20e5",
+        "summary": "Bumped the package version from 3.20.0 to 3.21.0",
+        "nextAction": "Run final completion transition",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-26T18:28:11.047Z"
+    },
+    {
+      "id": "REQ-PRES-005",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "research/decisions/DF-ROS-2026-A075--requirements-preservation-contracts.md"
+        },
+        {
+          "type": "implementation",
+          "path": "registries/decisions.json"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/Praxis.Tests.fsproj"
+        }
+      ],
+      "updatedAt": "2026-10-26T22:48:13.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261026T222427340Z-9d2cb456"
+      ],
+      "latestCheckpoint": {
+        "id": "83003686c1af47e91b02c71a",
+        "recordedAt": "2026-10-26T22:25:19.000Z",
+        "executionId": "EXE-20261026T222427340Z-9d2cb456",
+        "repository": "repository-operating-system",
+        "branch": "claude/accept-df-ros-2026-a075",
+        "commit": "5d047722bd32d99637325592c4eef5a7e32c067b",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/accept-df-ros-2026-a075",
+        "remoteCommit": "5d047722bd32d99637325592c4eef5a7e32c067b",
+        "summary": "DF-ROS-2026-A075 marked accepted on the owner\u0027s instruction",
+        "nextAction": "Complete REQ-PRES-005, open the PR, merge when CI is green",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-26T22:48:13.000Z",
+      "conclusion": "DF-ROS-2026-A075 accepted by the owner (2026-10-26T22:22:06Z). Full suite on 65d2fba2: 2411/2411 passed (praxis-validation, https://github.com/kemiller2002/praxis/actions/runs/40412351079/job/121885956178)"
+    },
+    {
+      "id": "RELEASE-3-22-0",
+      "type": "mechanical",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [],
+      "updatedAt": "2026-10-27T17:59:36.325Z",
+      "telemetryExecutionIds": [
+        "EXE-20261027T175930436Z-75045802"
+      ],
+      "latestCheckpoint": {
+        "id": "91967bdb64ef06a446c9eed4",
+        "recordedAt": "2026-10-27T17:59:34.035Z",
+        "executionId": "EXE-20261027T175930436Z-75045802",
+        "repository": "repository-operating-system",
+        "branch": "main",
+        "commit": "73c7a8af6320352e7379012fa66f2e5ff9e512eb",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "main",
+        "remoteCommit": "73c7a8af6320352e7379012fa66f2e5ff9e512eb",
+        "summary": "Bumped the package version from 3.21.0 to 3.22.0",
+        "nextAction": "Run final completion transition",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-27T17:59:36.325Z"
+    },
+    {
+      "id": "EII-B-001",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Domain/Work/IntegrationContract.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/IntegrationStreamsTests.fs"
+        },
+        {
+          "type": "experiment",
+          "path": "research/experiments/EX-ROS-2026-A025--r5-integration-contract-replay.md"
+        },
+        {
+          "type": "documentation",
+          "path": "docs/work-protocol.md"
+        }
+      ],
+      "updatedAt": "2026-10-28T02:48:57.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261028T005916741Z-aae5a0a4"
+      ],
+      "latestCheckpoint": {
+        "id": "6427e25992de65b8d6e0e4d6",
+        "recordedAt": "2026-10-28T02:48:52.000Z",
+        "executionId": "EXE-20261028T005916741Z-aae5a0a4",
+        "repository": "repository-operating-system",
+        "branch": "claude/eii-b-integration-contracts",
+        "commit": "5ef5e5a1aa8a68f25778b0438ac956244b1415ed",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis.git"
+        },
+        "remoteBranch": "claude/eii-b-integration-contracts",
+        "remoteCommit": "5ef5e5a1aa8a68f25778b0438ac956244b1415ed",
+        "summary": "Intake completed; implementation, tests (2434/2434), replay and docs pushed",
+        "nextAction": "Complete EII-B-001, registry build, validate",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-28T02:48:57.000Z"
+    },
+    {
+      "id": "WI-0103",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Domain/Work/ProcessEvidence.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/ProcessEvidenceTests.fs"
+        },
+        {
+          "type": "documentation",
+          "path": "docs/process-evidence.md"
+        }
+      ],
+      "updatedAt": "2026-10-28T11:34:52Z",
+      "telemetryExecutionIds": [
+        "EXE-20261028T063517744Z-f7fcd9a4"
+      ],
+      "latestCheckpoint": {
+        "id": "112781bbaa6feeceb7ff9115",
+        "recordedAt": "2026-10-28T11:34:27Z",
+        "executionId": "EXE-20261028T063517744Z-f7fcd9a4",
+        "repository": "repository-operating-system",
+        "branch": "claude/echelon-speed-optimization-vtqjg4",
+        "commit": "048a5dce51dcbb3b34f8e44e78aa45ac363c2ad1",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "main",
+        "remoteCommit": "048a5dce51dcbb3b34f8e44e78aa45ac363c2ad1",
+        "summary": "work evidence merged to main in PR #296 (048a5dc); CI green on 87c9a03",
+        "nextAction": "Complete WI-0103",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-28T11:34:52Z"
+    },
+    {
+      "id": "RELEASE-3-23-0",
+      "type": "mechanical",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [],
+      "updatedAt": "2026-10-28T12:30:41.198Z",
+      "telemetryExecutionIds": [
+        "EXE-20261028T123033704Z-424b880b"
+      ],
+      "latestCheckpoint": {
+        "id": "bd04008c067dd7fabc55ae81",
+        "recordedAt": "2026-10-28T12:30:38.170Z",
+        "executionId": "EXE-20261028T123033704Z-424b880b",
+        "repository": "repository-operating-system",
+        "branch": "main",
+        "commit": "81c8c270902c649cbf5ed729631836df40d7240c",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "main",
+        "remoteCommit": "81c8c270902c649cbf5ed729631836df40d7240c",
+        "summary": "Bumped the package version from 3.22.0 to 3.23.0",
+        "nextAction": "Run final completion transition",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-28T12:30:41.198Z"
+    },
+    {
+      "id": "WI-0104",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "docs/autonomous-execution/IMPLEMENTATION-RESULTS.md"
+        },
+        {
+          "type": "tests",
+          "path": "docs/autonomous-execution/INTEGRATION-TEST-RESULTS.md"
+        },
+        {
+          "type": "review",
+          "path": "docs/autonomous-execution/SECURITY-REVIEW.md"
+        }
+      ],
+      "updatedAt": "2026-10-28T22:57:00.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261028T214528884Z-a30cfab5"
+      ],
+      "latestCheckpoint": {
+        "id": "94f2fede0bb8c07db47598b6",
+        "recordedAt": "2026-10-28T22:56:43.000Z",
+        "executionId": "EXE-20261028T214528884Z-a30cfab5",
+        "repository": "repository-operating-system",
+        "branch": "claude/echelon-autonomous-execution-ic4yhx",
+        "commit": "4f706bcb950e19ea8e0405092270c57d195a1aaf",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/echelon-autonomous-execution-ic4yhx",
+        "remoteCommit": "4f706bcb950e19ea8e0405092270c57d195a1aaf",
+        "summary": "Autonomy policy, owner-signed authorization, evaluator, SHA-pinned merge lifecycle, receipts, review, security fixes F2-F10; verified on real GitHub (READY twice, 18/18 negative twice)",
+        "nextAction": "Owner: decisions D-1, D-2, D-7; review and merge the PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-28T22:57:00.000Z",
+      "conclusion": "Implemented and verified on real GitHub; enforcement as a required gate awaits owner decisions D-2/D-7"
+    },
+    {
+      "id": "WI-0105",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "docs/autonomous-execution/IMPLEMENTATION-RESULTS.md"
+        },
+        {
+          "type": "tests",
+          "path": "docs/autonomous-execution/evidence/2026-10-29/readiness.log"
+        },
+        {
+          "type": "readiness",
+          "path": "docs/autonomous-execution/evidence/2026-10-29/readiness-receipt.json"
+        }
+      ],
+      "updatedAt": "2026-10-29T01:07:25.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261029T010607097Z-45a8699f"
+      ],
+      "latestCheckpoint": {
+        "id": "fe93115e73d788c9f2da1285",
+        "recordedAt": "2026-10-29T01:07:02.000Z",
+        "executionId": "EXE-20261029T010607097Z-45a8699f",
+        "repository": "repository-operating-system",
+        "branch": "claude/echelon-autonomous-execution-ic4yhx",
+        "commit": "968eaf0fc8280e921ce4c6985761c164faae6cbc",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/echelon-autonomous-execution-ic4yhx",
+        "remoteCommit": "968eaf0fc8280e921ce4c6985761c164faae6cbc",
+        "summary": "Owner resolved D-1 as an agent-held key; rehearsal-007 main bootstrapped (#19); conditor unattended-readiness READY on main (probe #20 merged 9c3aaf6); docs and public evidence committed at 968eaf0",
+        "nextAction": "Owner: D-2/D-7 (enforced gate), D-6 (scratch branches), Rehearsal 7 kickoff",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-29T01:07:25.000Z",
+      "conclusion": "Rehearsal 7 preflight READY on rehearsal-007 main under the owner-delegated agent authority; F1 accepted by owner decision"
+    },
+    {
+      "id": "WI-0106",
+      "type": "task",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-10-29T11:12:00Z",
+      "telemetryExecutionIds": [
+        "EXE-20261029T094212296Z-f668c76d"
+      ]
+    },
+    {
+      "id": "RELEASE-3-24-0",
+      "type": "mechanical",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [],
+      "updatedAt": "2026-10-29T13:56:41.215Z",
+      "telemetryExecutionIds": [
+        "EXE-20261029T135633590Z-ebfe290e"
+      ],
+      "latestCheckpoint": {
+        "id": "b875a124a4d3a8db57a885a5",
+        "recordedAt": "2026-10-29T13:56:38.317Z",
+        "executionId": "EXE-20261029T135633590Z-ebfe290e",
+        "repository": "repository-operating-system",
+        "branch": "main",
+        "commit": "07bed4ae43b266208e84a2f1e20f6dfbeed43beb",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "main",
+        "remoteCommit": "07bed4ae43b266208e84a2f1e20f6dfbeed43beb",
+        "summary": "Bumped the package version from 3.23.0 to 3.24.0",
+        "nextAction": "Run final completion transition",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-10-29T13:56:41.215Z"
+    },
+    {
+      "id": "WI-0107",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Domain/Requirements/RequirementCatalog.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/RequirementManifestTests.fs"
+        },
+        {
+          "type": "document",
+          "path": "docs/requirement-verification-manifest.md"
+        }
+      ],
+      "updatedAt": "2026-11-03T14:14:12.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261103T141251588Z-d34e0674"
+      ],
+      "latestCheckpoint": {
+        "id": "6c4faa76501d0388902f3b2b",
+        "recordedAt": "2026-11-03T14:14:07.000Z",
+        "executionId": "EXE-20261103T141251588Z-d34e0674",
+        "repository": "repository-operating-system",
+        "branch": "claude/requirement-verification-manifest",
+        "commit": "5d4451393dc4323a7ee56534c3144775adec3175",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/requirement-verification-manifest",
+        "remoteCommit": "5d4451393dc4323a7ee56534c3144775adec3175",
+        "summary": "Implementation and tests pushed",
+        "nextAction": "Complete the work item",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-11-03T14:14:12.000Z",
+      "conclusion": "Catalog schema, compiler and stale check implemented; 24 targeted tests pass locally; full suite left to CI"
+    },
+    {
+      "id": "RELEASE-3-25-0",
+      "type": "mechanical",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [],
+      "updatedAt": "2026-11-03T19:22:14.635Z",
+      "telemetryExecutionIds": [
+        "EXE-20261103T192143868Z-c2f254ab"
+      ],
+      "latestCheckpoint": {
+        "id": "b18f3513c3d848b0b0a3f47d",
+        "recordedAt": "2026-11-03T19:22:01.637Z",
+        "executionId": "EXE-20261103T192143868Z-c2f254ab",
+        "repository": "repository-operating-system",
+        "branch": "main",
+        "commit": "5c593a6a17596ce7ef0bca8fbf738017ecf08d1f",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "main",
+        "remoteCommit": "5c593a6a17596ce7ef0bca8fbf738017ecf08d1f",
+        "summary": "Bumped the package version from 3.24.0 to 3.25.0",
+        "nextAction": "Run final completion transition",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-11-03T19:22:14.635Z"
+    },
+    {
+      "id": "WI-0108",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Infrastructure/Praxis.Infrastructure.fsproj"
+        },
+        {
+          "type": "tests",
+          "path": ".github/workflows/praxis-validation.yml"
+        }
+      ],
+      "updatedAt": "2026-11-25T14:12:37.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261125T123447552Z-8d170164"
+      ],
+      "latestCheckpoint": {
+        "id": "81e0156bc4b6cb231676cd25",
+        "recordedAt": "2026-11-25T14:12:35.000Z",
+        "executionId": "EXE-20261125T123447552Z-8d170164",
+        "repository": "repository-operating-system",
+        "branch": "claude/vigila-implementation-jdeps1",
+        "commit": "edc16fb382398478424c06382f66f70e31149965",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/vigila-implementation-jdeps1",
+        "remoteCommit": "edc16fb382398478424c06382f66f70e31149965",
+        "summary": "Pinned EchelonFoundry.Aegis.Core 2.0.1 (Infrastructure and Cli) with foundations.json, AegisBoundaryTests and docs; SDK 10.0.404 and 11.0.100 builds clean; 2513/2513 F# tests and 4/4 browser tests pass on both; validate, architecture and foundations checks pass",
+        "nextAction": "Complete WI-0108, rebuild registries, validate, push, open draft PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-11-25T14:12:37.000Z"
+    },
+    {
+      "id": "WI-0109",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Infrastructure/Praxis.Infrastructure.fsproj"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/AegisBoundaryTests.fs"
+        }
+      ],
+      "updatedAt": "2026-11-25T16:48:57Z",
+      "telemetryExecutionIds": [
+        "EXE-20261125T154034256Z-3e4815e9"
+      ],
+      "latestCheckpoint": {
+        "id": "88cfdd1068b22a36df3c2618",
+        "recordedAt": "2026-11-25T16:48:54Z",
+        "executionId": "EXE-20261125T154034256Z-3e4815e9",
+        "repository": "repository-operating-system",
+        "branch": "claude/vigila-implementation-jdeps1",
+        "commit": "3a34a6e60dabd51f865527ec5fb358d1f5271676",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/vigila-implementation-jdeps1",
+        "remoteCommit": "3a34a6e60dabd51f865527ec5fb358d1f5271676",
+        "summary": "Aegis pinned to 2.0.2 in both projects, foundations.json, AegisBoundaryTests and docs; 2513 F# tests and 4 browser tests pass",
+        "nextAction": "Complete WI-0109, rebuild registry, validate, push Praxis state",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-11-25T16:48:57Z"
+    },
+    {
+      "id": "WI-0110",
+      "type": "mechanical",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": ".echelon/toolchain.json"
+        },
+        {
+          "type": "tests",
+          "path": "quality/release-compatibility.json"
+        }
+      ],
+      "updatedAt": "2026-11-25T18:50:58.193Z",
+      "telemetryExecutionIds": [
+        "EXE-20261125T175600742Z-549abe22"
+      ],
+      "latestCheckpoint": {
+        "id": "8052c91298b6ee83969077b5",
+        "recordedAt": "2026-11-25T18:50:55.068Z",
+        "executionId": "EXE-20261125T175600742Z-549abe22",
+        "repository": "repository-operating-system",
+        "branch": "claude/vigila-implementation-jdeps1",
+        "commit": "21df32c7f1cabe3551a16fabee3d58584a0eec16",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/vigila-implementation-jdeps1",
+        "remoteCommit": "21df32c7f1cabe3551a16fabee3d58584a0eec16",
+        "summary": "Praxis pin 3.25.0 (checksum \u002B attestation verified, compatibility recorded) and Ordo pin 1.20.0 committed and pushed; pinned-release suite 4/4",
+        "nextAction": "complete WI-0110, open draft PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-11-25T18:50:58.193Z"
+    },
+    {
+      "id": "WI-0113",
+      "type": "requirements",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Domain/Foundations/ReliabilityDeclaration.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/ReliabilityDeclarationTests.fs"
+        }
+      ],
+      "updatedAt": "2026-11-26T01:23:19.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261125T201255923Z-3477d5c5"
+      ],
+      "latestCheckpoint": {
+        "id": "64ee7eecf422a9f751f535cb",
+        "recordedAt": "2026-11-26T01:23:14.000Z",
+        "executionId": "EXE-20261125T201255923Z-3477d5c5",
+        "repository": "repository-operating-system",
+        "branch": "claude/echelon-availability-architecture-ezhitq",
+        "commit": "a1a41b9d03371654ef13e2e2e95691cffe3bcc59",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/echelon-availability-architecture-ezhitq",
+        "remoteCommit": "a1a41b9d03371654ef13e2e2e95691cffe3bcc59",
+        "summary": "Report-only reliability declaration check in foundations verify (PRX-REL-001..004,006,007,010; 005/008/009 partial); Praxis .echelon/reliability.json; full suite 2530/2530 passed",
+        "nextAction": "Owner review; DF-ROS-2026-A076 acceptance and U-14 enforcement are owner decisions",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-11-26T01:23:19.000Z"
+    },
+    {
+      "id": "WI-0111",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Infrastructure/Foundations/FormaRelease.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/FormaPresentationTests.fs"
+        }
+      ],
+      "updatedAt": "2026-11-25T21:58:53.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261125T203842230Z-a742431a"
+      ],
+      "latestCheckpoint": {
+        "id": "07ca212f8ea3d12ceef083f8",
+        "recordedAt": "2026-11-25T21:28:53.000Z",
+        "executionId": "EXE-20261125T203842230Z-a742431a",
+        "repository": "repository-operating-system",
+        "branch": "claude/vigila-implementation-jdeps1",
+        "commit": "af76c365712fc6f187a972d1fd14448796983a1d",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/vigila-implementation-jdeps1",
+        "remoteCommit": "af76c365712fc6f187a972d1fd14448796983a1d",
+        "summary": "Web and hub moved to Forma 1.0.1 (forma- namespace via NamespaceMigrator) and the pinned Echelon theme 1.1.0 (load order \u002B data-forma-brand=echelon); tests and docs updated",
+        "nextAction": "Full F# suite, browser suite, validate; then complete",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-11-25T21:58:53.000Z"
+    },
+    {
+      "id": "WI-0112",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "research/decisions/DF-ROS-2026-A077--keep-ordo-library-pins-at-1-8-2.md"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/FoundationsTests.fs"
+        }
+      ],
+      "updatedAt": "2026-11-26T04:00:40Z",
+      "telemetryExecutionIds": [
+        "EXE-20261125T212905301Z-3ab94da5"
+      ],
+      "blockReason": "Owner decision required before following Ordo 1.20.0. Verified 2026-11-25 in a scratch worktree (pins swapped to the v1.20.0 ordo-core.nupkg sha256 d3bf0301... and ordo-construction.nupkg sha256 bb17b2da..., both matching the release native-checksums.txt): (1) Build breaks: Ordo.Construction 1.20 ObligationKind adds vocabulary-3 cases ResolveUndecidedTransition and DecideExtension; ConstructionRouting.classify and ConstructionService.obligationNode fail FS0025 (incomplete match, warnings as errors). Routing both as semantic decisions compiles, but praxis.construction-routing/1 semantic entries then carry empty subject/question, so the wire shape for resolve-transition/decide-extension (state, command, point) and their handoff question kinds and docs/construction.md routing table need a design decision. (2) With that patch the suite runs 2507/2513: five local runtime cli tests fail because Ordo.Core 1.20 cohort readiness refuses AuthorizationOutsideCohort (DEC-B, DEC-C): an authorization set may no longer name decisions outside the selected cohort dependency closure, while Praxis passes one global approved-decision set to every cohort. Following 1.20 therefore changes Praxis governance semantics (scope authorizations per cohort, regenerate fixtures). (3) foundations.json ordo version must move with the locks. Decide: (a) adopt Ordo 1.20 libraries with per-cohort authorization scoping and vocabulary-3 obligation routing/wire shapes (a Praxis minor feature, new WI), or (b) keep the 1.8.2 library pins (the echelon-current set selects only the Ordo CLI) and record that as a decision.",
+      "latestCheckpoint": {
+        "id": "42492e7de7e47aa09117b58e",
+        "recordedAt": "2026-11-26T03:59:36Z",
+        "executionId": "EXE-20261125T212905301Z-3ab94da5",
+        "repository": "repository-operating-system",
+        "branch": "claude/vigila-implementation-jdeps1",
+        "commit": "1a76737d485ce7d82a1e1ff8a484f407680d08b3",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/vigila-implementation-jdeps1",
+        "remoteCommit": "1a76737d485ce7d82a1e1ff8a484f407680d08b3",
+        "summary": "DF-ROS-2026-A077 recorded: keep Ordo library pins at 1.8.2",
+        "nextAction": "complete WI-0112 with the decision as evidence",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-11-26T04:00:40Z",
+      "conclusion": "Option (b) decided under owner delegation (DF-ROS-2026-A077): keep Ordo.Core/Ordo.Construction 1.8.2 library pins, unchanged and verified by the foundations self-check (ordo 1.8.2 installed, pinned, used); adopting 1.20 is a separate feature needing per-cohort authorization scoping and ResolveUndecidedTransition/DecideExtension routing"
+    },
+    {
+      "id": "RELEASE-3-26-0",
+      "type": "mechanical",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [],
+      "updatedAt": "2026-11-25T22:37:13.555Z",
+      "telemetryExecutionIds": [
+        "EXE-20261125T223707750Z-fc65aef5"
+      ],
+      "latestCheckpoint": {
+        "id": "e9357393c273430dc5817f6a",
+        "recordedAt": "2026-11-25T22:37:11.331Z",
+        "executionId": "EXE-20261125T223707750Z-fc65aef5",
+        "repository": "repository-operating-system",
+        "branch": "main",
+        "commit": "6cb4266143c45760f866b81b83a09589cb267fb9",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "main",
+        "remoteCommit": "6cb4266143c45760f866b81b83a09589cb267fb9",
+        "summary": "Bumped the package version from 3.25.0 to 3.26.0",
+        "nextAction": "Run final completion transition",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-11-25T22:37:13.555Z"
+    },
+    {
+      "id": "WI-0114",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": ".echelon/toolchain.json"
+        },
+        {
+          "type": "tests",
+          "path": "quality/release-compatibility.json"
+        }
+      ],
+      "updatedAt": "2026-11-26T00:35:01Z",
+      "telemetryExecutionIds": [
+        "EXE-20261126T003258938Z-c4d53972"
+      ],
+      "latestCheckpoint": {
+        "id": "0dd266daa6217378f5dfc7d3",
+        "recordedAt": "2026-11-26T00:34:47Z",
+        "executionId": "EXE-20261126T003258938Z-c4d53972",
+        "repository": "repository-operating-system",
+        "branch": "claude/vigila-implementation-jdeps1",
+        "commit": "4147dca0562f15de464ad164683d0a397338c1dd",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/vigila-implementation-jdeps1",
+        "remoteCommit": "4147dca0562f15de464ad164683d0a397338c1dd",
+        "summary": "Praxis pin 3.26.0 (checksum \u002B attestation verified, compatibility recorded) committed and pushed; pinned-release suite 4/4; validate, registry check, architecture check and foundations verify (4/4) pass",
+        "nextAction": "complete the work item and open a draft PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-11-26T00:35:01Z"
+    },
+    {
+      "id": "WI-0115",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Domain/Foundations/FormaPin.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Cli/Foundations.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/FoundationsTests.fs"
+        }
+      ],
+      "updatedAt": "2026-11-26T04:00:55Z",
+      "telemetryExecutionIds": [
+        "EXE-20261126T031316515Z-432ed1a5"
+      ],
+      "latestCheckpoint": {
+        "id": "32594db6be88ed62dd5019ba",
+        "recordedAt": "2026-11-26T03:59:36Z",
+        "executionId": "EXE-20261126T031316515Z-432ed1a5",
+        "repository": "repository-operating-system",
+        "branch": "claude/vigila-implementation-jdeps1",
+        "commit": "1a76737d485ce7d82a1e1ff8a484f407680d08b3",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/vigila-implementation-jdeps1",
+        "remoteCommit": "1a76737d485ce7d82a1e1ff8a484f407680d08b3",
+        "summary": "usesForma detects plain/escaped Forma class attributes; tests added; ratchet locked",
+        "nextAction": "complete WI-0115, open draft PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-11-26T04:00:55Z"
+    },
+    {
+      "id": "RELEASE-3-26-1",
+      "type": "mechanical",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [],
+      "updatedAt": "2026-11-26T04:47:30.456Z",
+      "telemetryExecutionIds": [
+        "EXE-20261126T044722603Z-935f5259"
+      ],
+      "latestCheckpoint": {
+        "id": "c49c08c892df0538ad8f6e4a",
+        "recordedAt": "2026-11-26T04:47:27.477Z",
+        "executionId": "EXE-20261126T044722603Z-935f5259",
+        "repository": "repository-operating-system",
+        "branch": "main",
+        "commit": "2f0cbda14494b6753584b27ea8e3b0d58250d55a",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "main",
+        "remoteCommit": "2f0cbda14494b6753584b27ea8e3b0d58250d55a",
+        "summary": "Bumped the package version from 3.26.0 to 3.26.1",
+        "nextAction": "Run final completion transition",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-11-26T04:47:30.456Z"
+    },
+    {
+      "id": "WI-0116",
+      "type": "requirements",
+      "state": "blocked",
+      "semanticState": "blocked",
+      "evidence": [],
+      "updatedAt": "2026-11-26T14:14:22Z",
+      "telemetryExecutionIds": [
+        "EXE-20261126T141354111Z-c30acdff"
+      ],
+      "latestCheckpoint": {
+        "id": "c6e69496cc23bc86b719c6bf",
+        "recordedAt": "2026-11-26T14:14:19Z",
+        "executionId": "EXE-20261126T141354111Z-c30acdff",
+        "repository": "repository-operating-system",
+        "branch": "claude/echelon-transparency-governance-rvt82z",
+        "commit": "55dc4e40b8c8878ae1c327e09387fbf08136cd56",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/echelon-transparency-governance-rvt82z",
+        "remoteCommit": "55dc4e40b8c8878ae1c327e09387fbf08136cd56",
+        "summary": "Proposed RM requirements committed",
+        "nextAction": "Owner approval before implementation",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "blockReason": "Proposed requirements await owner approval; implementation not authorized"
+    },
+    {
+      "id": "WI-0117",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Domain/Governance/MergeAuthorization.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Infrastructure/Governance/GovernanceOperations.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/GovernanceTests.fs"
+        }
+      ],
+      "updatedAt": "2026-11-26T18:05:57.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261126T180305348Z-4a73a3a9"
+      ],
+      "latestCheckpoint": {
+        "id": "848f2da00452690c36e7c3c7",
+        "recordedAt": "2026-11-26T18:05:54.000Z",
+        "executionId": "EXE-20261126T180305348Z-4a73a3a9",
+        "repository": "repository-operating-system",
+        "branch": "claude/praxis-verified-completion-eu4ydu",
+        "commit": "4c5075b163d147c574192a2894b5c52872de2bc8",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/praxis-verified-completion-eu4ydu",
+        "remoteCommit": "4c5075b163d147c574192a2894b5c52872de2bc8",
+        "summary": "Re-landed WI-0116 governance work as WI-0117 on current main after an ID collision; targeted tests and praxis validate pass",
+        "nextAction": "Merge PR #312 on the owner\u0027s instruction",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-11-26T18:05:57.000Z"
+    },
+    {
+      "id": "WI-0118",
+      "type": "research",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "research-record",
+          "path": "research/requirements/RQ-ROS-2026-6C17--decision-authority-stages-and-conditional-gates.md"
+        },
+        {
+          "type": "research-record",
+          "path": "research/requirements/RQ-ROS-2026-0863--decision-currency-and-invalidation.md"
+        },
+        {
+          "type": "research-record",
+          "path": "research/requirements/RQ-ROS-2026-6D60--cross-repository-decision-propagation.md"
+        }
+      ],
+      "updatedAt": "2026-11-26T20:42:43Z",
+      "telemetryExecutionIds": [
+        "EXE-20261126T204033635Z-01b9955f"
+      ],
+      "latestCheckpoint": {
+        "id": "93500bbed849d9647bd9d658",
+        "recordedAt": "2026-11-26T20:42:40Z",
+        "executionId": "EXE-20261126T204033635Z-01b9955f",
+        "repository": "repository-operating-system",
+        "branch": "claude/fervent-galileo-bj4yk0",
+        "commit": "6dc2893a2ff6db0da441e9ea65691b4e3044f13f",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/fervent-galileo-bj4yk0",
+        "remoteCommit": "6dc2893a2ff6db0da441e9ea65691b4e3044f13f",
+        "summary": "Three proposed decision-lifecycle requirements committed and pushed",
+        "nextAction": "Owner review of RQ-ROS-2026-6C17/0863/6D60; implementation is separate work",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-11-26T20:42:43Z",
+      "conclusion": "inconclusive"
+    },
+    {
+      "id": "WI-0119",
+      "type": "research",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "research-record",
+          "path": "research/requirements/RQ-ROS-2026-6C17--decision-authority-stages-and-conditional-gates.md"
+        },
+        {
+          "type": "research-record",
+          "path": "research/requirements/RQ-ROS-2026-0863--decision-currency-and-invalidation.md"
+        },
+        {
+          "type": "research-record",
+          "path": "research/requirements/RQ-ROS-2026-6D60--cross-repository-decision-propagation.md"
+        }
+      ],
+      "updatedAt": "2026-11-27T02:46:08Z",
+      "telemetryExecutionIds": [
+        "EXE-20261127T024457548Z-5edaf2a9"
+      ],
+      "latestCheckpoint": {
+        "id": "9dd8e0e9e122652239bb5956",
+        "recordedAt": "2026-11-27T02:46:06Z",
+        "executionId": "EXE-20261127T024457548Z-5edaf2a9",
+        "repository": "repository-operating-system",
+        "branch": "claude/fervent-galileo-bj4yk0",
+        "commit": "8d0d9760c725ab4dca69254615c50f34e5b96909",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/fervent-galileo-bj4yk0",
+        "remoteCommit": "8d0d9760c725ab4dca69254615c50f34e5b96909",
+        "summary": "Owner acceptance recorded on three RQs; pushed",
+        "nextAction": "Complete WI-0119; implementation is separate work",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-11-27T02:46:08Z",
+      "conclusion": "inconclusive"
     }
   ],
   "protocolVersion": "1.0.0",
   "actor": "openai/codex",
-  "updatedAt": "2026-10-14T08:42:03.000Z",
+  "updatedAt": "2026-11-27T02:46:08.0000000\u002B00:00",
   "startedAt": "2026-08-16T20:34:24.696Z",
   "baselineDirtyPaths": [
     "prompts/modify-daemon.md"

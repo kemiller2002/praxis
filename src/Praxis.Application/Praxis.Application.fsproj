@@ -19,6 +19,7 @@
     <Compile Include="Work/Reconciliation.fs" />
     <Compile Include="Work/Checkpoint.fs" />
     <Compile Include="Work/InputInboxOperations.fs" />
+    <Compile Include="Work/VerificationPlanIntakeOperations.fs" />
     <Compile Include="Work/LocalHandoffInspection.fs" />
     <Compile Include="Work/LocalDispatchReservation.fs" />
     <Compile Include="Work/LocalWorkerSupervision.fs" />
@@ -31,6 +32,13 @@
     <Compile Include="Work/LocalSpooledDispatch.fs" />
     <Compile Include="Work/LocalIntegration.fs" />
     <Compile Include="Work/LocalIntegratedCompletion.fs" />
+    <Compile Include="Work/WorkClaims.fs" />
+    <Compile Include="Work/ValidationRuns.fs" />
+    <Compile Include="Work/CompletionPolicy.fs" />
+    <Compile Include="Work/ProtectedCompletionPolicy.fs" />
+    <Compile Include="Work/Verification.fs" />
+    <Compile Include="Work/DerivedCompletion.fs" />
+    <Compile Include="Work/WorkFinish.fs" />
     <Compile Include="Telemetry/Operations.fs" />
     <Compile Include="Pacing/Contracts.fs" />
     <Compile Include="Pacing/Events.fs" />
@@ -45,6 +53,8 @@
     <Compile Include="Web/HttpHeaders.fs" />
     <Compile Include="Web/UrlState.fs" />
     <Compile Include="Web/UrlEnhancement.fs" />
+    <Compile Include="Requirements/PreservationGate.fs" />
+    <Compile Include="Requirements/RequirementManifest.fs" />
   </ItemGroup>
   <ItemGroup>
     <!-- The one approved browser script (DF-ROS-2026-A058), served by UrlEnhancement. -->
