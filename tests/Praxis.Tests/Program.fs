@@ -114,6 +114,7 @@ let main argv =
     @ RemoteExecuteCliTests.tests
     @ RemotePersistScriptTests.tests
     @ PraxisBootstrapScriptTests.tests
+    @ PraxisLauncherDownloadTests.tests
     @ TelemetryStepsUsageTests.tests
     @ PraxisNamingTests.tests
     @ CheckpointDomainTests.tests

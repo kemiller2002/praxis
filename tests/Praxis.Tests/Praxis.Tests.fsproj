@@ -114,6 +114,7 @@
     <Compile Include="RemoteExecuteCliTests.fs" />
     <Compile Include="RemotePersistScriptTests.fs" />
     <Compile Include="PraxisBootstrapScriptTests.fs" />
+    <Compile Include="PraxisLauncherDownloadTests.fs" />
     <Compile Include="TelemetryStepsUsageTests.fs" />
     <Compile Include="PraxisNamingTests.fs" />
     <Compile Include="CheckpointDomainTests.fs" />

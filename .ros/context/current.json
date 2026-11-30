@@ -12550,11 +12550,56 @@
         }
       },
       "completedAt": "2026-11-30T13:28:13Z"
+    },
+    {
+      "id": "WI-0123",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "starter/greenfield/praxis"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/PraxisLauncherDownloadTests.fs"
+        },
+        {
+          "type": "documentation",
+          "path": "docs/native-installation.md"
+        }
+      ],
+      "updatedAt": "2026-11-30T21:55:19Z",
+      "telemetryExecutionIds": [
+        "EXE-20261130T215211526Z-f33cee8b"
+      ],
+      "latestCheckpoint": {
+        "id": "0381ec5e9bf16be56e0444f2",
+        "recordedAt": "2026-11-30T21:54:57Z",
+        "executionId": "EXE-20261130T215211526Z-f33cee8b",
+        "repository": "repository-operating-system",
+        "branch": "claude/praxis-launcher-download-retry",
+        "commit": "b27d5afbb33559f0c8ed736209b88c5f0cbe7b73",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/praxis-launcher-download-retry",
+        "remoteCommit": "b27d5afbb33559f0c8ed736209b88c5f0cbe7b73",
+        "summary": "Retry/backoff in launcher and native installers, tests, docs",
+        "nextAction": "complete and open PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-11-30T21:55:19Z"
     }
   ],
   "protocolVersion": "1.0.0",
   "actor": "openai/codex",
-  "updatedAt": "2026-11-30T13:28:13Z",
+  "updatedAt": "2026-11-30T21:55:19Z",
   "startedAt": "2026-08-16T20:34:24.696Z",
   "baselineDirtyPaths": [
     "prompts/modify-daemon.md"

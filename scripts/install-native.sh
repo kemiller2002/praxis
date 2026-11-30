@@ -32,12 +32,38 @@ while [ "$#" -gt 0 ]; do
 done
 
 command -v curl >/dev/null 2>&1 || { echo "curl is required." >&2; exit 1; }
+
+# Downloads $1 to $2, retrying any failure with exponential backoff, then
+# failing clearly. PRAXIS_DOWNLOAD_ATTEMPTS (default 5) and
+# PRAXIS_DOWNLOAD_RETRY_DELAY (whole seconds, default 2) tune it; checksum
+# verification below is unaffected.
+fetch() {
+  attempts="${PRAXIS_DOWNLOAD_ATTEMPTS:-5}"
+  delay="${PRAXIS_DOWNLOAD_RETRY_DELAY:-2}"
+  case "$attempts" in ''|*[!0-9]*|0) attempts=5 ;; esac
+  case "$delay" in ''|*[!0-9]*) delay=2 ;; esac
+  attempt=1
+  while :; do
+    if curl -fsSL --connect-timeout 20 --max-time 600 "$1" -o "$2"; then
+      return 0
+    fi
+    if [ "$attempt" -ge "$attempts" ]; then
+      echo "Could not download $1 after $attempt attempt(s)." >&2
+      return 1
+    fi
+    echo "Download attempt $attempt of $attempts failed for $1; retrying in ${delay}s." >&2
+    sleep "$delay"
+    delay=$((delay * 2))
+    attempt=$((attempt + 1))
+  done
+}
 command -v tar >/dev/null 2>&1 || { echo "tar is required." >&2; exit 1; }
 
 if [ -z "$VERSION" ]; then
-  VERSION="$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" |
-    sed -n 's/.*"tag_name":[[:space:]]*"v\([^"]*\)".*/\1/p' |
-    head -n 1)"
+  latest="$(mktemp)"
+  fetch "https://api.github.com/repos/$REPO/releases/latest" "$latest" || { rm -f "$latest"; exit 1; }
+  VERSION="$(sed -n 's/.*"tag_name":[[:space:]]*"v\([^"]*\)".*/\1/p' "$latest" | head -n 1)"
+  rm -f "$latest"
 fi
 
 [ -n "$VERSION" ] || { echo "Could not determine the latest Praxis version." >&2; exit 1; }
@@ -68,8 +94,8 @@ base_url="${ECHELON_RELEASE_BASE_URL:-https://github.com/$REPO/releases/download
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
-curl -fsSL "$base_url/$asset" -o "$tmp/$asset"
-curl -fsSL "$base_url/native-checksums.txt" -o "$tmp/native-checksums.txt"
+fetch "$base_url/$asset" "$tmp/$asset" || exit 1
+fetch "$base_url/native-checksums.txt" "$tmp/native-checksums.txt" || exit 1
 
 expected="$(awk -v file="$asset" '$2 == file { print $1 }' "$tmp/native-checksums.txt")"
 [ -n "$expected" ] || { echo "No checksum found for $asset." >&2; exit 1; }
