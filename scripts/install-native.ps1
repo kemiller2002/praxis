@@ -7,6 +7,30 @@ param(
 $ErrorActionPreference = "Stop"
 $repo = "kemiller2002/praxis"
 
+function Invoke-Download([string]$uri, [string]$outFile) {
+    # Retries any failure with exponential backoff, then fails clearly.
+    # PRAXIS_DOWNLOAD_ATTEMPTS (default 5) and PRAXIS_DOWNLOAD_RETRY_DELAY
+    # (whole seconds, default 2) tune it; checksum verification is unaffected.
+    $attempts = 0
+    if (-not [int]::TryParse($env:PRAXIS_DOWNLOAD_ATTEMPTS, [ref]$attempts) -or $attempts -lt 1) { $attempts = 5 }
+    $delay = 0
+    if (-not [int]::TryParse($env:PRAXIS_DOWNLOAD_RETRY_DELAY, [ref]$delay) -or $delay -lt 0) { $delay = 2 }
+    for ($attempt = 1; ; $attempt++) {
+        try {
+            Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $outFile
+            return
+        }
+        catch {
+            if ($attempt -ge $attempts) {
+                throw "Could not download $uri after $attempt attempt(s): $($_.Exception.Message)"
+            }
+            [Console]::Error.WriteLine("Download attempt $attempt of $attempts failed for $uri; retrying in ${delay}s.")
+            Start-Sleep -Seconds $delay
+            $delay = $delay * 2
+        }
+    }
+}
+
 if (-not $Version) {
     $release = Invoke-RestMethod -Headers @{ "User-Agent" = "echelon-installer" } -Uri "https://api.github.com/repos/$repo/releases/latest"
     $Version = $release.tag_name -replace '^v', ''
@@ -20,8 +44,8 @@ New-Item -ItemType Directory -Path $temp | Out-Null
 try {
     $archive = Join-Path $temp $asset
     $checksums = Join-Path $temp "native-checksums.txt"
-    Invoke-WebRequest -UseBasicParsing -Uri "$baseUrl/$asset" -OutFile $archive
-    Invoke-WebRequest -UseBasicParsing -Uri "$baseUrl/native-checksums.txt" -OutFile $checksums
+    Invoke-Download "$baseUrl/$asset" $archive
+    Invoke-Download "$baseUrl/native-checksums.txt" $checksums
 
     $line = Get-Content $checksums | Where-Object { $_ -match ("\s" + [Regex]::Escape($asset) + "$") } | Select-Object -First 1
     if (-not $line) { throw "No checksum found for $asset." }

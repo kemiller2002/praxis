@@ -99,6 +99,10 @@ Versions are immutable directories. The bin entries point at the active version,
 
 A project's own `./praxis` (or its compatibility alias `./ros`) runs the Praxis version that project pins from `tools/praxis/<version>/`. If that version is missing it installs it with `install-native.sh --no-activate` (`install-native.ps1 -NoActivate` on Windows), which adds the version directory without changing the active version or the bin entries.
 
+### Download resilience
+
+The launchers and the installers retry a failed download (a flaky CDN response such as `curl: (22) ... error: 618`) with bounded exponential backoff instead of failing a CI job outright. `PRAXIS_DOWNLOAD_ATTEMPTS` (default `5`) bounds the attempts per file and `PRAXIS_DOWNLOAD_RETRY_DELAY` (whole seconds, default `2`, doubled after each failure) sets the first delay. Once the attempts are exhausted the command exits non-zero naming the URL, the attempt count and, for `./praxis`, the version that was not installed. Retries never relax integrity: the bundle's SHA-256 is still compared to `native-checksums.txt` after the download, and a mismatch fails immediately without a retry. The POSIX scripts use a portable shell loop rather than `curl --retry-all-errors`, which older curl releases lack; the PowerShell launcher and installer implement the same loop around `Invoke-WebRequest`. Existing repositories receive the change with the next Praxis release and `./praxis upgrade`, which rewrites the managed launcher.
+
 ## Compatibility
 
 The native bundles need no runtime; npm is no longer a distribution channel and the npm package is retired (`DF-ROS-2026-A044`, `DF-ROS-2026-A049`); versions already published there stay installable but receive no updates. With .NET 10 installed, `dotnet tool install -g EchelonFoundry.Praxis` provides the same `praxis` command from NuGet. Existing ros and sde command names and repository installation manifests are not removed. Each bundle is the self-contained binary plus its launchers; the binary embeds the scaffold it installs.
