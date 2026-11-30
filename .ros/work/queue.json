@@ -7524,10 +7524,10 @@
       "description": null,
       "tags": [],
       "priority": "medium",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-11-30T12:25:40.711Z",
-      "updatedAt": "2026-11-30T12:25:44Z",
+      "updatedAt": "2026-11-30T13:28:13Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",

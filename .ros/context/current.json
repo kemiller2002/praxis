@@ -12513,18 +12513,48 @@
     {
       "id": "WI-0122",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-11-30T12:25:45Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "tests/UiConformance.Tests/Observe.fs"
+        },
+        {
+          "type": "tests",
+          "path": "quality/ui-conformance-evidence.json"
+        }
+      ],
+      "updatedAt": "2026-11-30T13:28:13Z",
       "telemetryExecutionIds": [
         "EXE-20261130T122546488Z-d9b7a4c7"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "2436d0abc5cb85ba131c89eb",
+        "recordedAt": "2026-11-30T13:28:08Z",
+        "executionId": "EXE-20261130T122546488Z-d9b7a4c7",
+        "repository": "repository-operating-system",
+        "branch": "feat/ui-conformance-2026-10",
+        "commit": "d3747f858f0ae33a3d7c677c1e620fb51b35b309",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "feat/ui-conformance-2026-10",
+        "remoteCommit": "d3747f858f0ae33a3d7c677c1e620fb51b35b309",
+        "summary": "Merged main (Forma 1.0.1), ported merged forma-conformance activation, re-baselined exceptions and evidence (280 pass, 0 fail); CI ui-conformance green",
+        "nextAction": "Complete, validate, push Praxis state, update PR body, mark ready",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-11-30T13:28:13Z"
     }
   ],
   "protocolVersion": "1.0.0",
   "actor": "openai/codex",
-  "updatedAt": "2026-11-30T12:25:45Z",
+  "updatedAt": "2026-11-30T13:28:13Z",
   "startedAt": "2026-08-16T20:34:24.696Z",
   "baselineDirtyPaths": [
     "prompts/modify-daemon.md"
