@@ -88,6 +88,7 @@ exec "{realCurl ()}" "$@"
         File.WriteAllText(Path.Combine(project, "ros.json"), """{"rosVersion":"9.9.9"}""")
         File.Copy(repositoryFile "starter/greenfield/praxis", Path.Combine(project, "praxis"))
         let home = temporary "praxis-launcher-home"
+        let installerUrl = "file://" + repositoryFile "scripts/install-native.sh"
         let path = Environment.GetEnvironmentVariable "PATH" |> Option.ofObj |> Option.defaultValue ""
 
         let result =
@@ -95,7 +96,7 @@ exec "{realCurl ()}" "$@"
                 "sh"
                 [ Path.Combine(project, "praxis"); "hello" ]
                 [ "ECHELON_HOME", home
-                  "PRAXIS_INSTALLER_URL", $"file://{repositoryFile "scripts/install-native.sh"}"
+                  "PRAXIS_INSTALLER_URL", installerUrl
                   "ECHELON_RELEASE_BASE_URL", $"file://{releaseRoot}"
                   "PRAXIS_DOWNLOAD_ATTEMPTS", string attempts
                   "PRAXIS_DOWNLOAD_RETRY_DELAY", "0"
@@ -179,4 +180,4 @@ exec "{realCurl ()}" "$@"
 
                   Assert.isTrue (not (launcher.Contains "Invoke-WebRequest -UseBasicParsing -Uri $installerUrl")) "launcher uses the retrying download"
                   CliPort.contains "Invoke-Download \"$baseUrl/$asset\" $archive" installer
-                  CliPort.contains "if ($expected -ne $actual) { throw \"Checksum verification failed for $asset.\" }" installer) } ]
+                  CliPort.contains "if ($expected -ne $actual) { throw \"Checksum verification failed for $asset.\" }" installer } ]
