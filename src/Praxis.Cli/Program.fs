@@ -861,7 +861,7 @@ let private runWorkCapture root arguments (createdByActor: Actor) =
                                       SourceReference = optionValue "--source-reference" arguments
                                       ExistingQueueIds = FileBacklogQueueRepository.readItems root |> List.map (fun item -> item.Id) |> Set.ofList
                                       ExistingContextIds = context.WorkItems |> List.map (fun item -> item.Id) |> Set.ofList
-                                      ExistingHistoryIds = FileEventLogRepository.readWorkItemIds root
+                                      ExistingHistoryIds = Set.union (FileEventLogRepository.readWorkItemIds root) (FileWorkIdentity.referenceIds root)
                                       NextSeq = FileBacklogQueueRepository.readNextSeq root
                                       OccurredAt = timestamp }
 
@@ -1968,7 +1968,6 @@ let private computeUnifiedFindings root : Result<ArtifactFinding list, string> =
             | Ok workFindings ->
                 let convert (path: string) (field: string) (message: string) : ArtifactFinding = { Path = path; Field = field; Message = message }
 
-
                 let telemetryFindingsConverted =
                     FileTelemetryValidationRepository.findings root |> List.map (fun f -> convert f.Path f.Field f.Message)
 
@@ -1994,6 +1993,7 @@ let private computeUnifiedFindings root : Result<ArtifactFinding list, string> =
                     @ staleFindings
                     @ workFindingsConverted
                     @ queueFindings
+                    @ (FileWorkIdentity.collisionFindings root |> List.map (fun (path, field, message) -> convert path field message))
                     @ telemetryFindingsConverted
                     @ checkpointFindings
                     @ stepReferenceFindings

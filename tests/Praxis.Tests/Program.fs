@@ -167,6 +167,7 @@ let main argv =
     @ WorkerChecklistTests.tests
     @ WorkHistoryMergeTests.tests
     @ WorkBacklogMergeTests.tests
+    @ WorkStateMergeFlowTests.tests
     @ LocalWorkerDelegationTests.tests
     @ LocalDispatchJournalTests.tests
     @ LocalWorkerProcessTests.tests

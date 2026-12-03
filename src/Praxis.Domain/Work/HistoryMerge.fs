@@ -27,6 +27,11 @@ module WorkHistoryMerge =
             Error $"{label}: duplicate identity"
         else Ok(Map.ofList values)
 
+    /// Two branches each allocated the same identity for different records
+    /// (BUG-WORK-ID-COLLISION). Never resolved by choosing or renumbering a side.
+    let collision label key =
+        $"{label}: ID collision {key}: both branches created '{key}' independently with different content; renumber one branch's record (re-capture it under a new ID) before merging"
+
     let internal mergeMap label (baseline: Map<string, string>) (left: Map<string, string>) (right: Map<string, string>) =
         let keys = [ baseline; left; right ] |> List.collect (Map.toList >> List.map fst) |> Set.ofList
         let rec loop remaining result =
@@ -34,16 +39,27 @@ module WorkHistoryMerge =
             | [] -> Ok result
             | key :: rest ->
                 let b, l, r = Map.tryFind key baseline, Map.tryFind key left, Map.tryFind key right
-                let selected = if l = r then Ok l elif l = b then Ok r elif r = b then Ok l else Error $"{label}: divergent identity {key}"
+                let selected =
+                    if l = r then Ok l
+                    elif l = b then Ok r
+                    elif r = b then Ok l
+                    elif b.IsNone then Error(collision label key)
+                    else Error $"{label}: divergent identity {key}: both branches changed it differently"
                 match selected with
                 | Error error -> Error error
                 | Ok None -> loop rest result
                 | Ok(Some value) -> loop rest (Map.add key value result)
         loop (Set.toList keys) Map.empty
 
-    let private eventOrder (left: (string * string) list) (right: (string * string) list) =
+    /// Each branch's relative order is a hard constraint; among events both
+    /// orders leave free, the earlier `chronology` key (then event id) goes
+    /// first. The tie-break is symmetric in the two sides, so two branches that
+    /// merge each other (criss-cross) derive the same order rather than each
+    /// putting its own events first and contradicting the other.
+    let private eventOrder (chronology: string -> string) (left: (string * string) list) (right: (string * string) list) =
         let order = (left @ right) |> List.map fst |> List.distinct
-        let ranks = order |> List.mapi (fun rank id -> id, rank) |> Map.ofList
+        let values = (left @ right) |> Map.ofList
+        let ranks = order |> List.map (fun id -> id, (chronology values[id], id)) |> Map.ofList
         let edges = [left; right] |> List.collect (List.map fst >> List.pairwise) |> List.distinct
         let successors = edges |> List.fold (fun map (before, after) ->
             let targets = Map.tryFind before map |> Option.defaultValue Set.empty
@@ -64,8 +80,9 @@ module WorkHistoryMerge =
                 sort nextReady nextCounts (id :: result)
         sort ready counts []
 
-    /// Only merges independent updates. Never chooses a lifecycle state by timestamp.
-    let plan (baseline: WorkHistorySnapshot) (left: WorkHistorySnapshot) (right: WorkHistorySnapshot) =
+    /// Only merges independent updates. Never chooses a lifecycle state by timestamp;
+    /// `chronology` (an event value's sortable time) only orders events neither branch ordered.
+    let planBy (chronology: string -> string) (baseline: WorkHistorySnapshot) (left: WorkHistorySnapshot) (right: WorkHistorySnapshot) =
         let merge () =
             match unique "base items" baseline.Items, unique "left items" left.Items, unique "right items" right.Items,
                   unique "base events" baseline.Events, unique "left events" left.Events, unique "right events" right.Events with
@@ -88,7 +105,7 @@ module WorkHistoryMerge =
                           mergeMap "event" Map.empty le re with
                     | Ok metadata, Ok items, Ok events ->
                         let itemOrder = (baseline.Items @ left.Items @ right.Items) |> List.map fst |> List.distinct
-                        match eventOrder left.Events right.Events with
+                        match eventOrder chronology left.Events right.Events with
                         | Error error -> Error error
                         | Ok eventOrder ->
                             Ok { Metadata = metadata; UpdatedAt = max left.UpdatedAt right.UpdatedAt
@@ -98,6 +115,9 @@ module WorkHistoryMerge =
             | Error error, _, _, _, _, _ | _, Error error, _, _, _, _ | _, _, Error error, _, _, _
             | _, _, _, Error error, _, _ | _, _, _, _, Error error, _ | _, _, _, _, _, Error error -> Error error
         merge ()
+
+    /// Event identity alone breaks ordering ties.
+    let plan baseline left right = planBy (fun _ -> "") baseline left right
 
 [<RequireQualifiedAccess>]
 module WorkBacklogMerge =
@@ -129,3 +149,38 @@ module WorkBacklogMerge =
                              Items = order |> List.map (fun id -> id, items[id])
                              Reidentified = Set.union left.Reidentified right.Reidentified }
         | Error error, _, _ | _, Error error, _ | _, _, Error error -> Error error
+
+/// Work-item identities as one commit recorded them: id -> normalized record,
+/// per store (live context items and backlog rows).
+type WorkIdentityView =
+    { ContextItems: Map<string, string>
+      BacklogRows: Map<string, string> }
+
+/// BUG-WORK-ID-COLLISION: two branches that each allocated the same work-item
+/// ID for different records. Pure; adapters supply the three views.
+[<RequireQualifiedAccess>]
+module WorkIdCollision =
+    let empty = { ContextItems = Map.empty; BacklogRows = Map.empty }
+
+    let private known (view: WorkIdentityView) id =
+        view.ContextItems.ContainsKey id || view.BacklogRows.ContainsKey id
+
+    /// IDs that neither store held at the merge base, that both sides added,
+    /// and whose records differ in a store both sides hold them in. Identical
+    /// additions (a cherry-pick, an already-merged branch) are not collisions.
+    let detect (mergeBase: WorkIdentityView) (local: WorkIdentityView) (other: WorkIdentityView) : string list =
+        let differs (store: WorkIdentityView -> Map<string, string>) id =
+            match Map.tryFind id (store local), Map.tryFind id (store other) with
+            | Some l, Some r -> l <> r
+            | _ -> false
+
+        [ local.ContextItems; local.BacklogRows ]
+        |> List.collect (Map.toList >> List.map fst)
+        |> List.distinct
+        |> List.filter (fun id -> not (known mergeBase id) && known other id)
+        |> List.filter (fun id -> differs _.ContextItems id || differs _.BacklogRows id)
+        |> List.sort
+
+    /// Every ID either store of a view holds; generated IDs must avoid them.
+    let ids (view: WorkIdentityView) =
+        Set.union (view.ContextItems |> Map.keys |> Set.ofSeq) (view.BacklogRows |> Map.keys |> Set.ofSeq)

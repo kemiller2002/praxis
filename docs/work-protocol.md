@@ -855,8 +855,12 @@ When two branches each capture backlog rows, `queue.json` and `queue.md`
 conflict in Git. Do not take one side's queue, which drops the other
 branch's rows, and do not hand-edit them: run `./praxis work history merge`
 (preview) and `--apply`, which merges the queue by row ID together with the
-conflicted native history and regenerates `queue.md`. See
+native history and regenerates `queue.md`. See
 [native history reconciliation](work-history-merge.md#backlog-queue).
+Generated IDs skip IDs already taken at `$ROS_BASE_REF` and the fetched
+upstream, and `ROS_BASE_REF=origin/main ./praxis validate` reports a work-item
+ID this branch and the base ref each created for different records
+([ID collisions](work-history-merge.md#work-item-id-collisions)).
 
 The backlog is **not** a second work-item authority. `work start` requires
 `ready`, then delegates directly to the existing `begin` transition above --
