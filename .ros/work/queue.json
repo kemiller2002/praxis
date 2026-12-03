@@ -2968,10 +2968,10 @@
         "work-protocol"
       ],
       "priority": "high",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-09-29T16:23:39.433Z",
-      "updatedAt": "2026-12-03T10:09:27Z",
+      "updatedAt": "2026-12-03T12:05:53Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",

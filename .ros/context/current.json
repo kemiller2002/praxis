@@ -12599,18 +12599,56 @@
     {
       "id": "PRAXIS-STATE-MERGE-01",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-03T10:09:27Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Infrastructure/Work/FileWorkHistoryMerge.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Infrastructure/Work/FileWorkIdentity.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/WorkStateMergeFlowTests.fs"
+        },
+        {
+          "type": "documentation",
+          "path": "docs/work-history-merge.md"
+        }
+      ],
+      "updatedAt": "2026-12-03T12:05:53Z",
       "telemetryExecutionIds": [
         "EXE-20261203T100928493Z-5eb4765a"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "1611d98ec4e315bdf505e098",
+        "recordedAt": "2026-12-03T12:05:47Z",
+        "executionId": "EXE-20261203T100928493Z-5eb4765a",
+        "repository": "repository-operating-system",
+        "branch": "claude/praxis-state-merge",
+        "commit": "129bf2b05f06aca672c948c07cc52b461820f5ba",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/praxis-state-merge",
+        "remoteCommit": "129bf2b05f06aca672c948c07cc52b461820f5ba",
+        "summary": "Native state merge handles any conflicted subset and criss-cross bases; ID collisions refused at merge, reported by validate, avoided by add; full suite 2629/2629",
+        "nextAction": "complete, registry build, validate, open draft PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-03T12:05:53Z"
     }
   ],
   "protocolVersion": "1.0.0",
   "actor": "openai/codex",
-  "updatedAt": "2026-12-03T10:09:27Z",
+  "updatedAt": "2026-12-03T12:05:53Z",
   "startedAt": "2026-08-16T20:34:24.696Z",
   "baselineDirtyPaths": [
     "prompts/modify-daemon.md"
