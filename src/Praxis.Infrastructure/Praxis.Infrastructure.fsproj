@@ -109,6 +109,7 @@
     <Compile Include="Work/WorkClaimStores.fs" />
     <Compile Include="Work/GitRefWorkClaimStore.fs" />
     <Compile Include="Work/FileWorkClaims.fs" />
+    <Compile Include="Work/FileWorkIdentity.fs" />
     <Compile Include="Work/FileValidationRuns.fs" />
     <Compile Include="Work/TrustedVerifier.fs" />
     <Compile Include="Work/FileDerivedCompletion.fs" />

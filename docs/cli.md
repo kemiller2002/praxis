@@ -458,10 +458,15 @@ praxis work abandon --id ID [--id ID]* --occurred-at TIMESTAMP --reason TEXT [ID
 praxis status [--json] [--verbose] [--offline]
 ```
 
-**`work history merge`** previews reconciliation of independent Git-conflicted
-native contexts and event logs, and of the backlog queue (`queue.json` merged
-by row ID, `queue.md` regenerated) when it is conflicted too; `--apply` writes
-through the native recovery journals. Divergent changes to the same identity refuse. Use an exclusive idle
+**`work history merge`** previews reconciliation of a pending Git merge's
+native state: contexts and event logs, and the backlog queue (`queue.json`
+merged by row ID, `queue.md` regenerated) when it is conflicted too. Any
+subset of those files may be conflicted; the three versions are read from the
+merge base, HEAD and MERGE_HEAD commits, and a criss-cross history merges
+through a virtual base. `--apply` writes through the native recovery
+journals. Divergent changes to the same identity refuse, and two branches that
+created the same work-item ID refuse as an `ID collision`; every refusal names
+its reason. Use an exclusive idle
 checkout, then review and stage the result. See [native history reconciliation](work-history-merge.md).
 
 **`work checkpoint`** records a verified durable checkpoint. The remote itself

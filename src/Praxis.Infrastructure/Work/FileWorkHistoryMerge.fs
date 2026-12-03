@@ -51,6 +51,15 @@ module FileWorkHistoryMerge =
 
     let private normalized (node: JsonNode) = if isNull node then "null" else CanonicalJson.stabilize node |> CanonicalJson.serializeCompact
 
+    /// An event's `occurredAt` as a sortable UTC instant ("" when absent or unreadable).
+    let private chronology (normalizedEvent: string) =
+        try
+            match (JsonNode.Parse normalizedEvent)["occurredAt"] with
+            | :? JsonValue as value when value.GetValueKind() = JsonValueKind.String ->
+                DateTimeOffset.Parse(value.GetValue<string>(), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind).UtcDateTime.ToString("O", CultureInfo.InvariantCulture)
+            | _ -> ""
+        with _ -> ""
+
     let private snapshot (context: string) (events: string) =
         let node = JsonNode.Parse(context) :?> JsonObject
         if node["schemaVersion"].GetValue<string>() <> "1.0.0" || node["protocolVersion"].GetValue<string>() <> "1.0.0" then
@@ -138,6 +147,87 @@ module FileWorkHistoryMerge =
                 failwith "history path contains a link"
         current
 
+    let private statePaths = paths @ queuePaths
+
+    /// A state path's index shape during the pending merge.
+    type private PathShape =
+        | Absent
+        | Clean
+        | Conflicted
+
+    /// `path -> stage -> object id` from `git ls-files --stage`.
+    let private indexStages (listing: string) =
+        listing.Split('\n', StringSplitOptions.RemoveEmptyEntries)
+        |> Array.toList
+        |> List.map (fun line ->
+            let fields = line.Split([| ' '; '\t' |])
+            if fields.Length <> 4 || fields[0] <> "100644" then failwith $"Praxis state index entry is not a regular file: {line}"
+            fields[3], (fields[2], fields[1]))
+        |> List.groupBy fst
+        |> List.map (fun (path, stages) -> path, stages |> List.map snd |> Map.ofList)
+        |> Map.ofList
+
+    let private shapeOf (stages: Map<string, Map<string, string>>) path =
+        match Map.tryFind path stages |> Option.map (Map.keys >> Seq.sort >> Seq.toList) with
+        | None -> Absent
+        | Some [ "0" ] -> Clean
+        | Some([ "1"; "2"; "3" ] | [ "2"; "3" ]) -> Conflicted
+        | Some other -> failwith $"""unsupported Git conflict stages {String.Join(",", other)} for {path}"""
+
+    /// A committed regular-file blob (object id, text), or None when the commit lacks the path.
+    let private committed root (commit: string) path =
+        let line = (git root [ "ls-tree"; commit; "--"; path ]).TrimEnd()
+        if line = "" then None
+        else
+            let fields = line.Split([| ' '; '\t' |], StringSplitOptions.RemoveEmptyEntries)
+            if fields.Length <> 4 || fields[0] <> "100644" || fields[1] <> "blob" || fields[3] <> path then
+                failwith $"committed {path} at {commit} is not a regular file"
+            let size = Int64.Parse((git root [ "cat-file"; "-s"; fields[2] ]).Trim(), CultureInfo.InvariantCulture)
+            if size > int64 limit then failwith $"{path} at {commit} exceeds the size bound"
+            Some(fields[2], git root [ "cat-file"; "blob"; fields[2] ])
+
+    /// One commit's native state texts. Git commits, not the mutable index, are authority.
+    type private CommittedState =
+        { Context: string
+          Events: string
+          Queue: string option }
+
+    let private stateAt root commit =
+        let text path = committed root commit path |> Option.map snd
+        match text paths[0] with
+        | None -> failwith $"commit {commit} has no {paths[0]}"
+        | Some context -> { Context = context; Events = text paths[1] |> Option.defaultValue ""; Queue = text queuePaths[0] }
+
+    let private snapshotsOf (state: CommittedState) = snapshot state.Context state.Events, state.Queue |> Option.map backlogSnapshot
+
+    /// Three-way merge of whole native snapshots: history plus (optional) backlog queue.
+    let private mergeSnapshots (baseline: WorkHistorySnapshot * WorkBacklogSnapshot option) (left: WorkHistorySnapshot * WorkBacklogSnapshot option) (right: WorkHistorySnapshot * WorkBacklogSnapshot option) =
+        let emptyLike (queue: WorkBacklogSnapshot) = { queue with NextSeq = 0; Items = []; Reidentified = Set.empty }
+        WorkHistoryMerge.planBy chronology (fst baseline) (fst left) (fst right)
+        |> Result.bind (fun history ->
+            match snd baseline, snd left, snd right with
+            | None, None, None -> Ok None
+            | Some b, Some l, Some r -> WorkBacklogMerge.plan b l r |> Result.map Some
+            | None, Some l, Some r -> WorkBacklogMerge.plan (emptyLike l) l r |> Result.map Some
+            | None, Some q, None
+            | None, None, Some q -> Ok(Some q)
+            | Some _, _, _ -> Error "backlog queue was removed on one side"
+            |> Result.map (fun queue -> history, queue))
+
+    /// The merge base's snapshots and, when it is a real single commit, that commit.
+    /// A criss-cross history (two merge bases) gets a virtual base: the bases'
+    /// own native merge, recursively, exactly as Git's recursive strategy does.
+    let rec private baseSnapshots root depth (a: string) (b: string) =
+        match (git root [ "merge-base"; "--all"; a; b ]).Split('\n', StringSplitOptions.RemoveEmptyEntries) |> Array.toList with
+        | [ single ] -> Ok(Some single, stateAt root single |> snapshotsOf)
+        | [ x; y ] when depth < 8 ->
+            baseSnapshots root (depth + 1) x y
+            |> Result.bind (fun (_, virtualBase) -> mergeSnapshots virtualBase (stateAt root x |> snapshotsOf) (stateAt root y |> snapshotsOf))
+            |> Result.mapError (fun error -> $"merge bases {x} and {y} (criss-cross history) do not merge: {error}")
+            |> Result.map (fun merged -> None, merged)
+        | [] -> Error "the merging commits share no merge base"
+        | bases -> Error $"history merge supports at most two merge bases (found {bases.Length})"
+
     let merge root apply =
         try
             // Require exclusive, idle checkout: this lock serializes this command, not all native writers.
@@ -145,92 +235,71 @@ module FileWorkHistoryMerge =
             | Error error -> Error error.Message
             | Ok lease ->
                 try
-                    let index () = git root (["ls-files"; "--unmerged"; "--"] @ paths)
-                    let queueIndex () = git root (["ls-files"; "--stage"; "--"] @ queuePaths)
-                    let observedIndex, observedQueueIndex = index (), queueIndex ()
-                    let entries = observedIndex.Split('\n') |> Array.filter (String.IsNullOrWhiteSpace >> not)
-                    if entries.Length <> 6 || entries |> Array.exists (fun line -> not (line.StartsWith "100644 ")) then
-                        failwith "both native history paths must have regular-file Git stages 1, 2 and 3"
-                    for path in paths do
-                        for stage in [1; 2; 3] do
-                            if entries |> Array.filter (fun line -> line.EndsWith($" {stage}\t{path}", StringComparison.Ordinal)) |> Array.length <> 1 then
-                                failwith "incomplete Git conflict stages"
-                    // The backlog queue participates only while it is unmerged; any other stage shape is refused.
-                    let queueEntries = observedQueueIndex.Split('\n') |> Array.filter (String.IsNullOrWhiteSpace >> not)
-                    let stagesOf path =
-                        queueEntries |> Array.filter (fun line -> line.EndsWith($"\t{path}", StringComparison.Ordinal))
-                        |> Array.map (fun line ->
-                            let fields = line.Split([|' '; '\t'|])
-                            if fields.Length <> 4 || fields[0] <> "100644" then failwith "backlog queue index entry is not a regular file"
-                            fields[2])
-                        |> Array.sort |> Array.toList
-                    if queueEntries.Length <> (queuePaths |> List.sumBy (stagesOf >> List.length)) then failwith "unexpected backlog queue index entry"
-                    let queueMode =
-                        match stagesOf queuePaths[0], stagesOf queuePaths[1] with
-                        | ["1"; "2"; "3"], (["1"; "2"; "3"] | ["0"]) -> Some false
-                        | ["0"], ["1"; "2"; "3"] -> Some true
-                        | ([] | ["0"]), ([] | ["0"]) -> None
-                        | _ -> failwith "unsupported backlog queue conflict stages"
-                    let conflictedQueuePaths = queuePaths |> List.filter (fun path -> stagesOf path = ["1"; "2"; "3"])
-                    let mergeHead () = git root ["rev-parse"; "--verify"; "MERGE_HEAD"]
-                    let head () = git root ["rev-parse"; "--verify"; "HEAD"]
-                    let observedMerge, observedHead = mergeHead(), head()
-                    let bases = (git root ["merge-base"; "--all"; observedHead.Trim(); observedMerge.Trim()]).Split('\n', StringSplitOptions.RemoveEmptyEntries)
-                    if bases.Length <> 1 then failwith "history merge requires a single real merge base"
-                    // The mutable index is not authority by itself: bind all stages to real commits.
-                    for stage, commit in [1, bases[0]; 2, observedHead.Trim(); 3, observedMerge.Trim()] do
-                        for path in paths @ conflictedQueuePaths do
-                            let treeLine = (git root ["ls-tree"; commit; "--"; path]).TrimEnd()
-                            let fields = treeLine.Split([|' '; '\t'|], StringSplitOptions.RemoveEmptyEntries)
-                            if fields.Length <> 4 || fields[0] <> "100644" || fields[1] <> "blob" || fields[3] <> path then
-                                failwith "committed history is not a regular file"
-                            let expected = $"100644 {fields[2]} {stage}\t{path}"
-                            if not (entries |> Array.contains expected || queueEntries |> Array.contains expected) then
-                                failwith "history index stage does not match its commit"
-                    let observedPaths = paths @ (if queueMode.IsSome then queuePaths else [])
-                    let working () = observedPaths |> List.map (fun path -> safeFile root path |> File.ReadAllText)
+                    let observeIndex () = git root ([ "ls-files"; "--stage"; "--" ] @ statePaths)
+                    let observedIndex = observeIndex ()
+                    let stages = indexStages observedIndex
+                    let shape = shapeOf stages
+                    // Any subset of the state paths may conflict: Git often merges one
+                    // file cleanly (e.g. only one side appended events) while another conflicts.
+                    let conflicted = statePaths |> List.filter (fun path -> shape path = Conflicted)
+                    if conflicted.IsEmpty then failwith "no Praxis state path is conflicted; nothing to merge"
+                    if paths |> List.exists (fun path -> shape path = Absent) then failwith "native history paths are missing from the index"
+                    let mergeHead () =
+                        try git root [ "rev-parse"; "--verify"; "-q"; "MERGE_HEAD" ] with _ -> failwith "no merge in progress (MERGE_HEAD is missing)"
+                    let head () = git root [ "rev-parse"; "--verify"; "HEAD" ]
+                    let observedMerge, observedHead = mergeHead (), head ()
+                    let headCommit, mergeCommit = observedHead.Trim(), observedMerge.Trim()
+                    let working () =
+                        statePaths |> List.map (fun path -> let file = safeFile root path in if File.Exists file then Some(File.ReadAllText file) else None)
                     let targets = working ()
-                    let read stage path =
-                        let objectName = $":{stage}:{path}"
-                        let size = Int64.Parse((git root ["cat-file"; "-s"; objectName]).Trim(), CultureInfo.InvariantCulture)
-                        if size > int64 limit then failwith "history blob exceeds size bound"
-                        git root ["show"; objectName]
-                    let contexts = [1; 2; 3] |> List.map (fun stage -> read stage paths[0])
-                    let snapshots = [1; 2; 3] |> List.map (fun stage -> snapshot contexts[stage - 1] (read stage paths[1]))
-                    match WorkHistoryMerge.plan snapshots[0] snapshots[1] snapshots[2] with
+                    match baseSnapshots root 0 headCommit mergeCommit with
                     | Error error -> Error error
-                    | Ok merged ->
-                        let writes = render [contexts[1]; contexts[2]] merged
-                        // Preserve byte-for-byte event lines, including original property ordering used for IDs.
-                        let rawEvents = [2; 3] |> List.collect (fun stage -> (read stage paths[1]).Split('\n') |> Array.filter (String.IsNullOrWhiteSpace >> not) |> Array.toList)
-                        let eventById = rawEvents |> List.map (fun line ->
-                            let event = JsonNode.Parse line
-                            event["eventId"].GetValue<string>(), line) |> List.rev |> Map.ofList
-                        let writes = { writes.Head with Content = merged.Events |> List.map (fst >> fun id -> eventById[id]) |> String.concat "\n" |> fun s -> s + "\n" } :: writes.Tail
-                        let mergedContext = (writes |> List.find (fun w -> w.Path = paths[0])).Content
-                        let backlog =
-                            match queueMode with
-                            | None -> Ok None
-                            | Some true ->
-                                // queue.json merged cleanly: keep its stage-0 bytes and only regenerate queue.md.
-                                let queue = read 0 queuePaths[0]
-                                if targets[2] <> queue then failwith "working backlog queue differs from its merged index entry"
-                                let single = backlogSnapshot queue
-                                WorkBacklogMerge.plan single single single
-                                |> Result.map (fun checkedQueue ->
-                                    let rows = checkedQueue.Items.Length
-                                    Some({ Regenerated = true; BaseRows = rows; LeftRows = rows; RightRows = rows; MergedRows = rows; NextSeq = checkedQueue.NextSeq }, queue))
-                            | Some false ->
-                                let queues = [1; 2; 3] |> List.map (fun stage -> read stage queuePaths[0])
-                                let sides = queues |> List.map backlogSnapshot
-                                WorkBacklogMerge.plan sides[0] sides[1] sides[2]
-                                |> Result.map (fun mergedQueue ->
-                                    Some({ Regenerated = false; BaseRows = sides[0].Items.Length; LeftRows = sides[1].Items.Length; RightRows = sides[2].Items.Length
-                                           MergedRows = mergedQueue.Items.Length; NextSeq = mergedQueue.NextSeq },
-                                         renderQueue [queues[1]; queues[2]; queues[0]] mergedQueue))
-                        match backlog with
+                    | Ok(baseCommit, baseState) ->
+                        for path in statePaths do
+                            if shape path = Absent && [ headCommit; mergeCommit ] |> List.exists (fun commit -> (committed root commit path).IsSome) then
+                                failwith $"{path} is committed but missing from the index"
+                        // The mutable index is not authority by itself: bind every conflict stage to its real commit.
+                        for path in conflicted do
+                            let pathStages = stages[path]
+                            let bind stage commit =
+                                if Map.tryFind stage pathStages <> (committed root commit path |> Option.map fst) then
+                                    failwith $"{path} index stage {stage} does not match commit {commit}"
+                            bind "2" headCommit
+                            bind "3" mergeCommit
+                            baseCommit |> Option.iter (bind "1")
+                        // A path Git merged cleanly must be unedited: the working file equals its index entry.
+                        for path, target in List.zip statePaths targets do
+                            if shape path = Clean && target <> Some(git root [ "cat-file"; "blob"; stages[path]["0"] ]) then
+                                failwith $"working {path} differs from its merged index entry"
+                        let headState, mergeState = stateAt root headCommit, stateAt root mergeCommit
+                        let headSnapshots, mergeSnapshotsOfSide = snapshotsOf headState, snapshotsOf mergeState
+                        match mergeSnapshots baseState headSnapshots mergeSnapshotsOfSide with
                         | Error error -> Error error
-                        | Ok backlog ->
+                        | Ok(merged, mergedQueue) ->
+                            let writes = render [ headState.Context; mergeState.Context ] merged
+                            // Preserve byte-for-byte event lines, including original property ordering used for IDs.
+                            let rawEvents = [ headState.Events; mergeState.Events ] |> List.collect (fun text -> text.Split('\n') |> Array.filter (String.IsNullOrWhiteSpace >> not) |> Array.toList)
+                            let eventId (line: string) = (JsonNode.Parse line).["eventId"].GetValue<string>()
+                            let eventById = rawEvents |> List.map (fun line -> eventId line, line) |> List.rev |> Map.ofList
+                            let writes = { writes.Head with Content = merged.Events |> List.map (fst >> fun id -> eventById[id]) |> String.concat "\n" |> fun s -> s + "\n" } :: writes.Tail
+                            let mergedContext = (writes |> List.find (fun w -> w.Path = paths[0])).Content
+                            let rows (queue: WorkBacklogSnapshot option) = queue |> Option.map _.Items.Length |> Option.defaultValue 0
+                            // The backlog participates only when one of its files conflicted.
+                            let backlog =
+                                if not (queuePaths |> List.exists (fun path -> List.contains path conflicted)) then None
+                                else
+                                    match mergedQueue with
+                                    | None -> failwith "backlog queue conflicted but no side has queue.json"
+                                    | Some queue ->
+                                        let regenerated = shape queuePaths[0] = Clean
+                                        // queue.json merged cleanly: keep its index bytes and only regenerate queue.md.
+                                        let text =
+                                            if regenerated then targets[2] |> Option.get
+                                            else renderQueue ([ headState.Queue; mergeState.Queue ] |> List.choose id) queue
+                                        let nextSeq = if regenerated then (backlogSnapshot text).NextSeq else queue.NextSeq
+                                        let mergedRows = if regenerated then (backlogSnapshot text).Items.Length else queue.Items.Length
+                                        Some({ Regenerated = regenerated; BaseRows = rows (snd baseState); LeftRows = rows (snd headSnapshots)
+                                               RightRows = rows (snd mergeSnapshotsOfSide); MergedRows = mergedRows; NextSeq = nextSeq }, text)
                             let backlogWrites : BacklogStateWrite list =
                                 match backlog with
                                 | None -> []
@@ -239,8 +308,7 @@ module FileWorkHistoryMerge =
                                       { Path = queuePaths[1]; Content = renderQueueMarkdown queue mergedContext } ]
                             let result = { History = merged; Backlog = backlog |> Option.map fst }
                             if apply then
-                                if index() <> observedIndex || queueIndex() <> observedQueueIndex || mergeHead() <> observedMerge || head() <> observedHead
-                                   || working () <> targets then
+                                if observeIndex () <> observedIndex || mergeHead () <> observedMerge || head () <> observedHead || working () <> targets then
                                     failwith "Git or working history changed during observation"
                                 // Check both journals before writing anything; a crash between the two
                                 // transactions re-runs to the identical write sets and accepts what was applied.
@@ -260,7 +328,7 @@ module FileWorkHistoryMerge =
                                     |> Result.map (fun () -> result)
                             else Ok result
                 finally lease.Release() |> ignore
-        with _ -> Error "native history merge refused: malformed, unavailable or changed Git history"
+        with error -> Error $"native history merge refused: {error.Message}"
 
     /// History-only view kept for existing callers.
     let run root apply = merge root apply |> Result.map _.History

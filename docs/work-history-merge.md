@@ -13,16 +13,33 @@ git add .ros/work/queue.json .ros/work/queue.md   # when the queue participated
 ./praxis validate
 ```
 
-Preview changes no history files. Apply reads only Git's regular-file stages
-1, 2 and 3 for these two exact paths in a pending merge, requiring each stage
-to match the actual single merge base, HEAD and incoming commit. A modified
-index cannot substitute an invented history. It preserves both
-independent work-item records, unknown fields, execution/checkpoint provenance
-and original event lines. Shared events occur once. Base events cannot be
-removed, rewritten or reordered, including across successive merges. A
-deterministic topological merge preserves each branch's relative event order;
-contradictory ordering cycles refuse. Context `updatedAt` is the later
-existing UTC observation; lifecycle states are never chosen by timestamp.
+Preview changes no history files. Apply reads the three versions of each
+state path from **commits** (the merge base, HEAD and MERGE_HEAD), never from
+model-supplied JSON. Any subset of `current.json`, `events.jsonl`,
+`queue.json` and `queue.md` may be conflicted: Git often merges one of them
+cleanly (for example the events, after an earlier merge left this branch's
+events in the middle of the log) while another conflicts, and the command
+still merges all native state from the three commits (PRAXIS-STATE-MERGE-01).
+Every conflicted path's index stages must equal those commits' blobs, so a
+modified index cannot substitute an invented history; a path Git merged
+cleanly must be unedited (its working file equals its index entry); a state
+path committed on either side must not be missing from the index. When no
+state path is conflicted there is nothing to do and the command says so.
+
+A criss-cross history (two merge bases, e.g. two branches that each merged
+the other) merges through a virtual base: the two bases' own native merge,
+computed recursively the same way, as Git's recursive strategy does. More
+than two merge bases refuse.
+
+It preserves both independent work-item records, unknown fields,
+execution/checkpoint provenance and original event lines. Shared events occur
+once. Base events cannot be removed, rewritten or reordered, including across
+successive merges. A deterministic topological merge preserves each branch's
+relative event order; contradictory ordering cycles refuse. Events neither
+branch ordered relative to each other go in `occurredAt` order, then by event
+id, so the order does not depend on which side is HEAD and branches that merge
+each other agree. Context `updatedAt` is the later existing UTC observation;
+lifecycle states are never chosen by timestamp.
 
 ## Backlog queue
 
@@ -51,10 +68,21 @@ shapes (anything else, including a missing stage or a link, refuses):
 and the merged live context, exactly as every native backlog write renders
 it. The preview reports row counts per side and the merged `nextSeq`.
 
-Two branches that each generated the next free ID for *different* rows produce
-the same ID with different content; that refuses rather than renumbering a
-row. If a queue conflict arises without a history conflict, this command does
-not apply (it still requires both history paths to be conflicted).
+## Work-item ID collisions
+
+Two branches that each generated the next free ID for *different* records
+produce the same ID with different content (BUG-WORK-ID-COLLISION). The merge
+refuses with `ID collision <ID>`, naming it, rather than choosing or
+renumbering a side; re-capture one branch's record under a new ID first.
+
+Catch it before merging: `ROS_BASE_REF=origin/main praxis validate` reports
+every ID this branch created that the base ref also created, since their
+merge base, as a different record (`work-item ID collision`). And `praxis
+add` avoids it where it can: a generated ID also skips every ID already taken
+at `$ROS_BASE_REF` and at the configured upstream's last fetched head
+(`workProtocol.upstreamSync`, by default `origin/main`). Two branches that
+both capture before either lands can still collide; validate and the merge
+then refuse.
 
 ## Refusals and recovery
 
@@ -64,7 +92,7 @@ oversized blobs, linked paths and incomplete conflict stages refuse without
 writing history. Other source conflicts still need ordinary review. The tool
 does not stage, commit, fetch, push, approve completion or merge the PR.
 
-Apply reobserves HEAD, MERGE_HEAD, exact index stages and target contents, then
+Every refusal states its reason. Apply reobserves HEAD, MERGE_HEAD, exact index stages and target contents, then
 uses the existing two-file native recovery journal for history and, after it
 has been applied, the existing `backlog-state` journal for `queue.json` and
 `queue.md`. Both journals are checked before anything is written. Retrying

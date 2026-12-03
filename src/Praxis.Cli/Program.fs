@@ -861,7 +861,8 @@ let private runWorkCapture root arguments (createdByActor: Actor) =
                                       SourceReference = optionValue "--source-reference" arguments
                                       ExistingQueueIds = FileBacklogQueueRepository.readItems root |> List.map (fun item -> item.Id) |> Set.ofList
                                       ExistingContextIds = context.WorkItems |> List.map (fun item -> item.Id) |> Set.ofList
-                                      ExistingHistoryIds = FileEventLogRepository.readWorkItemIds root
+                                      // Also skip IDs already taken on the shared line (BUG-WORK-ID-COLLISION).
+                                      ExistingHistoryIds = Set.union (FileEventLogRepository.readWorkItemIds root) (FileWorkIdentity.referenceIds root)
                                       NextSeq = FileBacklogQueueRepository.readNextSeq root
                                       OccurredAt = timestamp }
 
@@ -1989,11 +1990,18 @@ let private computeUnifiedFindings root : Result<ArtifactFinding list, string> =
                 | Ok provenanceErrors, Ok architectureFindings, Ok backlogFindings ->
                     let queueFindings = backlogFindings |> List.map (fun f -> convert f.Path f.Field f.Message)
 
+                    // BUG-WORK-ID-COLLISION: an ID this branch created that $ROS_BASE_REF also created differently.
+                    let idCollisionFindings =
+                        FileWorkIdentity.baseRefCollisions root
+                        |> List.map (fun (id, baseCommit) ->
+                            convert ".ros/work/queue.json" id $"work-item ID collision: '{id}' was also created on ROS_BASE_REF ({baseCommit.Substring(0, 12)}) as a different record; the merge would refuse. Renumber this branch's record (re-capture it under a new ID) before merging")
+
                     artifactFindings
                     @ architectureFindings
                     @ staleFindings
                     @ workFindingsConverted
                     @ queueFindings
+                    @ idCollisionFindings
                     @ telemetryFindingsConverted
                     @ checkpointFindings
                     @ stepReferenceFindings
