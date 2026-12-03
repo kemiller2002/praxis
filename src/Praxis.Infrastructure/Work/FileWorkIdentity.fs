@@ -78,8 +78,16 @@ module FileWorkIdentity =
                 WorkIdCollision.detect (at root mergeBase) (working root) (at root baseCommit)
                 |> List.map (fun id -> id, baseCommit)
 
+    /// `validate` findings (path, field, message) for `baseRefCollisions`.
+    let collisionFindings (root: string) =
+        baseRefCollisions root
+        |> List.map (fun (id, baseCommit) ->
+            ".ros/work/queue.json", id,
+            $"work-item ID collision: '{id}' was also created on ROS_BASE_REF ({baseCommit.Substring(0, 12)}) as a different record; the merge would refuse. Renumber this branch's record (re-capture it under a new ID) before merging")
+
     /// IDs already taken on the shared line of history (`$ROS_BASE_REF`, and the
-    /// configured upstream's last fetched head), so a generated ID avoids them.
+    /// configured upstream's last fetched head), so a generated ID avoids them
+    /// (`praxis add`, BUG-WORK-ID-COLLISION).
     /// Best effort: an unavailable reference contributes nothing.
     let referenceIds (root: string) : Set<string> =
         let upstream =
