@@ -12644,11 +12644,36 @@
         }
       },
       "completedAt": "2026-12-03T12:05:53Z"
+    },
+    {
+      "id": "BUG-WORK-ID-COLLISION",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Infrastructure/Work/FileWorkIdentity.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Domain/Work/HistoryMerge.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/WorkStateMergeFlowTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-03T12:06:15Z",
+      "telemetryExecutionIds": [
+        "EXE-20261203T120614426Z-2b56432b"
+      ],
+      "completedAt": "2026-12-03T12:06:15Z"
     }
   ],
   "protocolVersion": "1.0.0",
   "actor": "openai/codex",
-  "updatedAt": "2026-12-03T12:05:53Z",
+  "updatedAt": "2026-12-03T12:06:15Z",
   "startedAt": "2026-08-16T20:34:24.696Z",
   "baselineDirtyPaths": [
     "prompts/modify-daemon.md"
