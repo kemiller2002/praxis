@@ -13,9 +13,33 @@ permissions:
   contents: read
   attestations: read
 
+# CI batching (WI-0106, praxis#121, docs/ci-batching.md). One run per event and
+# ref; a newer push or pull-request update to the same ref cancels the
+# superseded run, including during the quiet period below. Runs on main are
+# never cancelled: each gets its own group keyed by commit, under a `main-`
+# prefix that no branch group can equal, so a branch pushed at main's SHA
+# cannot cancel or be cancelled by main's run.
+concurrency:
+  group: praxis-validation-${{ github.event_name }}-${{ github.ref == 'refs/heads/main' && format('main-{0}', github.sha) || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
-  validate:
+  # Ten-minute quiet period for branch and pull-request runs, so superseded
+  # commits are cancelled before any build or test work starts. Runs on main
+  # proceed immediately. The job always runs (only its step is conditional) so
+  # that dependants are not skipped.
+  debounce:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Wait for commit batch
+        if: github.ref != 'refs/heads/main'
+        run: sleep 600
+
+  validate:
+    needs: debounce
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -102,7 +126,9 @@ jobs:
   # (scripts/praxis-bootstrap.sh): SHA-256 against the release checksum list,
   # build-provenance attestation required, and the reported version checked.
   pinned-release-validate:
+    needs: debounce
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -123,6 +149,8 @@ jobs:
           PRAXIS_BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
 
   worker-checklists:
+    needs: debounce
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -186,6 +214,8 @@ jobs:
   # Functional portability is separate from OS containment qualification;
   # the containment step qualifies Linux only and asserts refusal elsewhere.
   local-worker-portability:
+    needs: debounce
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -232,6 +262,8 @@ jobs:
   # The lifecycle commands must work on every supported operating system,
   # straight from the F# CLI with its embedded scaffold payload.
   lifecycle:
+    needs: debounce
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -264,6 +296,8 @@ jobs:
   # (RQ-ROS-2026-A024). Blocking: any FAIL or schema-invalid evidence fails
   # the job; UNKNOWN is reported in the evidence, never counted as PASS.
   ui-conformance:
+    needs: debounce
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

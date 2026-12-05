@@ -31,9 +31,18 @@ on:
 permissions:
   contents: read
 
+# WI-0106 (docs/ci-batching.md): a newer push or pull-request update to the
+# same ref cancels the superseded check. Runs on main are keyed by commit under
+# a `main-` prefix, so they are never cancelled and cannot collide with a
+# branch group.
+concurrency:
+  group: public-site-${{ github.event_name }}-${{ github.ref == 'refs/heads/main' && format('main-{0}', github.sha) || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:

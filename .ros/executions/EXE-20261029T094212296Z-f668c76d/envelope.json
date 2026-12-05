@@ -50,7 +50,7 @@
   "humanOnlyTransitions": [],
   "parentExecution": null,
   "startedAt": "2026-10-29T09:42:13.050Z",
-  "state": "active",
+  "state": "interrupted",
   "stateReason": null,
   "origin": {
     "kind": "work-transition",
