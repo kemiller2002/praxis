@@ -12669,56 +12669,11 @@
         "EXE-20261203T120614426Z-2b56432b"
       ],
       "completedAt": "2026-12-03T12:06:15Z"
-    },
-    {
-      "id": "WI-0124",
-      "type": "task",
-      "state": "complete",
-      "semanticState": "complete",
-      "evidence": [
-        {
-          "type": "implementation",
-          "path": ".github/workflows/native-release.yml"
-        },
-        {
-          "type": "implementation",
-          "path": "release/echelon.release-input.json"
-        },
-        {
-          "type": "tests",
-          "path": "tests/Praxis.Tests/PremergeReleaseTests.fs"
-        }
-      ],
-      "updatedAt": "2026-12-05T00:44:45.000Z",
-      "telemetryExecutionIds": [
-        "EXE-20261205T000502534Z-e80e20ea"
-      ],
-      "latestCheckpoint": {
-        "id": "6cedcfcf57c28256d89ce31e",
-        "recordedAt": "2026-12-05T00:44:42.000Z",
-        "executionId": "EXE-20261205T000502534Z-e80e20ea",
-        "repository": "repository-operating-system",
-        "branch": "claude/praxis-release-v2",
-        "commit": "42c5ca4e6e5c9ed908eb0b0779682ad4fd943f78",
-        "remote": {
-          "name": "origin",
-          "url": "https://github.com/kemiller2002/praxis"
-        },
-        "remoteBranch": "claude/praxis-release-v2",
-        "remoteCommit": "42c5ca4e6e5c9ed908eb0b0779682ad4fd943f78",
-        "summary": "native-release.yml generates echelon.release/v2 via the pinned registry action and validates it against the registry schema; full suite 2630/2630",
-        "nextAction": "complete WI-0124 and open the draft PR",
-        "verification": {
-          "status": "verified",
-          "mechanism": "git-remote-observation"
-        }
-      },
-      "completedAt": "2026-12-05T00:44:45.000Z"
     }
   ],
   "protocolVersion": "1.0.0",
   "actor": "openai/codex",
-  "updatedAt": "2026-12-05T00:44:45.000Z",
+  "updatedAt": "2026-12-03T12:06:15Z",
   "startedAt": "2026-08-16T20:34:24.696Z",
   "baselineDirtyPaths": [
     "prompts/modify-daemon.md"
