@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "repository": "repository-operating-system",
-  "nextSeq": 124,
+  "nextSeq": 125,
   "items": [
     {
       "id": "WI-0001",
@@ -7570,6 +7570,27 @@
       "attachments": [],
       "createdAt": "2026-12-05T00:47:12.000Z",
       "updatedAt": "2026-12-05T01:19:12.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0124",
+      "title": "Port the A021-R2 orchestrator run record (praxis#133) onto current main",
+      "description": null,
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-12-05T00:04:11.714Z",
+      "updatedAt": "2026-12-05T00:35:42.000Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
