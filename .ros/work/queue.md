@@ -382,7 +382,7 @@
 | WI-0103 | Process acceptance evidence capture: work evidence record (ESO Priority One) | complete |  | high |
 | WI-0104 | Autonomous execution policy: versioned unattended-execution policy, owner-signed run authorization, fail-closed merge evaluation, SHA-bound GitHub merge lifecycle with reconciliation, and merge receipts | complete |  | medium |
 | WI-0105 | Rehearsal 7 activation: owner-delegated agent authority, policy on rehearsal-007 main, readiness READY | complete |  | high |
-| WI-0106 | R7-REM-004: starter praxis-validation.yml runs once per ref, cancels superseded runs, has a timeout | active | ci, starter, r7-remediation | high |
+| WI-0106 | R7-REM-004: starter praxis-validation.yml runs once per ref, cancels superseded runs, has a timeout | complete | ci, starter, r7-remediation | high |
 | WI-0107 | Stable requirement IDs and a deterministic verification manifest (RQ-ROS-2026-A037) | complete |  | medium |
 | WI-0108 | Upgrade Aegis 1.0.0 -> 2.0.0 (echelon-current 1.40.0) | complete |  | medium |
 | WI-0109 | Upgrade Aegis 2.0.1 -> 2.0.2 (detached capture no longer blocks) | complete |  | medium |

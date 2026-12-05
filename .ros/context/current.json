@@ -11825,10 +11825,19 @@
     {
       "id": "WI-0106",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-10-29T11:12:00Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": ".github/workflows/praxis-validation.yml"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/WorkflowPolicyTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-05T01:16:11.000Z",
       "telemetryExecutionIds": [
         "EXE-20261029T094212296Z-f668c76d",
         "EXE-20261205T000828884Z-abeb31ed"
@@ -11852,7 +11861,8 @@
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
-      }
+      },
+      "completedAt": "2026-12-05T01:16:11.000Z"
     },
     {
       "id": "RELEASE-3-24-0",
@@ -12694,7 +12704,7 @@
   ],
   "protocolVersion": "1.0.0",
   "actor": "openai/codex",
-  "updatedAt": "2026-12-03T12:06:15Z",
+  "updatedAt": "2026-12-05T01:16:11.000Z",
   "startedAt": "2026-08-16T20:34:24.696Z",
   "baselineDirtyPaths": [
     "prompts/modify-daemon.md"
