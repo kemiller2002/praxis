@@ -400,6 +400,7 @@
 | WI-0121 | PRX-LEARN-001: governed improvement proposals domain contract (revival of #302; recaptured after WI-0120 collided with #303's revival) | captured |  | medium |
 | WI-0122 | Re-baseline GH-260 UI conformance on Forma 1.0.1 + Echelon theme after merging main, and fix the ui-conformance CI failure (queue-nav-queue) | complete |  | medium |
 | WI-0123 | Make Praxis launcher and native installer downloads resilient to transient failures | complete |  | medium |
+| WI-0124 | Port the A021-R2 orchestrator run record (praxis#133) onto current main | complete |  | medium |
 | WI-ACTIVE | Active item | abandoned |  | medium |
 | WI-READY | Ready item | abandoned |  | medium |
 | WI-UPSTREAM-SYNC-20261001 | Add elapsed-time upstream synchronization policy and drift reporting | complete | governance, git, agents | high |
