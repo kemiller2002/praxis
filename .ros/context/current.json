@@ -12673,10 +12673,19 @@
     {
       "id": "WI-0124",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-05T00:04:20.000Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "research/experiments/EX-ROS-2026-A021-R2-run/run-record.txt"
+        },
+        {
+          "type": "tests",
+          "path": "research/evidence/EV-ROS-2026-A070--a021-r2-blind-evaluation-and-replication.md"
+        }
+      ],
+      "updatedAt": "2026-12-05T00:35:42.000Z",
       "telemetryExecutionIds": [
         "EXE-20261205T000421874Z-912f1487"
       ],
@@ -12699,12 +12708,13 @@
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
-      }
+      },
+      "completedAt": "2026-12-05T00:35:42.000Z"
     }
   ],
   "protocolVersion": "1.0.0",
   "actor": "openai/codex",
-  "updatedAt": "2026-12-05T00:04:20.000Z",
+  "updatedAt": "2026-12-05T00:35:42.000Z",
   "startedAt": "2026-08-16T20:34:24.696Z",
   "baselineDirtyPaths": [
     "prompts/modify-daemon.md"
