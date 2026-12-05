@@ -11832,7 +11832,27 @@
       "telemetryExecutionIds": [
         "EXE-20261029T094212296Z-f668c76d",
         "EXE-20261205T000828884Z-abeb31ed"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "d72038ad3f476c62598639eb",
+        "recordedAt": "2026-12-05T00:10:52.000Z",
+        "executionId": "EXE-20261205T000828884Z-abeb31ed",
+        "repository": "repository-operating-system",
+        "branch": "claude/praxis-ci-debounce",
+        "commit": "22c497f6cc11e545658a1bcd219bd98a9a90c3e3",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/praxis-ci-debounce",
+        "remoteCommit": "22c497f6cc11e545658a1bcd219bd98a9a90c3e3",
+        "summary": "Workflows, docs and tests implemented",
+        "nextAction": "full suite, validate, complete",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     },
     {
       "id": "RELEASE-3-24-0",
