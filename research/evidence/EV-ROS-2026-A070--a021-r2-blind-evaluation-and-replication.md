@@ -15,6 +15,7 @@ related_documents:
   - HY-ROS-2026-A028
   - EX-ROS-2026-A022
   - research/experiments/EX-ROS-2026-A021-R2-blind/output/EVALUATION.txt
+  - research/experiments/EX-ROS-2026-A021-R2-run/run-record.txt
 tags: [planning, grouping, replication, blind-evaluation, context, cost]
 confidence: low
 derived_from: [EX-ROS-2026-A021]
@@ -30,6 +31,16 @@ provenance:
         model: gpt-5.6-sol
         runtime: chatgpt
       reason: "Created by OpenAI ChatGPT during the R2 integration; the source-Praxis execution was established after the pinned remote runtime failed, with the preceding commits reconciled post-hoc."
+    EXE-20261205T000421874Z-912f1487:
+      operations: [modified]
+      at: 2026-12-05T00:04:32.367Z
+      actor:
+        kind: agent
+        id: anthropic/claude-code
+        provider: anthropic
+        model: unknown
+        runtime: claude-code
+      reason: "Link the ported A021-R2 orchestrator run record"
 ---
 
 # Evidence
@@ -108,6 +119,13 @@ R2 repeats that shape:
 Original A021 telemetry also showed less repeated work for grouped: 114 versus
 237 model requests, 110,627 versus 176,304 output tokens, 52 versus 134 file
 reads, 53 versus 159 searches and 16 versus 34 builds.
+
+## Orchestrator run record
+
+Session identities, deviations (including the stale-checkout control workers
+C2 and C3) and final arm SHAs are recorded in
+research/experiments/EX-ROS-2026-A021-R2-run/run-record.txt. It is a
+mechanical record with no qualitative comparison.
 
 ## Threats
 
