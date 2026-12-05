@@ -86,6 +86,44 @@ module PremergeReleaseTests =
           { Name = "fence release: the native release publishes an attested echelon-release.json manifest"
             Run = fun () -> contains "echelon-release.json" (workflow "native-release.yml") "release manifest" }
 
+          { Name = "release contract: the manifest is echelon.release/v2 from the registry's pinned action, validated against the same commit's schema"
+            Run =
+              fun () ->
+                  let native = workflow "native-release.yml"
+                  excludes "echelon.release/v1" native "native release"
+
+                  let action =
+                      Regex.Match(native, @"uses:\s*kemiller2002/echelon-registry/actions/release-contract@([0-9a-f]{40})\s")
+
+                  Assert.isTrue action.Success "the release-contract action is pinned to a full registry commit SHA"
+                  let pinned = action.Groups[1].Value
+                  contains $"ECHELON_REGISTRY_SHA: {pinned}" native "the schema comes from the action's registry commit"
+                  contains "release-manifest-v2.schema.json" native "native release"
+                  contains "release-input: release/echelon.release-input.json" native "native release"
+                  contains "validate-release-manifest.fsx" native "native release"
+                  Assert.isTrue (File.Exists(repositoryFile "release/validate-release-manifest.fsx")) "the schema validator exists"
+
+                  let input = JsonNode.Parse(readRepositoryFile "release/echelon.release-input.json")
+                  Assert.equal "echelon.release-input/v1" (input["schema"].GetValue<string>())
+                  Assert.equal "praxis" (input["systemId"].GetValue<string>())
+                  Assert.equal "self-contained-native-cli" (input["distributionClass"].GetValue<string>())
+                  Assert.equal "praxis" (input["executable"].GetValue<string>())
+
+                  let declared =
+                      input["artifacts"].AsArray() |> Seq.map (fun artifact -> artifact["name"].GetValue<string>()) |> Set.ofSeq
+
+                  // Every bundle the release assembles is declared, and nothing else.
+                  let built =
+                      [ "linux-x64"; "linux-musl-x64"; "linux-arm64"; "osx-x64"; "osx-arm64" ]
+                      |> List.map (fun rid -> $"praxis-{rid}.tar.gz")
+                      |> List.append [ "praxis-win-x64.zip"; "native-checksums.txt" ]
+                      |> Set.ofList
+
+                  Assert.equal built declared
+
+                  for rid in [ "linux-x64"; "linux-musl-x64"; "linux-arm64"; "osx-x64"; "osx-arm64" ] do
+                      contains $"make_posix_bundle {rid}" native "native release" }
+
           { Name = "fence release: release.json declares the state compatibility this build reads and writes"
             Run =
               fun () ->
