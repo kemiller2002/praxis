@@ -2032,6 +2032,20 @@
             "created"
           ],
           "reason": "Created by OpenAI ChatGPT during the R2 integration; the source-Praxis execution was established after the pinned remote runtime failed, with the preceding commits reconciled post-hoc."
+        },
+        "EXE-20261205T000421874Z-912f1487": {
+          "actor": {
+            "id": "anthropic/claude-code",
+            "kind": "agent",
+            "model": "unknown",
+            "provider": "anthropic",
+            "runtime": "claude-code"
+          },
+          "at": "2026-12-05T00:04:32.367Z",
+          "operations": [
+            "modified"
+          ],
+          "reason": "Link the ported A021-R2 orchestrator run record"
         }
       }
     },
@@ -2039,7 +2053,8 @@
       "EX-ROS-2026-A021",
       "HY-ROS-2026-A028",
       "EX-ROS-2026-A022",
-      "research/experiments/EX-ROS-2026-A021-R2-blind/output/EVALUATION.txt"
+      "research/experiments/EX-ROS-2026-A021-R2-blind/output/EVALUATION.txt",
+      "research/experiments/EX-ROS-2026-A021-R2-run/run-record.txt"
     ],
     "research_area": "repository-operating-system",
     "status": "review",
