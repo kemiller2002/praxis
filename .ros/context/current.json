@@ -11825,13 +11825,44 @@
     {
       "id": "WI-0106",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-10-29T11:12:00Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": ".github/workflows/praxis-validation.yml"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/WorkflowPolicyTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-05T01:16:11.000Z",
       "telemetryExecutionIds": [
-        "EXE-20261029T094212296Z-f668c76d"
-      ]
+        "EXE-20261029T094212296Z-f668c76d",
+        "EXE-20261205T000828884Z-abeb31ed"
+      ],
+      "latestCheckpoint": {
+        "id": "34c6cace7ebe63d24ab94c71",
+        "recordedAt": "2026-12-05T01:16:05.000Z",
+        "executionId": "EXE-20261205T000828884Z-abeb31ed",
+        "repository": "repository-operating-system",
+        "branch": "claude/praxis-ci-debounce",
+        "commit": "3237a373537cc5e4a175d8a0bad3141265c67efd",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/praxis-ci-debounce",
+        "remoteCommit": "3237a373537cc5e4a175d8a0bad3141265c67efd",
+        "summary": "Suite 2634/2634 passes",
+        "nextAction": "complete",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-05T01:16:11.000Z"
     },
     {
       "id": "RELEASE-3-24-0",
@@ -12671,6 +12702,47 @@
       "completedAt": "2026-12-03T12:06:15Z"
     },
     {
+      "id": "WI-0124",
+      "type": "task",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "research/experiments/EX-ROS-2026-A021-R2-run/run-record.txt"
+        },
+        {
+          "type": "tests",
+          "path": "research/evidence/EV-ROS-2026-A070--a021-r2-blind-evaluation-and-replication.md"
+        }
+      ],
+      "updatedAt": "2026-12-05T00:35:42.000Z",
+      "telemetryExecutionIds": [
+        "EXE-20261205T000421874Z-912f1487"
+      ],
+      "latestCheckpoint": {
+        "id": "6ff5f1b6c4e59bed28cf523e",
+        "recordedAt": "2026-12-05T00:35:32.000Z",
+        "executionId": "EXE-20261205T000421874Z-912f1487",
+        "repository": "repository-operating-system",
+        "branch": "claude/praxis-a021-r2-run-record",
+        "commit": "9d04cc40911a2c4978d3fd1ca32647a17c46b1b1",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/praxis-a021-r2-run-record",
+        "remoteCommit": "9d04cc40911a2c4978d3fd1ca32647a17c46b1b1",
+        "summary": "Registry rebuilt; suite passes",
+        "nextAction": "complete",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-05T00:35:42.000Z"
+    },
+    {
       "id": "WI-0126",
       "type": "task",
       "state": "complete",
@@ -12715,47 +12787,6 @@
       },
       "completedAt": "2026-12-05T01:19:12.000Z",
       "conclusion": "Re-captured from WI-0124, which collided with #321\u0027s WI-0124; implementation commit 42c5ca4e unchanged"
-    },
-    {
-      "id": "WI-0124",
-      "type": "task",
-      "state": "complete",
-      "semanticState": "complete",
-      "evidence": [
-        {
-          "type": "implementation",
-          "path": "research/experiments/EX-ROS-2026-A021-R2-run/run-record.txt"
-        },
-        {
-          "type": "tests",
-          "path": "research/evidence/EV-ROS-2026-A070--a021-r2-blind-evaluation-and-replication.md"
-        }
-      ],
-      "updatedAt": "2026-12-05T00:35:42.000Z",
-      "telemetryExecutionIds": [
-        "EXE-20261205T000421874Z-912f1487"
-      ],
-      "latestCheckpoint": {
-        "id": "6ff5f1b6c4e59bed28cf523e",
-        "recordedAt": "2026-12-05T00:35:32.000Z",
-        "executionId": "EXE-20261205T000421874Z-912f1487",
-        "repository": "repository-operating-system",
-        "branch": "claude/praxis-a021-r2-run-record",
-        "commit": "9d04cc40911a2c4978d3fd1ca32647a17c46b1b1",
-        "remote": {
-          "name": "origin",
-          "url": "https://github.com/kemiller2002/praxis"
-        },
-        "remoteBranch": "claude/praxis-a021-r2-run-record",
-        "remoteCommit": "9d04cc40911a2c4978d3fd1ca32647a17c46b1b1",
-        "summary": "Registry rebuilt; suite passes",
-        "nextAction": "complete",
-        "verification": {
-          "status": "verified",
-          "mechanism": "git-remote-observation"
-        }
-      },
-      "completedAt": "2026-12-05T00:35:42.000Z"
     }
   ],
   "protocolVersion": "1.0.0",

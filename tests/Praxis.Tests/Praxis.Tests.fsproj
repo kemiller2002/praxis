@@ -20,6 +20,7 @@
     <Compile Include="PersistenceTests.fs" />
     <Compile Include="GitTests.fs" />
     <Compile Include="UpstreamSyncTests.fs" />
+    <Compile Include="WorkflowPolicyTests.fs" />
     <Compile Include="WorkTests.fs" />
     <Compile Include="EnvelopeReconciliationTests.fs" />
     <Compile Include="WorkPlanTests.fs" />

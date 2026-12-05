@@ -7095,17 +7095,17 @@
     {
       "id": "WI-0106",
       "title": "R7-REM-004: starter praxis-validation.yml runs once per ref, cancels superseded runs, has a timeout",
-      "description": "Indy-init R7-REM-004 (Rehearsal 6 CI starvation). The installed workflow failed conditor ci-policy CIP-002, CIP-005, CIP-006: push on every branch plus pull_request, no concurrency group, no timeout. Rehearsal 6 started 144 of these runs in seven hours. Companion: conditor#122.",
+      "description": "Indy-init R7-REM-004 (Rehearsal 6 CI starvation). The installed starter workflow failed conditor ci-policy CIP-002, CIP-005, CIP-006 (done in 0b1ee238). Scope extended 2026-12-05 to Praxis's own commit-driven workflows (praxis#122/#121): per-ref concurrency that never cancels main, job timeouts, 10-minute debounce on non-main runs, site.yml grouping, docs/ci-batching.md. Companion: conditor#122.",
       "tags": [
         "ci",
         "starter",
         "r7-remediation"
       ],
       "priority": "high",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-10-29T11:10:00Z",
-      "updatedAt": "2026-10-29T11:11:00Z",
+      "updatedAt": "2026-12-05T01:16:11.000Z",
       "createdBy": "anthropic/claude-code",
       "createdByActor": {
         "kind": "agent",
