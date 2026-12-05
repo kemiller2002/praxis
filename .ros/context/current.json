@@ -12679,7 +12679,27 @@
       "updatedAt": "2026-12-05T00:04:20.000Z",
       "telemetryExecutionIds": [
         "EXE-20261205T000421874Z-912f1487"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "8474427e3574a8b289d76000",
+        "recordedAt": "2026-12-05T00:04:40.000Z",
+        "executionId": "EXE-20261205T000421874Z-912f1487",
+        "repository": "repository-operating-system",
+        "branch": "claude/praxis-a021-r2-run-record",
+        "commit": "13dd8763c88518a6a7fa2445d9a58b184f7b90d2",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/praxis-a021-r2-run-record",
+        "remoteCommit": "13dd8763c88518a6a7fa2445d9a58b184f7b90d2",
+        "summary": "Run record ported and linked from EV-A070",
+        "nextAction": "validate and complete",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      }
     }
   ],
   "protocolVersion": "1.0.0",
