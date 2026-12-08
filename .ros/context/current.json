@@ -12836,18 +12836,39 @@
     {
       "id": "RELEASE-3-27-0",
       "type": "mechanical",
-      "state": "active",
-      "semanticState": "active",
+      "state": "complete",
+      "semanticState": "complete",
       "evidence": [],
-      "updatedAt": "2026-12-08T12:50:05.372Z",
+      "updatedAt": "2026-12-08T12:50:12.597Z",
       "telemetryExecutionIds": [
         "EXE-20261208T125005982Z-1ebf2843"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "14ddc31f3c181df7ad82e919",
+        "recordedAt": "2026-12-08T12:50:10.028Z",
+        "executionId": "EXE-20261208T125005982Z-1ebf2843",
+        "repository": "repository-operating-system",
+        "branch": "main",
+        "commit": "746a086a724d9faf9397fba8c5c8aa3e91ddd907",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "main",
+        "remoteCommit": "746a086a724d9faf9397fba8c5c8aa3e91ddd907",
+        "summary": "Bumped the package version from 3.26.1 to 3.27.0",
+        "nextAction": "Run final completion transition",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-08T12:50:12.597Z"
     }
   ],
   "protocolVersion": "1.0.0",
   "actor": "openai/codex",
-  "updatedAt": "2026-12-08T12:50:05.372Z",
+  "updatedAt": "2026-12-08T12:50:12.597Z",
   "startedAt": "2026-08-16T20:34:24.696Z",
   "baselineDirtyPaths": [
     "prompts/modify-daemon.md"
