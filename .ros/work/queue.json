@@ -7608,10 +7608,10 @@
       "description": null,
       "tags": [],
       "priority": "medium",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-08T10:30:23.254Z",
-      "updatedAt": "2026-12-08T10:30:26.583Z",
+      "updatedAt": "2026-12-08T11:19:48.877Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",

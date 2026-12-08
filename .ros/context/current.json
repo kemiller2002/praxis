@@ -12791,18 +12791,52 @@
     {
       "id": "WI-0127",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-08T10:30:28.250Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Domain/Work/CompletionEvidenceIntegrity.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Infrastructure/Work/FileTestReportEvidence.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/CompletionGateNegativeControlTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-08T11:19:48.877Z",
       "telemetryExecutionIds": [
         "EXE-20261208T103029574Z-12803c52"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "c056b8bf85a96393cf5febd9",
+        "recordedAt": "2026-12-08T11:19:44.999Z",
+        "executionId": "EXE-20261208T103029574Z-12803c52",
+        "repository": "repository-operating-system",
+        "branch": "claude/completion-gate-negative-controls",
+        "commit": "480d3b3f172ad8b5fc34614210179519ff9a9d16",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis.git"
+        },
+        "remoteBranch": "claude/completion-gate-negative-controls",
+        "remoteCommit": "480d3b3f172ad8b5fc34614210179519ff9a9d16",
+        "summary": "Refuted-evidence gate for failing/empty/stale test reports and validate check for unbacked terminal states; 2644/2644 tests pass locally",
+        "nextAction": "Complete WI-0127 and open a draft PR",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-08T11:19:48.877Z"
     }
   ],
   "protocolVersion": "1.0.0",
   "actor": "openai/codex",
-  "updatedAt": "2026-12-08T10:30:28.250Z",
+  "updatedAt": "2026-12-08T11:19:48.877Z",
   "startedAt": "2026-08-16T20:34:24.696Z",
   "baselineDirtyPaths": [
     "prompts/modify-daemon.md"
