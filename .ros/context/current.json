@@ -12832,11 +12832,22 @@
         }
       },
       "completedAt": "2026-12-08T11:19:48.877Z"
+    },
+    {
+      "id": "RELEASE-3-27-0",
+      "type": "mechanical",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-12-08T12:50:05.372Z",
+      "telemetryExecutionIds": [
+        "EXE-20261208T125005982Z-1ebf2843"
+      ]
     }
   ],
   "protocolVersion": "1.0.0",
   "actor": "openai/codex",
-  "updatedAt": "2026-12-08T11:19:48.877Z",
+  "updatedAt": "2026-12-08T12:50:05.372Z",
   "startedAt": "2026-08-16T20:34:24.696Z",
   "baselineDirtyPaths": [
     "prompts/modify-daemon.md"
