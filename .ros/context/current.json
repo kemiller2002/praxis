@@ -12906,11 +12906,22 @@
       },
       "completedAt": "2026-12-08T15:08:09.933Z",
       "conclusion": "Main CI is grouped per ref and never cancelled; the init starter passes Conditor CIP-001"
+    },
+    {
+      "id": "RELEASE-3-27-1",
+      "type": "mechanical",
+      "state": "active",
+      "semanticState": "active",
+      "evidence": [],
+      "updatedAt": "2026-12-08T16:25:18.169Z",
+      "telemetryExecutionIds": [
+        "EXE-20261208T162519007Z-207e8c4c"
+      ]
     }
   ],
   "protocolVersion": "1.0.0",
   "actor": "openai/codex",
-  "updatedAt": "2026-12-08T15:08:09.933Z",
+  "updatedAt": "2026-12-08T16:25:18.169Z",
   "startedAt": "2026-08-16T20:34:24.696Z",
   "baselineDirtyPaths": [
     "prompts/modify-daemon.md"
