@@ -229,7 +229,8 @@ module FileEnvelopeReconciliationDispatcher =
                         issues
                         |> List.map (function
                             | EvidenceIssue.Missing evidence -> $"missing-evidence-path:{evidence.Path}"
-                            | EvidenceIssue.Unavailable(evidence, _) -> $"unavailable-evidence-path:{evidence.Path}")
+                            | EvidenceIssue.Unavailable(evidence, _) -> $"unavailable-evidence-path:{evidence.Path}"
+                            | EvidenceIssue.Refuted(evidence, _) -> $"refuted-evidence:{evidence.Path}")
                     Error(String.concat "," codes)
                 | _, VerifiedWorkContextPlanOutcome.Planned plan ->
                     let linked = executionId |> Option.map (fun id -> attachExecution id envelope.WorkItem plan) |> Option.defaultValue plan

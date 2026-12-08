@@ -1142,8 +1142,8 @@ let private telemetryRejectionMessage (workItemId: string) (rejection: Telemetry
 /// included) and reports a plain missing path either way.
 let private evidenceIssueMessage (issue: EvidenceIssue) =
     match issue with
-    | EvidenceIssue.Missing evidence -> $"evidence path does not exist: {evidence.Path}"
-    | EvidenceIssue.Unavailable(evidence, _) -> $"evidence path does not exist: {evidence.Path}"
+    | EvidenceIssue.Missing evidence | EvidenceIssue.Unavailable(evidence, _) -> $"evidence path does not exist: {evidence.Path}"
+    | EvidenceIssue.Refuted(evidence, reason) -> $"{evidence.Type} evidence '{evidence.Path}' refuted: {reason}"
 
 /// Shared by every live-work transition effect (`work start`, `work
 /// resume`, ...): resolves a plan's telemetry against currently observable
@@ -1548,7 +1548,7 @@ let private runWorkComplete root arguments (eventActor: Actor) =
                                           ObservedGitPaths = observedGitPaths
                                           TelemetryEnabled = telemetryEnabled }
 
-                                    match WorkOperations.planVerifiedContext (FileEvidenceRepository.create root) request with
+                                    match WorkOperations.planVerifiedContext (FileEvidenceRepository.createForWork root ids) request with
                                     | VerifiedWorkContextPlanOutcome.ContextRejected rejection -> Error(workContextRejectionMessage rejection)
                                     | VerifiedWorkContextPlanOutcome.EvidenceRejected issues ->
                                         match issues with
@@ -1981,7 +1981,7 @@ let private computeUnifiedFindings root : Result<ArtifactFinding list, string> =
 
                 let workGroupFindings = (WorkGroupCommands.validationFindings root |> List.map (fun (path, field, message) -> convert path field message)) @ fst (identityValidation root)
 
-                match ProvenanceCommands.findingsOf FindingSeverity.Error root, ArchitectureCommands.findings root, BacklogQueueCommands.findings root with
+                match ProvenanceCommands.findingsOf FindingSeverity.Error root, ArchitectureCommands.findings root, BacklogQueueCommands.validationFindings root with
                 | Error message, _, _
                 | _, Error message, _
                 | _, _, Error message -> Error message

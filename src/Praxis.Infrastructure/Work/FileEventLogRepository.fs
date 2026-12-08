@@ -49,3 +49,38 @@ module FileEventLogRepository =
             |> Array.filter (fun line -> line.Trim().Length > 0)
             |> Array.choose eventWorkItem
             |> Set.ofArray
+
+    /// A line that is not a JSON object naming a work item and a type
+    /// contributes nothing (other contributors report malformed lines).
+    let private eventTypeAndTime (line: string) =
+        try
+            use document = JsonDocument.Parse line
+
+            let text (name: string) =
+                if document.RootElement.ValueKind <> JsonValueKind.Object then
+                    None
+                else
+                    match document.RootElement.TryGetProperty name with
+                    | true, value when value.ValueKind = JsonValueKind.String -> Some(value.GetString())
+                    | _ -> None
+
+            match text "workItem", text "type" with
+            | Some workItem, Some eventType -> Some(workItem, (eventType, text "occurredAt" |> Option.defaultValue ""))
+            | _ -> None
+        with :? JsonException ->
+            None
+
+    /// Each work item's events as `(type, occurredAt)`, in log order.
+    let readWorkItemEvents (root: string) : Map<string, (string * string) list> =
+        let path = Path.Combine(root, ".ros", "events", "events.jsonl")
+
+        if not (File.Exists path) then
+            Map.empty
+        else
+            File.ReadAllLines path
+            |> Array.filter (fun line -> line.Trim().Length > 0)
+            |> Array.choose eventTypeAndTime
+            |> Array.toList
+            |> List.groupBy fst
+            |> List.map (fun (workItem, events) -> workItem, events |> List.map snd)
+            |> Map.ofList

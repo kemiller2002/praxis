@@ -402,6 +402,7 @@
 | WI-0123 | Make Praxis launcher and native installer downloads resilient to transient failures | complete |  | medium |
 | WI-0124 | Port the A021-R2 orchestrator run record (praxis#133) onto current main | complete |  | medium |
 | WI-0126 | Adopt the shared Echelon release v2 contract (echelon.release/v2) in the native release workflow; supersedes PR #137 (re-captured from colliding WI-0124) | complete |  | medium |
+| WI-0127 | Completion-gate negative controls: refute failing/stale test reports as tests evidence; validate terminal states against the event log | complete |  | medium |
 | WI-ACTIVE | Active item | abandoned |  | medium |
 | WI-READY | Ready item | abandoned |  | medium |
 | WI-UPSTREAM-SYNC-20261001 | Add elapsed-time upstream synchronization policy and drift reporting | complete | governance, git, agents | high |

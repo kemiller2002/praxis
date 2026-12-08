@@ -46,11 +46,12 @@
     <Compile Include="Work/FileLocalGitCandidates.fs" />
     <Compile Include="Work/LocalWorkerBridge.fs" />
     <Compile Include="Work/BacklogStateTransaction.fs" />
+    <Compile Include="Work/FileEventLogRepository.fs" />
+    <Compile Include="Work/FileTestReportEvidence.fs" />
     <Compile Include="Work/FileEvidenceRepository.fs" />
     <Compile Include="Work/FileTelemetryStateRepository.fs" />
     <Compile Include="Work/FileWorkConfigRepository.fs" />
     <Compile Include="Work/EcirMemberGuard.fs" />
-    <Compile Include="Work/FileEventLogRepository.fs" />
     <Compile Include="Work/RawTelemetrySanitizer.fs" />
     <Compile Include="Work/FileEnvelopeReconciliationTransaction.fs" />
     <Compile Include="Work/FileEnvelopeReconciliationStore.fs" />

@@ -178,6 +178,11 @@ module WorkContextPlanContract =
                         writer.WritePropertyName("evidence")
                         WorkPlanContract.writeEvidence writer evidence
                         writer.WriteString("message", message)
+                    | EvidenceIssue.Refuted(evidence, message) ->
+                        writer.WriteString("outcome", "refuted")
+                        writer.WritePropertyName("evidence")
+                        WorkPlanContract.writeEvidence writer evidence
+                        writer.WriteString("message", message)
 
                     writer.WriteEndObject()
 

@@ -35,7 +35,8 @@ module WorkOperations =
             | EvidencePathObservation.Present -> None
             | EvidencePathObservation.Missing -> Some(EvidenceIssue.Missing evidence)
             | EvidencePathObservation.Unavailable message ->
-                Some(EvidenceIssue.Unavailable(evidence, message)))
+                Some(EvidenceIssue.Unavailable(evidence, message))
+            | EvidencePathObservation.Refuted reason -> Some(EvidenceIssue.Refuted(evidence, reason)))
 
     let decideTransition request = WorkTransition.decide request
     let planTransition request = WorkTransitionPlanning.plan request

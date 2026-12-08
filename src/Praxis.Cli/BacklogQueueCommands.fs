@@ -21,13 +21,27 @@ module BacklogQueueCommands =
     let private liveStates (contextItems: LiveWorkItem list) =
         contextItems |> List.map (fun item -> item.Id, item.SemanticState) |> Map.ofList
 
+    /// A terminal live state the event log never recorded
+    /// (`CompletionHistoryValidation`), in the backlog finding shape.
+    let private historyFindings root (contextItems: LiveWorkItem list) : BacklogQueueFinding list =
+        let eventTypes = FileEventLogRepository.readWorkItemEvents root |> Map.map (fun _ events -> events |> List.map fst |> Set.ofList)
+
+        CompletionHistoryValidation.findings (contextItems |> List.map (fun item -> { WorkItemId = item.Id; State = item.SemanticState })) eventTypes
+        |> List.map (fun finding -> { Path = finding.Path; Field = finding.Field; Message = finding.Message })
+
     /// The raw backlog rows' own findings plus their agreement with the live
-    /// context (`BacklogQueueValidation.contextDisagreements`).
+    /// context (`BacklogQueueValidation.contextDisagreements`), and live
+    /// terminal states the event log does not back. `validate` reports all.
     let findings root : Result<BacklogQueueFinding list, string> =
         FileWorkListRepository.readContextItems root
         |> Result.map (fun contextItems ->
             let items = FileBacklogQueueRepository.readItems root
             BacklogQueueValidation.findings items @ BacklogQueueValidation.contextDisagreements items (liveStates contextItems))
+
+    /// Everything `findings` reports, plus `historyFindings`: the `validate` contributor.
+    let validationFindings root : Result<BacklogQueueFinding list, string> =
+        findings root
+        |> Result.bind (fun found -> FileWorkListRepository.readContextItems root |> Result.map (fun contextItems -> found @ historyFindings root contextItems))
 
     /// Mirrors production `queueFindings` (`tools/ros_cli.mjs`): duplicate
     /// ids, invalid ids, invalid status, and invalid priority over the raw
