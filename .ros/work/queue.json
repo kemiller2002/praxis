@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "repository": "repository-operating-system",
-  "nextSeq": 128,
+  "nextSeq": 129,
   "items": [
     {
       "id": "WI-0001",
@@ -7612,6 +7612,29 @@
       "attachments": [],
       "createdAt": "2026-12-08T10:30:23.254Z",
       "updatedAt": "2026-12-08T11:19:48.877Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0128",
+      "title": "Bind completion evidence to a commit (negative control d, praxis#324 follow-up)",
+      "description": "Negative control (d) on 2026-12-08: plain 'praxis work complete' has no commit binding, so tests evidence produced at an earlier commit is accepted, and a release-readiness file naming an older commit counts as satisfied without being checked against HEAD. Attested completion (work finish / complete-verified) closes this; plain complete does not. Decide the policy (e.g. require release-readiness commit == HEAD at completion, and record HEAD in the work.completed event) and add negative-control tests. Related: praxis#324 (TRX failure/staleness refusal), dokimos#83.",
+      "tags": [
+        "completion-gate"
+      ],
+      "priority": "high",
+      "status": "captured",
+      "attachments": [],
+      "createdAt": "2026-12-08T12:03:43.998Z",
+      "updatedAt": "2026-12-08T12:03:43.998Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
