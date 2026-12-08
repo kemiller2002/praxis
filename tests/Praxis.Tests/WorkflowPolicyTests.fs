@@ -5,6 +5,8 @@ open System.IO
 
 /// WI-0106, docs/ci-batching.md: commit-driven CI is grouped per ref, never
 /// cancels runs on main, debounces before expensive jobs and has timeouts.
+/// WI-0129 (GV-CI-BATCH-001 1.1.0, Conditor CIP-001): main is grouped per ref
+/// too, never per commit.
 [<RequireQualifiedAccess>]
 module WorkflowPolicyTests =
     let rec private repositoryRoot (directory: DirectoryInfo) =
@@ -40,9 +42,28 @@ module WorkflowPolicyTests =
         |> Array.map (fun line -> line.Trim().TrimEnd(':'))
         |> Array.toList
 
-    let private mainNeverCancelled (workflow: string) label =
+    /// The workflow-level `concurrency.group` value.
+    let concurrencyGroup (workflow: string) =
+        workflow.Replace("\r\n", "\n").Split('\n')
+        |> Array.skipWhile (fun line -> line <> "concurrency:")
+        |> Array.skip 1
+        |> Array.takeWhile (fun line -> line.StartsWith "  ")
+        |> Array.tryPick (fun line ->
+            let trimmed = line.Trim()
+            if trimmed.StartsWith "group:" then Some(trimmed.Substring("group:".Length).Trim()) else None)
+        |> Option.defaultWith (fun () -> failwith "the workflow has no top-level concurrency group")
+
+    /// The per-ref group every commit-driven workflow uses, main included:
+    /// `<prefix>-${{ github.event_name }}-${{ github.ref }}`.
+    let perRefGroup (prefix: string) =
+        prefix + "-${{ github.event_name }}-${{ github.ref }}"
+
+    let private mainNeverCancelled (workflow: string) (groupPrefix: string) label =
         has "cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}" workflow $"{label}: runs on main must never be cancelled"
-        has "github.ref == 'refs/heads/main' && format('main-{0}', github.sha) || github.ref" workflow $"{label}: main runs are keyed by commit under a prefix no ref can equal"
+        let group = concurrencyGroup workflow
+        Assert.equal (perRefGroup groupPrefix) group
+        Assert.isTrue (not (group.Contains "github.sha")) $"{label}: a group per commit runs every main push at once (CIP-001, R7-REM-004)"
+        Assert.isTrue (not (workflow.Contains "format('main-{0}'")) $"{label}: main must not be keyed by commit"
         Assert.isTrue (not (workflow.Contains "ci-${{ github.sha }}")) $"{label}: a bare SHA group would let a branch at main's SHA cancel main"
 
     let tests =
@@ -50,7 +71,7 @@ module WorkflowPolicyTests =
             Run =
               fun () ->
                   let workflow = read ".github/workflows/praxis-validation.yml"
-                  mainNeverCancelled workflow "praxis-validation"
+                  mainNeverCancelled workflow "praxis-validation" "praxis-validation"
                   has "group: praxis-validation-${{ github.event_name }}-" workflow "group must include the event so push and pull_request runs never cancel each other"
                   has "permissions:\n  contents: read\n  attestations: read" workflow "WI-0117's read-only token must be preserved" }
 
@@ -71,14 +92,14 @@ module WorkflowPolicyTests =
             Run =
               fun () ->
                   let workflow = read ".github/workflows/site.yml"
-                  mainNeverCancelled workflow "site"
+                  mainNeverCancelled workflow "public-site" "site"
                   has "timeout-minutes:" workflow "site check needs a timeout" }
 
           { Name = "ci batching: starter validation groups per ref, never cancels main, and has a timeout"
             Run =
               fun () ->
                   let workflow = read "starter/greenfield/.github/workflows/praxis-validation.yml"
-                  mainNeverCancelled workflow "starter"
+                  mainNeverCancelled workflow "${{ github.workflow }}" "starter"
                   has "timeout-minutes:" workflow "starter validation needs a timeout" }
 
           { Name = "ci batching: command, control and release workflows stay immediate"
