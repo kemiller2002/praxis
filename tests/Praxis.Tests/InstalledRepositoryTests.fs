@@ -42,6 +42,14 @@ module InstalledRepositoryTests =
                     Assert.isTrue (File.Exists(Path.Combine(root, ".github", "workflows", "praxis-validation.yml"))) "the validation workflow must be installed"
                     ros root [ "registry"; "check" ] |> passes "registries are current"
                     ros root [ "validate" ] |> passes "validation passed") }
+          { Name = "installed repository: the generated validation workflow groups main per ref, never per commit (CIP-001)"
+            Run = fun () ->
+                installedProject "Concurrency Policy" (fun root ->
+                    let workflow = CliHarness.read root ".github/workflows/praxis-validation.yml"
+                    let group = WorkflowPolicyTests.concurrencyGroup workflow
+                    Assert.isTrue (not (group.Contains "github.sha")) $"the generated concurrency group must not be keyed by commit: {group}"
+                    Assert.equal (WorkflowPolicyTests.perRefGroup "${{ github.workflow }}") group
+                    CliPort.contains "cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}" workflow) }
           { Name = "installed repository: the project name is derived from the folder when omitted"
             Run = fun () ->
                 CliPort.withDirectory "ros-installed-parent" (fun parent ->

@@ -32,11 +32,12 @@ permissions:
   contents: read
 
 # WI-0106 (docs/ci-batching.md): a newer push or pull-request update to the
-# same ref cancels the superseded check. Runs on main are keyed by commit under
-# a `main-` prefix, so they are never cancelled and cannot collide with a
-# branch group.
+# same ref cancels the superseded check. Main shares one group per ref and is
+# never cancelled: one run proceeds and at most one, the newest, waits
+# (WI-0129, CIP-001; a group per main commit ran every main push at once in
+# Indy-init R7-REM-004).
 concurrency:
-  group: public-site-${{ github.event_name }}-${{ github.ref == 'refs/heads/main' && format('main-{0}', github.sha) || github.ref }}
+  group: public-site-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:

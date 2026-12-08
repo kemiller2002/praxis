@@ -13,14 +13,15 @@ permissions:
   contents: read
   attestations: read
 
-# CI batching (WI-0106, praxis#121, docs/ci-batching.md). One run per event and
-# ref; a newer push or pull-request update to the same ref cancels the
-# superseded run, including during the quiet period below. Runs on main are
-# never cancelled: each gets its own group keyed by commit, under a `main-`
-# prefix that no branch group can equal, so a branch pushed at main's SHA
-# cannot cancel or be cancelled by main's run.
+# CI batching (WI-0106, praxis#121, docs/ci-batching.md). One group per event
+# and ref; a newer push or pull-request update to the same branch or pull
+# request cancels the superseded run, including during the quiet period below.
+# Main shares one group too but is never cancelled: one run proceeds and at
+# most one, the newest, waits (WI-0129). A group per main commit ran every
+# main push at once (Indy-init R7-REM-004: about 40 main runs, 124 minutes
+# without a result on main; `conditor ci-policy check` rule CIP-001).
 concurrency:
-  group: praxis-validation-${{ github.event_name }}-${{ github.ref == 'refs/heads/main' && format('main-{0}', github.sha) || github.ref }}
+  group: praxis-validation-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
