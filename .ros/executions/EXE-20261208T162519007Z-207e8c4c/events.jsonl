@@ -1,1 +1,2 @@
 {"entry":"transition","transition":"execution.start","state":"active","origin":"work-transition","originReference":"work.begin","actor":"github/github-actions","actorKind":"automation","at":"2026-12-08T16:25:19.632Z"}
+{"entry":"transition","transition":"work.complete","state":"completed","reason":null,"actor":"github/github-actions","actorKind":"automation","candidate":"6f82968c273fdde327aa051530bac73db7cc2c38","commits":"6f82968c273fdde327aa051530bac73db7cc2c38","at":"2026-12-08T16:25:33.549Z"}
