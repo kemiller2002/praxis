@@ -12868,10 +12868,19 @@
     {
       "id": "WI-0129",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-08T14:33:17.268Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "starter/greenfield/.github/workflows/praxis-validation.yml"
+        },
+        {
+          "type": "tests",
+          "path": ".ros/work/evidence/WI-0129/praxis-tests.trx"
+        }
+      ],
+      "updatedAt": "2026-12-08T15:08:09.933Z",
       "telemetryExecutionIds": [
         "EXE-20261208T143318705Z-d5d6e908"
       ],
@@ -12894,12 +12903,14 @@
           "status": "verified",
           "mechanism": "git-remote-observation"
         }
-      }
+      },
+      "completedAt": "2026-12-08T15:08:09.933Z",
+      "conclusion": "Main CI is grouped per ref and never cancelled; the init starter passes Conditor CIP-001"
     }
   ],
   "protocolVersion": "1.0.0",
   "actor": "openai/codex",
-  "updatedAt": "2026-12-08T14:33:17.268Z",
+  "updatedAt": "2026-12-08T15:08:09.933Z",
   "startedAt": "2026-08-16T20:34:24.696Z",
   "baselineDirtyPaths": [
     "prompts/modify-daemon.md"

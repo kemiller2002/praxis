@@ -405,7 +405,7 @@
 | WI-0126 | Adopt the shared Echelon release v2 contract (echelon.release/v2) in the native release workflow; supersedes PR #137 (re-captured from colliding WI-0124) | complete |  | medium |
 | WI-0127 | Completion-gate negative controls: refute failing/stale test reports as tests evidence; validate terminal states against the event log | complete |  | medium |
 | WI-0128 | Bind completion evidence to a commit (negative control d, praxis#324 follow-up) | captured | completion-gate | high |
-| WI-0129 | Group main CI per ref, never per commit (Conditor CIP-001, R7-REM-004) | ready |  | medium |
+| WI-0129 | Group main CI per ref, never per commit (Conditor CIP-001, R7-REM-004) | complete |  | medium |
 | WI-ACTIVE | Active item | abandoned |  | medium |
 | WI-READY | Ready item | abandoned |  | medium |
 | WI-UPSTREAM-SYNC-20261001 | Add elapsed-time upstream synchronization policy and drift reporting | complete | governance, git, agents | high |
