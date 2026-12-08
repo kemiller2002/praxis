@@ -96,6 +96,7 @@ let main argv =
     @ BacklogReidentificationTests.tests
     @ StatusTableCitationTests.tests
     @ WorkLifecycleCliTests.tests
+    @ CompletionGateNegativeControlTests.tests
     @ WorkViewCliTests.tests
     @ StatusValidateCliTests.tests
     @ GitArtifactCliTests.tests

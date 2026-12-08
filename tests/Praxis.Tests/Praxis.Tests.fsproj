@@ -94,6 +94,7 @@
     <Compile Include="BacklogReidentificationTests.fs" />
     <Compile Include="StatusTableCitationTests.fs" />
     <Compile Include="WorkLifecycleCliTests.fs" />
+    <Compile Include="CompletionGateNegativeControlTests.fs" />
     <Compile Include="QualityEvidenceTests.fs" />
     <Compile Include="CompletionObligationsTests.fs" />
     <Compile Include="WorkViewCliTests.fs" />

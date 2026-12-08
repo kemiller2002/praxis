@@ -57,11 +57,15 @@ type EvidencePathObservation =
     | Present
     | Missing
     | Unavailable of message: string
+    /// The evidence exists but its own content contradicts the claim it is
+    /// offered for (a `tests` report that records failures, or is stale).
+    | Refuted of reason: string
 
 [<RequireQualifiedAccess>]
 type EvidenceIssue =
     | Missing of WorkEvidence
     | Unavailable of evidence: WorkEvidence * message: string
+    | Refuted of evidence: WorkEvidence * reason: string
 
 [<RequireQualifiedAccess>]
 type WorkPlanOutcome =

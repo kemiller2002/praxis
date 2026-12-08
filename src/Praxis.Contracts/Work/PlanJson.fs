@@ -125,6 +125,13 @@ module WorkPlanContract =
                         writer.WriteString("path", evidence.Path)
                         writer.WriteEndObject()
                         writer.WriteString("message", message)
+                    | EvidenceIssue.Refuted(evidence, message) ->
+                        writer.WriteString("outcome", "refuted")
+                        writer.WriteStartObject("evidence")
+                        writer.WriteString("type", evidence.Type)
+                        writer.WriteString("path", evidence.Path)
+                        writer.WriteEndObject()
+                        writer.WriteString("message", message)
 
                     writer.WriteEndObject()
 
