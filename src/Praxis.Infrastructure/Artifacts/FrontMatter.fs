@@ -30,6 +30,26 @@ module FrontMatter =
         else
             withoutLeading
 
+    /// Splits the inside of a flow sequence on commas that are outside quotes.
+    /// A quote opens only at the start of an item, so an apostrophe in plain
+    /// text does not swallow the rest of the list.
+    let private splitFlowItems (inner: string) =
+        let folder (completed, current: string, quote, escaped) character =
+            match quote with
+            | Some _ when escaped -> completed, current + string character, quote, false
+            | Some '"' when character = '\\' -> completed, current + string character, quote, true
+            | Some delimiter when character = delimiter -> completed, current + string character, None, false
+            | None when character = ',' -> current :: completed, "", None, false
+            | None when (character = '"' || character = '\'') && current.Trim().Length = 0 ->
+                completed, current + string character, Some character, false
+            | _ -> completed, current + string character, quote, false
+
+        let completed, last, openQuote, _ = Seq.fold folder ([], "", None, false) inner
+
+        match openQuote with
+        | Some _ -> inner.Split(',') |> Array.toList // unterminated quote: keep the previous reading
+        | None -> List.rev (last :: completed)
+
     let private scalar (raw: string) =
         let value = raw.Trim()
 
@@ -46,9 +66,8 @@ module FrontMatter =
             if inner.Length = 0 then
                 ArtifactValue.Sequence []
             else
-                inner.Split(',')
-                |> Array.map (fun item -> item.Trim() |> stripBoundaryQuotes |> ArtifactValue.Text)
-                |> Array.toList
+                splitFlowItems inner
+                |> List.map (fun item -> item.Trim() |> stripBoundaryQuotes |> ArtifactValue.Text)
                 |> ArtifactValue.Sequence
         elif String.Equals(value, "true", StringComparison.OrdinalIgnoreCase) then
             ArtifactValue.Boolean true

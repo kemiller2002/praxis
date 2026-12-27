@@ -220,6 +220,18 @@ module ArtifactTests =
                     Assert.equal
                         (Some(ArtifactValue.Sequence [ ArtifactValue.Text "one"; ArtifactValue.Text "two words" ]))
                         (document.Metadata |> Map.tryFind "tags") }
+          { Name = "flow list keeps commas that are inside quotes"
+            Run = fun () ->
+                let listed value =
+                    match FrontMatter.parse "list.md" $"---\nid: EV-TEST-2026-A001\nevidence: {value}\n---\n" with
+                    | Ok document -> document.Metadata |> Map.tryFind "evidence"
+                    | Error message -> failwith message
+
+                let texts = List.map ArtifactValue.Text >> ArtifactValue.Sequence >> Some
+
+                Assert.equal (texts [ "a, b"; "c"; "d, e" ]) (listed "[\"a, b\", c, 'd, e']")
+                Assert.equal (texts [ "don't"; "stop" ]) (listed "[don't, stop]")
+                Assert.equal (texts [ "open"; "b" ]) (listed "[\"open, b]") }
           { Name = "partial registry write reports an indeterminate incomplete outcome"
             Run = fun () ->
                 let writes = ResizeArray<string>()

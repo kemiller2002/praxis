@@ -7708,6 +7708,27 @@
       },
       "source": "manual",
       "sourceReference": null
+    },
+    {
+      "id": "FRONT-MATTER-QUOTED-COMMAS",
+      "title": "Keep commas inside quoted items of a front-matter list",
+      "description": "Front-matter flow lists were split at every comma, including those inside quotes.",
+      "tags": [],
+      "priority": "medium",
+      "status": "complete",
+      "attachments": [],
+      "createdAt": "2026-12-27T21:42:27.000Z",
+      "updatedAt": "2026-12-27T21:42:34.000Z",
+      "createdBy": "claude-code",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
     }
   ]
 }
