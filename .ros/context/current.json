@@ -12942,18 +12942,48 @@
     {
       "id": "FRONT-MATTER-QUOTED-COMMAS",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-27T21:42:28.000Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "implementation",
+          "path": "src/Praxis.Infrastructure/Artifacts/FrontMatter.fs"
+        },
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/ArtifactTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-27T21:42:34.000Z",
       "telemetryExecutionIds": [
         "EXE-20261227T214229681Z-d9789128"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "8c5da2930d58bf4914ed7297",
+        "recordedAt": "2026-12-27T21:42:32.000Z",
+        "executionId": "EXE-20261227T214229681Z-d9789128",
+        "repository": "repository-operating-system",
+        "branch": "claude/front-matter-quoted-commas",
+        "commit": "f80a20bad3ec6ea7d091b5ce0c4bafd94dd68719",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/front-matter-quoted-commas",
+        "remoteCommit": "f80a20bad3ec6ea7d091b5ce0c4bafd94dd68719",
+        "summary": "Keep commas inside quoted items of a front-matter list: applied and pushed",
+        "nextAction": "Complete",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-27T21:42:34.000Z"
     }
   ],
   "protocolVersion": "1.0.0",
   "actor": "openai/codex",
-  "updatedAt": "2026-12-27T21:42:28.000Z",
+  "updatedAt": "2026-12-27T21:42:34.000Z",
   "startedAt": "2026-08-16T20:34:24.696Z",
   "baselineDirtyPaths": [
     "prompts/modify-daemon.md"

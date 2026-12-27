@@ -18,7 +18,7 @@
 | EXEC-INSTALL-109 | Execution envelopes, step ledger, worktrees, legal actions, installation registration client | complete |  | high |
 | EXEC-INSTALL-109-NPM-BIN | Keep npm bin as ros only; praxis stays canonical via native release and ./praxis | complete |  | high |
 | FEAT-AGENT-PROVENANCE | FEAT-AGENT-PROVENANCE | complete |  |  |
-| FRONT-MATTER-QUOTED-COMMAS | Keep commas inside quoted items of a front-matter list | ready |  | medium |
+| FRONT-MATTER-QUOTED-COMMAS | Keep commas inside quoted items of a front-matter list | complete |  | medium |
 | FSHARP-ONLY-MAIN-MERGE | After merging main (GH-90 remote execution): port its Node tests to F# and renumber the colliding DF/RQ records | complete | fsharp, node-removal, follow-up | high |
 | FSHARP-ONLY-REPOSITORY | Remove repository-owned Node/JavaScript/TypeScript code and tooling; make Praxis F#/.NET only and enforce it | complete | fsharp, architecture, tooling, node-removal | high |
 | GH-113 | GH-113 | complete |  |  |

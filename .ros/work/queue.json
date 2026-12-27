@@ -7715,10 +7715,10 @@
       "description": "Front-matter flow lists were split at every comma, including those inside quotes.",
       "tags": [],
       "priority": "medium",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-27T21:42:27.000Z",
-      "updatedAt": "2026-12-27T21:42:28.000Z",
+      "updatedAt": "2026-12-27T21:42:34.000Z",
       "createdBy": "claude-code",
       "createdByActor": {
         "kind": "agent",
