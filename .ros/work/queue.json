@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "repository": "repository-operating-system",
-  "nextSeq": 129,
+  "nextSeq": 131,
   "items": [
     {
       "id": "WI-0001",
@@ -7732,14 +7732,14 @@
     },
     {
       "id": "WI-0130",
-      "title": "Refuse cross-site changes and unsafe versions, and report damaged state",
-      "description": null,
+      "title": "No test checks the assurance label on provenance identity",
+      "description": "Reporting attested instead of self-reported passed the whole suite.",
       "tags": [],
       "priority": "medium",
       "status": "complete",
       "attachments": [],
-      "createdAt": "2026-12-28T03:25:34Z",
-      "updatedAt": "2026-12-28T03:25:42Z",
+      "createdAt": "2026-12-28T00:15:59.000Z",
+      "updatedAt": "2026-12-28T00:16:06.000Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
