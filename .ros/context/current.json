@@ -12983,18 +12983,49 @@
     {
       "id": "WI-0130",
       "type": "task",
-      "state": "active",
-      "semanticState": "active",
-      "evidence": [],
-      "updatedAt": "2026-12-28T00:15:59.000Z",
+      "state": "complete",
+      "semanticState": "complete",
+      "evidence": [
+        {
+          "type": "tests",
+          "path": "tests/Praxis.Tests/ProvenanceCliTests.fs"
+        },
+        {
+          "type": "implementation",
+          "path": "tests/Praxis.Tests/ProvenanceCliTests.fs"
+        }
+      ],
+      "updatedAt": "2026-12-28T00:16:06.000Z",
       "telemetryExecutionIds": [
         "EXE-20261228T001601237Z-14fe1f43"
-      ]
+      ],
+      "latestCheckpoint": {
+        "id": "e2fc7d2d483119a5f40bee25",
+        "recordedAt": "2026-12-28T00:16:04.000Z",
+        "executionId": "EXE-20261228T001601237Z-14fe1f43",
+        "repository": "repository-operating-system",
+        "branch": "claude/test-provenance-assurance",
+        "commit": "db8e2c57e51eca904882691788945e770e40cd53",
+        "remote": {
+          "name": "origin",
+          "url": "https://github.com/kemiller2002/praxis"
+        },
+        "remoteBranch": "claude/test-provenance-assurance",
+        "remoteCommit": "db8e2c57e51eca904882691788945e770e40cd53",
+        "summary": "Four cases added; each fails when the label is changed to attested",
+        "nextAction": "Complete",
+        "verification": {
+          "status": "verified",
+          "mechanism": "git-remote-observation"
+        }
+      },
+      "completedAt": "2026-12-28T00:16:06.000Z",
+      "conclusion": "The assurance label is tested for every way an identity can be given."
     }
   ],
   "protocolVersion": "1.0.0",
   "actor": "openai/codex",
-  "updatedAt": "2026-12-28T00:15:59.000Z",
+  "updatedAt": "2026-12-28T00:16:06.000Z",
   "startedAt": "2026-08-16T20:34:24.696Z",
   "baselineDirtyPaths": [
     "prompts/modify-daemon.md"
