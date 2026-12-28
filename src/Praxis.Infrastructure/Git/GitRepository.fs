@@ -953,3 +953,35 @@ module ObservedGitPaths =
             | GitBaseComparisonOutcome.Committed committedPaths -> Ok(paths @ committedPaths)
             | GitBaseComparisonOutcome.Unavailable failure -> Error failure)
         |> Result.map (fun paths -> paths |> List.distinct |> List.sortWith (fun left right -> String.CompareOrdinal(left, right)))
+
+/// Whether `$ROS_BASE_REF` can be compared against at all. Every check that
+/// uses it covers less when it cannot, so `validate` must say so.
+[<RequireQualifiedAccess>]
+module BaseRevisionCheck =
+    let private configured () =
+        Environment.GetEnvironmentVariable "ROS_BASE_REF" |> Option.ofObj |> Option.filter ((<>) "")
+
+    /// The finding (path, field, message) for a base revision that does not
+    /// resolve. Outside a Git repository there is nothing to compare.
+    let findings (root: string) : (string * string * string) list =
+        let resolves revision =
+            match GitOperations.compareBase (ProcessGitRepository.createBaseComparison root) (Some revision) with
+            | GitBaseComparisonOutcome.RefUnavailable -> false
+            | _ -> true
+
+        let inRepository () =
+            match GitOperations.observe (ProcessGitRepository.create root) with
+            | GitStatusObservation.Unavailable _ -> false
+            | _ -> true
+
+        match configured () with
+        | Some revision when not (GitBaseRevision.isNone revision) && not (resolves revision) && inRepository () ->
+            [ ".git", "base_ref", $"base revision '{revision}' (PRAXIS_BASE_REF) is not a commit in this repository, so the changes since it cannot be checked" ]
+        | _ -> []
+
+    /// What `validate` prints when it accepted having no base.
+    let notes () : string list =
+        match configured () with
+        | Some revision when GitBaseRevision.isNone revision ->
+            [ "PRAXIS_BASE_REF is all zeros, as GitHub sends for a new branch: there is no base, so changes already committed on it were not checked. Set it to a commit, such as the merge base with the default branch, to check them." ]
+        | _ -> []

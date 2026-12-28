@@ -22,8 +22,13 @@ json_string() {
 version="$(json_string "$project_root/.echelon/ros.json" installedVersion)"
 [ -n "$version" ] || version="$(json_string "$project_root/ros.json" rosVersion)"
 
+# Exactly MAJOR.MINOR.PATCH: the version becomes part of a path and of a
+# download address, where `1.2.3/../..` could name something else.
 case "$version" in
-  [0-9]*.[0-9]*.[0-9]*) ;;
+  *[!0-9.]*|.*|*.|*..*|*.*.*.*) version="" ;;
+esac
+case "$version" in
+  *.*.*) ;;
   *)
     printf '%s\n' "./praxis: no usable pinned version in .echelon/ros.json (installedVersion) or ros.json (rosVersion)." >&2
     exit 1

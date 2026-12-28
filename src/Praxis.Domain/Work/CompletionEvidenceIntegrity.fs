@@ -19,10 +19,13 @@ type TestReportReading =
     /// attestation that the evidence exists, not a proof of behaviour.
     | NotAReport
     | Report of TestReportSummary
+    /// A report with no failed test whose run nevertheless failed, for example
+    /// because the test host crashed before it reached the remaining tests.
+    | FailedRun of format: string * outcome: string
 
 /// Negative controls on completion evidence (completion-gate reliability):
-/// a report that itself records failures, records no passing test, or
-/// finished before the work began cannot be offered as `tests` evidence.
+/// a report that itself records failures or a failed run, records no passing
+/// test, or finished before the work began cannot be offered as `tests` evidence.
 [<RequireQualifiedAccess>]
 module TestReportEvidence =
     let private instant (value: DateTimeOffset) = value.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
@@ -32,6 +35,8 @@ module TestReportEvidence =
     let refutation (notBefore: DateTimeOffset option) (reading: TestReportReading) : string option =
         match reading with
         | TestReportReading.NotAReport -> None
+        | TestReportReading.FailedRun(format, outcome) ->
+            Some $"{format} test report records that the run itself ended as '{outcome}'; not every test may have run, so it cannot verify completion"
         | TestReportReading.Report report when report.Failed > 0 ->
             Some $"{report.Format} test report records {report.Failed} failed test(s) of {report.Executed} executed; a failing report cannot verify completion"
         | TestReportReading.Report report when report.Passed = 0 ->

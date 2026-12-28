@@ -423,10 +423,19 @@ module HttpHost =
         | other when other.Contains ':' && not (other.StartsWith "[") -> [ $"http://[{other}]:{port}/" ]
         | other -> [ $"http://{other}:{port}/" ]
 
+    /// Answers 403 instead of `handler` for a request `RequestOrigin` refuses.
+    let private guarded (ownNames: string list) (allowed: string list) (handler: HttpRequestData -> HttpResponseData) (request: HttpRequestData) =
+        let header name = request.Headers |> List.tryPick (fun (key, value) -> if key = name then Some value else None)
+
+        match RequestOrigin.refusal ownNames allowed request.Method header, request.Segments with
+        | None, _ -> handler request
+        | Some reason, "api" :: _ -> HttpMessages.jsonError 403 reason
+        | Some reason, _ -> HttpMessages.text 403 reason
+
     /// Serves `handler` until the process is interrupted (Ctrl+C / SIGTERM).
     /// Requests are handled concurrently; every state change the handlers
     /// make goes through the CLI's own locking.
-    let serve (host: string) (port: int) (banner: string list) (handler: HttpRequestData -> HttpResponseData) : int =
+    let serve (host: string) (port: int) (allowedHosts: string list) (banner: string list) (handler: HttpRequestData -> HttpResponseData) : int =
         match AegisBoundary.configure None [ Aegis.Sinks.console ] with
         | Error problems -> problems |> List.iter (eprintfn "ERROR Aegis configuration: %s"); 1
         | Ok aegis ->
@@ -471,7 +480,7 @@ module HttpHost =
                 while not stopped.IsSet do
                     try
                         let context = listener.GetContext()
-                        Task.Run(fun () -> handle aegis handler context) |> ignore
+                        Task.Run(fun () -> handle aegis (guarded [ host; Environment.MachineName ] allowedHosts handler) context) |> ignore
                     with _ when stopped.IsSet ->
                         ()
 

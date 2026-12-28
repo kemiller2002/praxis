@@ -35,13 +35,33 @@ module RegistryLock =
         let hash: string = Convert.ToHexString(SHA256.HashData bytes).ToLowerInvariant()
         Path.Combine(root, ".ros", "locks", $"{hash}.lock")
 
-    let private ownerToken (text: string) =
+    /// Text that no other process with the same number shares: numbers are
+    /// reused, soonest of all in containers. Linux derives a process's start
+    /// time from the current clock, so there the boot and its own tick count
+    /// are used, which a clock change cannot alter. `None` when unreadable.
+    let private processStart (processId: int) : string option =
+        try
+            if OperatingSystem.IsLinux() then
+                let stat = File.ReadAllText $"/proc/{processId}/stat"
+                let boot = File.ReadAllText("/proc/sys/kernel/random/boot_id").Trim()
+                // Field 22; the name in field 2 may itself contain spaces and parentheses.
+                let ticks = stat.Substring(stat.LastIndexOf ')' + 2).Split(' ')[19]
+                Some $"{boot}:{ticks}"
+            else
+                use running = Process.GetProcessById processId
+                Some(running.StartTime.ToUniversalTime().ToString "O")
+        with _ ->
+            None
+
+    /// The owner a lock file records. Lock files written before `processStart`
+    /// existed have none.
+    let private recordedOwner (text: string) =
         try
             use document = JsonDocument.Parse text
             let root = document.RootElement
 
-            let token =
-                match root.TryGetProperty "ownerToken" with
+            let string (name: string) =
+                match root.TryGetProperty name with
                 | true, value when value.ValueKind = JsonValueKind.String -> value.GetString()
                 | _ -> null
 
@@ -50,9 +70,9 @@ module RegistryLock =
                 | true, value when value.TryGetInt32() |> fst -> value.GetInt32() |> Some
                 | _ -> None
 
-            token, processId
+            string "ownerToken", processId, Option.ofObj (string "processStart")
         with _ ->
-            null, None
+            null, None, None
 
     let private processIsAlive processId =
         match processId with
@@ -66,17 +86,30 @@ module RegistryLock =
             | _ -> None
         | _ -> None
 
+    /// Whether a running process with the owner's number is another one. Only
+    /// two known, different start times say so.
+    let private numberWasReused processId recordedStart =
+        match recordedStart, processId |> Option.bind processStart with
+        | Some recorded, Some current -> recorded <> current
+        | _ -> false
+
+    /// Readers must not stop the owner from writing or deleting its lock.
+    let private readShared (file: string) =
+        use stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite ||| FileShare.Delete)
+        use reader = new StreamReader(stream, Encoding.UTF8)
+        reader.ReadToEnd()
+
     let private removeAbandoned file staleAfter =
         try
             let info = FileInfo file
-            let observed = File.ReadAllText(file, Encoding.UTF8)
-            let _, processId = ownerToken observed
+            let observed = readShared file
+            let _, processId, recordedStart = recordedOwner observed
 
             match processIsAlive processId with
-            | Some true -> false
+            | Some true when not (numberWasReused processId recordedStart) -> false
             | None when DateTime.UtcNow - info.LastWriteTimeUtc <= staleAfter -> false
             | _ ->
-                if File.ReadAllText(file, Encoding.UTF8) <> observed then
+                if readShared file <> observed then
                     false
                 else
                     File.Delete file
@@ -84,14 +117,15 @@ module RegistryLock =
         with
         | :? FileNotFoundException -> true
         | :? DirectoryNotFoundException -> true
+        // The owner has the file open: it is in use, so wait for it.
+        | :? IOException -> false
 
     let private release file token =
         try
             if not (File.Exists file) then
                 Ok()
             else
-                let observed = File.ReadAllText(file, Encoding.UTF8)
-                let observedToken, _ = ownerToken observed
+                let observedToken, _, _ = recordedOwner (readShared file)
 
                 if String.Equals(observedToken, token, StringComparison.Ordinal) then
                     File.Delete file
@@ -146,13 +180,16 @@ module RegistryLock =
         let metadata =
             JsonSerializer.Serialize
                 {| pid = Environment.ProcessId
+                   processStart = processStart Environment.ProcessId |> Option.toObj
                    ownerToken = token
                    resource = resource
                    acquiredAt = DateTime.UtcNow.ToString("O") |}
             + "\n"
 
         let create () =
-            use stream = File.Open(file, FileMode.CreateNew, FileAccess.Write, FileShare.None)
+            // `CreateNew` alone makes this exclusive. Refusing readers as well
+            // would fail, after creating the file, when one opened it first.
+            use stream = File.Open(file, FileMode.CreateNew, FileAccess.Write, FileShare.Read)
             let bytes = Encoding.UTF8.GetBytes metadata
             stream.Write(bytes, 0, bytes.Length)
             stream.Flush(true)

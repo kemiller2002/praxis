@@ -81,13 +81,19 @@ type GitStatusObservation =
 /// in `gitPaths` (`tools/ros_cli.mjs`): a missing/unresolvable ref is a
 /// silent no-op (a CI base ref can be absent in nested fixture repositories),
 /// while a resolvable ref whose diff itself fails is a hard failure, not a
-/// silently skipped one.
+/// silently skipped one. `validate` reports the skip once, for all of them.
 [<RequireQualifiedAccess>]
 type GitBaseComparisonOutcome =
     | NotConfigured
     | RefUnavailable
     | Committed of paths: string list
     | Unavailable of GitFailure
+
+[<RequireQualifiedAccess>]
+module GitBaseRevision =
+    /// GitHub sends an all-zero commit id as the base of a branch's first
+    /// push: there is no base, rather than one that is missing.
+    let isNone (revision: string) = revision.Length >= 40 && revision |> Seq.forall ((=) '0')
 
 [<RequireQualifiedAccess>]
 module GitUnavailableReason =

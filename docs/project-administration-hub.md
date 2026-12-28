@@ -104,7 +104,9 @@ empty fields omitted, other spellings redirected), unknown pages are a typed
 this server can create work items and run commands in every registered
 repository, which is a larger blast radius than the single-repo web
 interface. Do not bind it to a non-loopback host without your own
-authentication in front of it. The hub is presented by the same pinned Forma release (see `docs/web-interface.md`); `web-hub/styles.css` in the hub repository is an optional
+authentication in front of it. Requests from another site and unknown host
+names are refused as described in `docs/web-interface.md`; `--allow-host NAME`
+adds a name. The hub is presented by the same pinned Forma release (see `docs/web-interface.md`); `web-hub/styles.css` in the hub repository is an optional
 project override loaded after Forma and ships empty.
 
 The pages and the JSON API below call the same functions as `praxis hub`

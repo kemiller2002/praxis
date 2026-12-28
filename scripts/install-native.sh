@@ -68,6 +68,16 @@ fi
 
 [ -n "$VERSION" ] || { echo "Could not determine the latest Praxis version." >&2; exit 1; }
 
+# The version becomes part of a download address and a path, where anything
+# else, such as `1/../..`, could name another repository or directory.
+exact=1
+case "$VERSION" in
+  *[!0-9.]*|.*|*.|*..*|*.*.*.*) exact=0 ;;
+  *.*.*) ;;
+  *) exact=0 ;;
+esac
+[ "$exact" -eq 1 ] || { printf '%s\n' "'$VERSION' is not an exact MAJOR.MINOR.PATCH version." >&2; exit 2; }
+
 os="$(uname -s)"
 arch="$(uname -m)"
 case "$os" in
@@ -92,7 +102,8 @@ fi
 asset="praxis-$rid.tar.gz"
 base_url="${ECHELON_RELEASE_BASE_URL:-https://github.com/$REPO/releases/download/v$VERSION}"
 tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT HUP INT TERM
+staging=""
+trap 'rm -rf "$tmp" ${staging:+"$staging"}' EXIT HUP INT TERM
 
 fetch "$base_url/$asset" "$tmp/$asset" || exit 1
 fetch "$base_url/native-checksums.txt" "$tmp/native-checksums.txt" || exit 1
@@ -116,15 +127,28 @@ current="$tool_root/current"
 bin_dir="$INSTALL_BASE/bin"
 
 mkdir -p "$tool_root" "$bin_dir"
-if [ -d "$target" ]; then
-  [ -x "$target/praxis" ] && [ -x "$target/praxis-bin" ] && [ -x "$target/echelon" ] && [ -f "$target/VERSION" ] || {
-    echo "Existing Praxis $VERSION installation is incomplete. Remove $target and retry." >&2
-    exit 1
-  }
-else
-  cp -R "$source_root" "$target"
-  chmod +x "$target/praxis" "$target/praxis-bin" "$target/echelon"
+if [ ! -d "$target" ]; then
+  # Copied beside the target, then renamed: the version directory is either
+  # complete or absent, even when an install is interrupted.
+  staging="$(mktemp -d "$tool_root/.install.XXXXXX")"
+  staged="$staging/$VERSION"
+  cp -R "$source_root" "$staged"
+  chmod +x "$staged/praxis" "$staged/praxis-bin" "$staged/echelon"
+
+  # Another install may create the target meanwhile; its copy is as good as
+  # this one. Without -T (macOS) mv would then move into it, so undo that.
+  if ! mv -T "$staged" "$target" 2>/dev/null && [ ! -d "$target" ]; then
+    mv "$staged" "$target" 2>/dev/null || [ -d "$target" ] || { echo "Could not install into $target." >&2; exit 1; }
+    rm -rf "$target/$VERSION"
+  fi
+  rm -rf "$staging"
+  staging=""
 fi
+
+[ -x "$target/praxis" ] && [ -x "$target/praxis-bin" ] && [ -x "$target/echelon" ] && [ -f "$target/VERSION" ] || {
+  echo "Existing Praxis $VERSION installation is incomplete. Remove $target and retry." >&2
+  exit 1
+}
 
 if [ "$ACTIVATE" -eq 0 ]; then
   # A project's pinned ./praxis launcher installs its version side by side
@@ -137,8 +161,12 @@ if [ -e "$current" ] && [ ! -L "$current" ]; then
   echo "Cannot activate $VERSION because $current exists and is not a symlink." >&2
   exit 1
 fi
-rm -f "$current"
-ln -s "$target" "$current"
+# -n: never create the link inside the directory the current one points at.
+# A simultaneous install of the same version may have just made it.
+ln -sfn "$target" "$current" 2>/dev/null || [ "$(readlink "$current")" = "$target" ] || {
+  echo "Could not activate Praxis $VERSION at $current." >&2
+  exit 1
+}
 
 # `praxis` is the command; `ros` is its pre-rename compatibility alias
 # (DF-ROS-2026-A050), the same program.

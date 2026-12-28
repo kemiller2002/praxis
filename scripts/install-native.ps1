@@ -36,6 +36,12 @@ if (-not $Version) {
     $Version = $release.tag_name -replace '^v', ''
 }
 
+# The version becomes part of a download address and a path, where anything
+# else, such as `1/../..`, could name another repository or directory.
+if ($Version -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+\z') {
+    throw "'$Version' is not an exact MAJOR.MINOR.PATCH version."
+}
+
 $asset = "praxis-win-x64.zip"
 $baseUrl = if ($env:ECHELON_RELEASE_BASE_URL) { $env:ECHELON_RELEASE_BASE_URL.TrimEnd('/') } else { "https://github.com/$repo/releases/download/v$Version" }
 $temp = Join-Path ([IO.Path]::GetTempPath()) ("praxis-" + [Guid]::NewGuid().ToString("N"))
@@ -56,7 +62,8 @@ try {
 
     Expand-Archive -Path $archive -DestinationPath $temp -Force
     $sourceRoot = Join-Path $temp "praxis-win-x64"
-    $toolRoot = Join-Path $InstallBase "tools\praxis"
+    # A full path: .NET resolves a relative one against another directory.
+    $toolRoot = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath((Join-Path $InstallBase "tools\praxis"))
     $target = Join-Path $toolRoot $Version
     $binDir = Join-Path $InstallBase "bin"
 
@@ -64,13 +71,25 @@ try {
     $nativeCmd = Join-Path $target "praxis.cmd"
     $nativeExe = Join-Path $target "praxis-bin.exe"
     $versionFile = Join-Path $target "VERSION"
-    if (Test-Path $target) {
-        if (-not (Test-Path $nativeCmd) -or -not (Test-Path $nativeExe) -or -not (Test-Path $versionFile)) {
-            throw "Existing Praxis $Version installation is incomplete. Remove $target and retry."
+    if (-not (Test-Path $target)) {
+        # Copied beside the target, then renamed: the version directory is
+        # either complete or absent, even when an install is interrupted.
+        $staged = Join-Path $toolRoot (".install-" + [Guid]::NewGuid().ToString("N"))
+        try {
+            Copy-Item -Recurse -Force $sourceRoot $staged
+            [IO.Directory]::Move($staged, $target)
+        }
+        catch {
+            # Another install may have created the target meanwhile; its copy
+            # is as good as this one.
+            if (-not (Test-Path $target)) { throw }
+        }
+        finally {
+            if (Test-Path $staged) { Remove-Item -Recurse -Force $staged }
         }
     }
-    else {
-        Copy-Item -Recurse -Force $sourceRoot $target
+    if (-not (Test-Path $nativeCmd) -or -not (Test-Path $nativeExe) -or -not (Test-Path $versionFile)) {
+        throw "Existing Praxis $Version installation is incomplete. Remove $target and retry."
     }
 
     if ($NoActivate) {

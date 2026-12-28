@@ -37,8 +37,13 @@ module FileTestReportEvidence =
         let outcome (result: XElement) =
             attribute "outcome" result |> Option.defaultValue "" |> fun value -> value.ToLowerInvariant()
 
+        let summaries = document.Root.Elements(trxNamespace + "ResultSummary") |> Seq.toList
+
+        let failedRun =
+            summaries |> List.choose (attribute "outcome") |> List.tryFind (fun value -> failingTrxOutcomes.Contains(value.ToLowerInvariant()))
+
         let counters =
-            document.Root.Elements(trxNamespace + "ResultSummary")
+            summaries
             |> Seq.collect (fun summary -> summary.Elements(trxNamespace + "Counters"))
             |> Seq.tryHead
 
@@ -57,13 +62,18 @@ module FileTestReportEvidence =
                 | true, value -> Some value
                 | _ -> None)
 
-        TestReportReading.Report
-            { Format = "TRX"
-              Executed = max results.Length (counted [ "executed" ])
-              // Counters cannot add passes the results do not show.
-              Passed = (if results.IsEmpty then counted [ "passed" ] else resultPasses)
-              Failed = max resultFailures (counted [ "failed"; "error"; "timeout"; "aborted" ])
-              FinishedAt = finished }
+        let failed = max resultFailures (counted [ "failed"; "error"; "timeout"; "aborted" ])
+
+        match failedRun with
+        | Some outcome when failed = 0 -> TestReportReading.FailedRun("TRX", outcome)
+        | _ ->
+            TestReportReading.Report
+                { Format = "TRX"
+                  Executed = max results.Length (counted [ "executed" ])
+                  // Counters cannot add passes the results do not show.
+                  Passed = (if results.IsEmpty then counted [ "passed" ] else resultPasses)
+                  Failed = failed
+                  FinishedAt = finished }
 
     let private junit (document: XDocument) : TestReportReading =
         let local (element: XElement) = element.Name.LocalName

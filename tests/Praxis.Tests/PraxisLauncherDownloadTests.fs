@@ -83,9 +83,9 @@ exec "{realCurl ()}" "$@"
         if File.Exists file then int (File.ReadAllText(file).Trim()) else 0
 
     /// Runs a copy of the launcher in a project that pins 9.9.9.
-    let private launch (temporary: string -> string) (releaseRoot: string) (curlDirectory: string) (attempts: int) =
+    let private launchPinned (pin: string) (temporary: string -> string) (releaseRoot: string) (curlDirectory: string) (attempts: int) =
         let project = temporary "praxis-launcher-project"
-        File.WriteAllText(Path.Combine(project, "ros.json"), """{"rosVersion":"9.9.9"}""")
+        File.WriteAllText(Path.Combine(project, "ros.json"), $"""{{"rosVersion":"{pin}"}}""")
         File.Copy(repositoryFile "starter/greenfield/praxis", Path.Combine(project, "praxis"))
         let home = temporary "praxis-launcher-home"
         let installerUrl = "file://" + repositoryFile "scripts/install-native.sh"
@@ -103,6 +103,33 @@ exec "{realCurl ()}" "$@"
                   "PATH", curlDirectory + string Path.PathSeparator + path ]
 
         result, Path.Combine(home, "tools", "praxis", "9.9.9")
+
+    let private launch = launchPinned "9.9.9"
+
+    /// Runs the installer itself with `binaries` first on PATH.
+    let private install (home: string) (releaseRoot: string) (binaries: string) (arguments: string list) =
+        let path = Environment.GetEnvironmentVariable "PATH" |> Option.ofObj |> Option.defaultValue ""
+
+        CliHarness.run
+            "sh"
+            ([ repositoryFile "scripts/install-native.sh"; "--install-base"; home ] @ arguments)
+            [ "ECHELON_RELEASE_BASE_URL", $"file://{releaseRoot}"
+              "PRAXIS_DOWNLOAD_ATTEMPTS", "1"
+              "PATH", binaries + string Path.PathSeparator + path ]
+
+    /// A directory whose `name` runs `body`; `real_NAME` in it is the real one.
+    let private fakeCommand (name: string) (temporary: string -> string) (body: string) =
+        let directory = temporary $"praxis-installer-fake-{name}"
+        let real = (CliHarness.run "sh" [ "-c"; $"command -v {name}" ] []).Out.Trim()
+        writeExecutable (Path.Combine(directory, name)) $"#!/bin/sh\nreal_{name}='{real}'\n{body}\n"
+        directory
+
+    let private fakeCopy = fakeCommand "cp"
+
+    let private names (directory: string) =
+        Directory.GetFileSystemEntries directory |> Array.map (fun (entry: string) -> Path.GetFileName entry) |> Array.sort |> Array.toList
+
+    let private bundle = [ "VERSION"; "echelon"; "praxis"; "praxis-bin" ]
 
     let private supported (body: string -> (string -> string) -> unit) =
         match rid with
@@ -166,6 +193,96 @@ exec "{realCurl ()}" "$@"
                       CliPort.matches "Checksum verification failed" result.Err
                       Assert.equal 2 (calls curl)
                       Assert.isTrue (not (Directory.Exists installed)) "nothing installed") }
+
+          { Name = "praxis launcher and installer: a version that is not MAJOR.MINOR.PATCH is refused before anything is downloaded"
+            Run =
+              fun () ->
+                  supported (fun rid temporary ->
+                      let published = release temporary rid false
+
+                      for version in [ "9.9.9/../../../other-owner"; "9.9.9.9"; "9.9.9-rc.1"; "9.9"; "v9.9.9" ] do
+                          let curl = fakeCurl temporary "file:" 0
+                          let launched, _ = launchPinned version temporary published curl 1
+                          Assert.isTrue (launched.Exit <> 0) $"the launcher must refuse '{version}'"
+                          CliPort.contains "no usable pinned version" launched.Err
+
+                          let home = temporary "praxis-installer-home"
+                          let installed = install home published curl [ "--version"; version ]
+                          Assert.isTrue (installed.Exit <> 0) $"the installer must refuse '{version}'"
+                          CliPort.contains "is not an exact MAJOR.MINOR.PATCH version" installed.Err
+                          Assert.equal 0 (calls curl)
+                          Assert.equal [] (names home)) }
+
+          { Name = "praxis installer: an install interrupted while copying leaves no version directory, and a retry succeeds"
+            Run =
+              fun () ->
+                  supported (fun rid temporary ->
+                      let published = release temporary rid false
+                      let home = temporary "praxis-installer-home"
+                      let interrupted = fakeCopy temporary "for last; do :; done\nmkdir -p \"$last\"\necho partial > \"$last/praxis\"\nexit 1"
+                      let first = install home published interrupted [ "--version"; "9.9.9" ]
+                      Assert.isTrue (first.Exit <> 0) "the interrupted install must fail"
+                      Assert.equal [] (names (Path.Combine(home, "tools", "praxis")))
+
+                      let retry = install home published (temporary "praxis-installer-no-fakes") [ "--version"; "9.9.9" ]
+                      CliPort.exitCode 0 retry
+                      Assert.equal bundle (names (Path.Combine(home, "tools", "praxis", "9.9.9")))) }
+
+          { Name = "praxis installer: an install that loses a race succeeds and nests no copy"
+            Run =
+              fun () ->
+                  supported (fun rid temporary ->
+                      let published = release temporary rid false
+                      let home = temporary "praxis-installer-home"
+                      let target = Path.Combine(home, "tools", "praxis", "9.9.9")
+                      // The other install finishes just as this one starts copying.
+                      let overtaken = fakeCopy temporary $"[ -d '{target}' ] || \"$real_cp\" -R \"$2\" '{target}'\nexec \"$real_cp\" \"$@\""
+                      let result = install home published overtaken [ "--version"; "9.9.9" ]
+                      CliPort.exitCode 0 result
+                      Assert.equal bundle (names target)
+                      Assert.equal [ "9.9.9"; "current" ] (names (Path.Combine(home, "tools", "praxis")))) }
+
+          { Name = "praxis installer: without mv -T, losing a race to two other installs still succeeds"
+            Run =
+              fun () ->
+                  supported (fun rid temporary ->
+                      let published = release temporary rid false
+                      let home = temporary "praxis-installer-home"
+                      let target = Path.Combine(home, "tools", "praxis", "9.9.9")
+                      // One install finishes, and another has just moved into it, as this one moves.
+                      let overtaken =
+                          fakeCommand
+                              "mv"
+                              temporary
+                              $"[ \"$1\" != -T ] || exit 1\nif [ \"$2\" = '{target}' ]; then cp -R \"$1\" \"$2\"; cp -R \"$1\" \"$2/9.9.9\"; fi\nexec \"$real_mv\" \"$@\""
+
+                      CliPort.exitCode 0 (install home published overtaken [ "--version"; "9.9.9" ])
+                      Assert.equal bundle (names target)) }
+
+          { Name = "praxis installer: simultaneous first installs all succeed"
+            Run =
+              fun () ->
+                  supported (fun rid temporary ->
+                      let published = release temporary rid false
+                      let noFakes = temporary "praxis-installer-no-fakes"
+
+                      for _ in 1..5 do
+                          let home = temporary "praxis-installer-home"
+
+                          [| for _ in 1..6 -> Threading.Tasks.Task.Run(fun () -> install home published noFakes [ "--version"; "9.9.9" ]) |]
+                          |> Array.iter (fun running -> CliPort.exitCode 0 running.Result)
+
+                          Assert.equal bundle (names (Path.Combine(home, "tools", "praxis", "9.9.9")))
+                          Assert.equal [ "9.9.9"; "current" ] (names (Path.Combine(home, "tools", "praxis")))) }
+
+          { Name = "praxis installer: the PowerShell installer checks the version first, and copies beside the target before moving"
+            Run =
+              fun () ->
+                  let installer = File.ReadAllText(repositoryFile "scripts/install-native.ps1")
+                  let check = installer.IndexOf @"$Version -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+\z'"
+                  Assert.isTrue (check >= 0 && check < installer.IndexOf "/releases/download/v$Version") "the version check must come before the address"
+                  CliPort.contains "[IO.Directory]::Move($staged, $target)" installer
+                  Assert.isTrue (not (installer.Contains "Copy-Item -Recurse -Force $sourceRoot $target")) "the installer must not copy straight into the target" }
 
           { Name = "praxis launcher: the PowerShell launcher and installer retry downloads and keep the checksum comparison"
             Run =

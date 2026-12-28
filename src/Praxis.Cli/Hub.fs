@@ -272,7 +272,7 @@ module Hub =
     let defaultPort = 4320
 
     let usage =
-        "Usage: praxis [--root PATH] hub register PATH [--name NAME] | hub unregister ID | hub repos | hub create REPO-ID \"title\" [--tag T] [--priority P] [--description D] [--id ID] [--actor NAME] [--file PATH[=NAME]] | hub work [--repo ID] [--tag T] [--status S] | hub serve [--port N] [--host H]"
+        "Usage: praxis [--root PATH] hub register PATH [--name NAME] | hub unregister ID | hub repos | hub create REPO-ID \"title\" [--tag T] [--priority P] [--description D] [--id ID] [--actor NAME] [--file PATH[=NAME]] | hub work [--repo ID] [--tag T] [--status S] | hub serve [--port N] [--host H] [--allow-host NAME]"
 
     let private registryPath root = Path.Combine(root, ".ros", "hub", "registry.json")
     let private registryMarkdownPath root = Path.Combine(root, ".ros", "hub", "registry.md")
@@ -734,14 +734,13 @@ module HubWeb =
         | HubWebRoute.MethodNotAllowed -> HttpMessages.text 405 "method not allowed"
 
     let serve (root: string) (arguments: string list) : int =
-        match WebInterface.parseServeOptions Hub.defaultPort arguments with
+        let allowedHosts, options = Praxis.Application.Web.RequestOrigin.takeAllowedHosts arguments
+        match WebInterface.parseServeOptions Hub.defaultPort options with
         | Error message ->
             eprintfn "ERROR %s" message
             2
         | Ok(host, port) ->
-            HttpHost.serve
-                host
-                port
+            HttpHost.serve host port allowedHosts
                 [ $"Praxis hub: http://{host}:{port} (hub root: {root})"
                   "Bound to localhost by default; this server has no authentication and can create work items and run commands in every registered repository -- do not expose it beyond your own machine without adding one." ]
                 (UrlGate.serve Praxis.Application.Web.UrlState.hub (handle root))

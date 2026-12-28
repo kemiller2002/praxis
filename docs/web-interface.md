@@ -30,6 +30,28 @@ request (1 MB for other request bodies). Only pass `--host 0.0.0.0` (or
 otherwise expose it beyond your own machine) if you've put your own
 authentication or network boundary in front of it.
 
+So that a page on another site cannot act through your browser, the server
+answers `403` to:
+
+- a request other than `GET`, `HEAD` or `OPTIONS` whose `Origin` header names
+  another site (another port on this machine counts as one), or that has no `Origin` and whose `Sec-Fetch-Site` is not
+  `same-origin` or `none`. Clients that send neither, such as `curl`, are
+  not affected;
+- with `--host 0.0.0.0`, any request whose `Host` is not `localhost`, a numeric address, this
+  machine's name or an `--allow-host` name.
+
+This is not authentication. When the server is reached under another name, for
+example behind a reverse proxy, add each name:
+
+```bash
+./praxis web serve --host 0.0.0.0 --allow-host praxis.example.com
+```
+
+`--allow-host` may be repeated, and `hub serve` takes it too. Bound to a single
+address, such as the default, the server answers only to that address (and
+`localhost` for `127.0.0.1`), with `404` for any other `Host`: a proxy in front
+of it must send that address as `Host`.
+
 ## Using it
 
 - **Queue** (`/`): capture a work item (title, tags, priority, description,

@@ -123,6 +123,18 @@ module CompletionGateNegativeControlTests =
                       completeWith root "WI-FAILED-TRX" "reports/failed.trx"
                       |> refused root "WI-FAILED-TRX" "tests evidence 'reports/failed.trx' refuted: TRX test report records 1 failed test(s)") }
 
+          { Name = "work complete: a TRX whose run failed or aborted is refused even when no test is marked failed"
+            Run =
+              fun () ->
+                  withRepository (fun root ->
+                      let crashed (outcome: string) = (trx [ "Passed" ] afterStart).Replace("outcome=\"Completed\"", $"outcome=\"{outcome}\"")
+
+                      for outcome in [ "Failed"; "Aborted"; "Error"; "Timeout" ] do
+                          CliHarness.write root $"reports/{outcome}.trx" (crashed outcome)
+
+                          completeWith root $"WI-RUN-{outcome.ToUpperInvariant()}" $"reports/{outcome}.trx"
+                          |> refused root $"WI-RUN-{outcome.ToUpperInvariant()}" $"TRX test report records that the run itself ended as '{outcome}'") }
+
           { Name = "work complete: a JUnit report recording a failure is refused as tests evidence"
             Run =
               fun () ->

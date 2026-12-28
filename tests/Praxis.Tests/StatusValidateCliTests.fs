@@ -221,4 +221,81 @@ module StatusValidateCliTests =
                       Assert.equal (expected.["textStdout"].GetValue<string>()) text.Out
                       Assert.equal (expected.["textStderr"].GetValue<string>()) text.Err) } ]
 
-    let tests = statusTests @ validateTests
+    // ------------------------------------------------------- base revision
+
+    let private withInitialized test =
+        let root = CliHarness.initializedRepository "praxis-validate" None
+
+        try
+            test root
+        finally
+            CliHarness.removeDirectory root
+
+    let private validateAgainst root (baseRevision: string) (arguments: string list) =
+        CliHarness.rosWith root [ "PRAXIS_BASE_REF", baseRevision ] arguments
+
+    let private findingsNamed (path: string) (field: string) (result: CliHarness.Run) =
+        CliGolden.items (CliGolden.parse result.Out).["findings"]
+        |> List.filter (fun finding -> CliGolden.text finding "path" = Some path && CliGolden.text finding "field" = Some field)
+
+    let private baseRevisionTests =
+        [ { Name = "validate: a base revision that does not resolve is an error that says how to fix it"
+            Run =
+              fun () ->
+                  withInitialized (fun root ->
+                      CliGolden.expectExit 0 (validateAgainst root "HEAD" [ "validate" ])
+
+                      // A typo, and the commit a force-push left behind.
+                      for revision in [ "orgin/main"; "1234567890123456789012345678901234567890" ] do
+                          let result = validateAgainst root revision [ "validate"; "--json" ]
+                          CliGolden.expectExit 1 result
+                          let finding = Assert.single (findingsNamed ".git" "base_ref" result)
+                          CliGolden.contains revision (CliGolden.text finding "message" |> Option.defaultValue "")
+                          CliGolden.contains "PRAXIS_BASE_REF" (CliGolden.text finding "repair" |> Option.defaultValue "")
+                          CliGolden.contains "force-push" (CliGolden.text finding "repair" |> Option.defaultValue "")
+
+                          let work = validateAgainst root revision [ "work"; "validate"; "--json" ]
+                          CliGolden.expectExit 1 work
+                          Assert.single (findingsNamed ".git" "base_ref" work) |> ignore) }
+
+          { Name = "validate: the all-zero base revision of a new branch is accepted with a note"
+            Run =
+              fun () ->
+                  withInitialized (fun root ->
+                      let result = validateAgainst root (String('0', 40)) [ "validate" ]
+                      CliGolden.expectExit 0 result
+                      CliGolden.contains "NOTE" result.Err
+                      CliGolden.contains "PRAXIS_BASE_REF is all zeros" result.Err) } ]
+
+    // --------------------------------------------------------- queue shape
+
+    let private queueShapeTests =
+        [ { Name = "validate: a queue file without an items list is a finding, never a pass or a crash"
+            Run =
+              fun () ->
+                  withInitialized (fun root ->
+                      for content in
+                          [ "{}"; """{"items":null}"""; """{"items":{}}"""; """{"items":"none"}"""; "[]"; "null"; "1"; ""; "{"
+                            """{"items":[1]}"""; """{"items":[null]}"""; """{"items":[{"id":1}]}"""; """{"items":[{"id":"\ud800"}]}"""; """{"items":[],"items":{}}""" ] do
+                          CliHarness.write root CliGolden.queuePath content
+
+                          for result in
+                              [ validateAgainst root "HEAD" [ "validate"; "--json" ]
+                                CliHarness.ros root [ "work"; "backlog-validate"; "--json" ] ] do
+                              CliGolden.expectExit 1 result
+                              Assert.single (findingsNamed CliGolden.queuePath "items" result) |> ignore
+
+                      CliHarness.write root CliGolden.queuePath """{"items":[]}"""
+                      CliGolden.expectExit 0 (CliHarness.ros root [ "work"; "backlog-validate"; "--json" ])) }
+          { Name = "add: a queue file that is not an object is refused, not a crash"
+            Run =
+              fun () ->
+                  withInitialized (fun root ->
+                      for content in [ "[]"; "null" ] do
+                          CliHarness.write root CliGolden.queuePath content
+                          let result = CliHarness.ros root [ "add"; "something" ]
+                          Assert.isTrue (result.Exit = 1 || result.Exit = 2) $"expected a refusal, received exit {result.Exit}: {result.Err}"
+                          CliGolden.contains "queue.json must contain a JSON object" result.Err
+                          Assert.equal content (CliHarness.read root CliGolden.queuePath)) } ]
+
+    let tests = statusTests @ validateTests @ baseRevisionTests @ queueShapeTests

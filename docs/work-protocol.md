@@ -31,7 +31,7 @@ For substantial execution, record meaningful plan units with `./praxis step begi
 
 `.ros/context/current.json` is local work context. Its `actor` field is the last actor to transition work. It is not provenance and is never used to attribute anything. `.ros/events/events.jsonl` contains small immutable, idempotently identified semantic events and durable file attribution. Each work event carries `actor`, the structured identity of the process that performed the transition (`kind`, `id`, and `provider`/`model`/`runtime` when applicable). Praxis resolves it the same way it resolves the execution's identity and never inherits it from stored context. `./praxis provenance record` appends `artifact.contributed` events. Each one records the actor, the execution, the operation, the reason, the evidence, lineage, and the before/after content digests of the attributed artifact. See `agent-provenance.md`. `.ros/telemetry/executions/` contains per-execution observations linked from work context and events. These files do not replace the external work item.
 
-Completion validates configured evidence types and paths before changing state. A `tests` evidence file that is a machine-readable test report (a VSTest `.trx`, or JUnit XML in a `.xml` file) must not contradict the completion it is offered for: a report that records a failed, errored, timed-out or aborted test, or no passing test, is refused, and so is a TRX whose run finished before the item's first `work.started` event (stale evidence). The refusal exits `1` with `ERROR tests evidence 'PATH' refuted: REASON` and changes nothing. Any other `tests` file keeps its existing meaning: an attestation that the evidence exists, not a proof of behaviour. `./praxis validate` also reports a live work item whose `complete` or `abandoned` state the event log never recorded (no `work.completed` / `work.abandoned` event for it): a terminal state is reached only through a transition, never by editing `.ros/context/current.json`. `./praxis validate` rejects meaningful dirty paths when enforcement is enabled and neither active context nor a completed event attributes them. Committed changes that were made without an active work item are repaired with `./praxis work reconcile` (see "Post-hoc attribution reconciliation" below), never by touching files. CI is the authoritative enforcement boundary; hooks are optional convenience.
+Completion validates configured evidence types and paths before changing state. A `tests` evidence file that is a machine-readable test report (a VSTest `.trx`, or JUnit XML in a `.xml` file) must not contradict the completion it is offered for: a report that records a failed, errored, timed-out or aborted test, or no passing test, is refused, so is a TRX whose own summary says the run failed or was aborted even though no test is marked failed (a crashed test host, for example), and so is a TRX whose run finished before the item's first `work.started` event (stale evidence). The refusal exits `1` with `ERROR tests evidence 'PATH' refuted: REASON` and changes nothing. Any other `tests` file keeps its existing meaning: an attestation that the evidence exists, not a proof of behaviour. `./praxis validate` also reports a live work item whose `complete` or `abandoned` state the event log never recorded (no `work.completed` / `work.abandoned` event for it): a terminal state is reached only through a transition, never by editing `.ros/context/current.json`. `./praxis validate` rejects meaningful dirty paths when enforcement is enabled and neither active context nor a completed event attributes them. Committed changes that were made without an active work item are repaired with `./praxis work reconcile` (see "Post-hoc attribution reconciliation" below), never by touching files. CI is the authoritative enforcement boundary; hooks are optional convenience.
 
 When the Praxis executable genuinely cannot run, an agent may write the approved runtime-free envelope and let `./praxis reconcile --envelope FILE` enter the same planners and canonical stores. The envelope is proposed input, not state; do not edit `.ros` files directly. See [`fallback-reconciliation.md`](fallback-reconciliation.md). This is distinct from `work reconcile`, which repairs Git attribution after work was committed without an active work item.
 
@@ -200,7 +200,8 @@ Completion readiness has six independent facets, each `satisfied`,
 - `implementation-complete` / `behavior-verified`: the `implementation` /
   `tests` evidence was supplied (an attestation, not a proof; a test report
   offered as `tests` evidence is refused before the gate when it records
-  failures, no passing test, or a run older than the work item, see above).
+  failures, a failed run, no passing test, or a run older than the work item,
+  see above).
 - `architecture-verified`: satisfied only when Dokimos reports `pass` (a
   regression fully covered by valid exceptions is already a `pass` in
   Dokimos's own verdict) and Ordo does not recommend `require-design-review`
@@ -677,6 +678,15 @@ a person commits meaningful changes while no work item is active, and a later
 ERROR src/report.fs:work_items: meaningful change has no active or completed work-item attribution
 ```
 
+`validate` and `status` also report a base revision that is not a commit in the
+repository (`.git:base_ref`), because the changes since it cannot be checked.
+Fetch it (`git fetch origin REVISION`; in CI, check out with `fetch-depth: 0`)
+or correct the variable. After a force-push the previous commit is on no
+branch: fetch it by its full ID, or set `PRAXIS_BASE_REF` to the merge base
+with the default branch. An unset or empty base is accepted, and so is the
+all-zero revision GitHub sends for a new branch; `validate` prints a note for
+the latter that commits already on the branch were not checked.
+
 `./praxis work reconcile` repairs that gap after the fact, **using Git history as
 evidence**, and records that it did so. It is recovery, not a substitute for
 the protocol: the reconciled work was *not* attributed when it was done, and
@@ -849,9 +859,11 @@ with its own small lifecycle: `captured -> ready -> {blocked, abandoned}`.
 ./praxis work abandon --id WI-0002 --occurred-at TIMESTAMP --reason "no longer relevant"
 ```
 
-Canonical storage is `.ros/work/queue.json`; `.ros/work/queue.md` is a
-generated human-readable projection, and `.ros/work/items/<ID>.md` is an
-optional free-form detail file `work show` will include when present.
+Canonical storage is `.ros/work/queue.json` (`validate` reports one that is
+not valid JSON or has no usable `items` list; restore it from version
+control); `.ros/work/queue.md` is a generated human-readable projection, and
+`.ros/work/items/<ID>.md` is an optional free-form detail file `work show`
+will include when present.
 
 When two branches each capture backlog rows, `queue.json` and `queue.md`
 conflict in Git. Do not take one side's queue, which drops the other

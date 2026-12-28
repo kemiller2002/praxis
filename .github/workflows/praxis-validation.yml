@@ -113,6 +113,15 @@ jobs:
       - name: F#/.NET-only repository invariant
         run: ./praxis architecture check
       - run: ./praxis registry check
+      # After a force-push the previous commit is on no branch, so a full
+      # clone lacks it. Validation still fails when it cannot be fetched.
+      - name: Fetch the base revision when the clone lacks it
+        run: |
+          case "$PRAXIS_BASE_REF" in
+            *[!0]*) git cat-file -e "$PRAXIS_BASE_REF^{commit}" 2>/dev/null || git fetch --no-tags origin "$PRAXIS_BASE_REF" || true ;;
+          esac
+        env:
+          PRAXIS_BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
       - run: ./praxis validate
         env:
           PRAXIS_BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -143,6 +152,15 @@ jobs:
         with:
           dotnet-version: "10.0.x"
       - run: dotnet build tests/Praxis.Tests/Praxis.Tests.fsproj --configuration Release
+      # After a force-push the previous commit is on no branch, so a full
+      # clone lacks it. Validation still fails when it cannot be fetched.
+      - name: Fetch the base revision when the clone lacks it
+        run: |
+          case "$PRAXIS_BASE_REF" in
+            *[!0]*) git cat-file -e "$PRAXIS_BASE_REF^{commit}" 2>/dev/null || git fetch --no-tags origin "$PRAXIS_BASE_REF" || true ;;
+          esac
+        env:
+          PRAXIS_BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
       - name: The pinned release validates this repository
         run: dotnet tests/Praxis.Tests/bin/Release/net10.0/Praxis.Tests.dll --suite pinned-release
         env:

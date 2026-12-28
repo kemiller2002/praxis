@@ -1,5 +1,6 @@
 namespace Praxis.Infrastructure.Work
 
+open System
 open System.IO
 open System.Text.Encodings.Web
 open System.Text.Json
@@ -18,9 +19,30 @@ module FileBacklogQueueRepository =
     let internal serializerOptions =
         JsonSerializerOptions(WriteIndented = true, IndentSize = 2, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping)
 
+    /// A property of a JSON object; `None` when it is absent or the value is
+    /// not an object.
+    let private property (name: string) (element: JsonElement) =
+        match element.ValueKind with
+        | JsonValueKind.Object ->
+            match element.TryGetProperty name with
+            | true, value -> Some value
+            | _ -> None
+        | _ -> None
+
+    /// A row's id; `None` when it is absent or not text, which includes text
+    /// with a broken escape.
+    let private rowId (element: JsonElement) : string option =
+        match property "id" element with
+        | Some id when id.ValueKind = JsonValueKind.String ->
+            try
+                id.GetString() |> Option.ofObj
+            with :? InvalidOperationException ->
+                None
+        | _ -> None
+
     let private parseItem (element: JsonElement) =
-        match element.TryGetProperty "id" with
-        | true, id when id.ValueKind = JsonValueKind.String ->
+        match rowId element with
+        | Some id ->
             let status =
                 match element.TryGetProperty "status" with
                 | true, value when value.ValueKind = JsonValueKind.String -> value.GetString()
@@ -32,10 +54,34 @@ module FileBacklogQueueRepository =
                 | _ -> None
 
             Some
-                { Id = id.GetString()
+                { Id = id
                   Status = status
                   Priority = priority }
         | _ -> None
+
+    /// Why the queue file holds no usable list of rows, or `None`. Rows that
+    /// could not be read would otherwise silently count as no rows.
+    let private shapeProblem (queue: JsonElement) =
+        match queue.ValueKind, property "items" queue with
+        | kind, _ when kind <> JsonValueKind.Object -> Some "queue.json must contain a JSON object"
+        | _, None -> Some "queue.json has no 'items'; expected an array of work items"
+        | _, Some items when items.ValueKind <> JsonValueKind.Array -> Some "queue.json 'items' must be an array"
+        | _, Some items ->
+            items.EnumerateArray()
+            |> Seq.tryFindIndex (rowId >> Option.isNone)
+            |> Option.map (fun index -> $"queue.json 'items' entry {index} must be an object with a text 'id'")
+
+    let shapeFindings (root: string) : BacklogQueueFinding list =
+        let path = queuePath root
+
+        if not (File.Exists path) then
+            []
+        else
+            try
+                use document = JsonDocument.Parse(File.ReadAllText path)
+                shapeProblem document.RootElement |> Option.map BacklogQueueValidation.shapeFinding |> Option.toList
+            with :? JsonException as error ->
+                [ BacklogQueueValidation.shapeFinding $"queue.json is not valid JSON: {error.Message}" ]
 
     let readItems (root: string) : BacklogQueueItemRecord list =
         let path = queuePath root
@@ -45,8 +91,8 @@ module FileBacklogQueueRepository =
         else
             use document = JsonDocument.Parse(File.ReadAllText path)
 
-            match document.RootElement.TryGetProperty "items" with
-            | true, items when items.ValueKind = JsonValueKind.Array ->
+            match property "items" document.RootElement with
+            | Some items when items.ValueKind = JsonValueKind.Array ->
                 items.EnumerateArray() |> Seq.choose parseItem |> Seq.toList
             | _ -> []
 
@@ -60,8 +106,8 @@ module FileBacklogQueueRepository =
         else
             use document = JsonDocument.Parse(File.ReadAllText path)
 
-            match document.RootElement.TryGetProperty "nextSeq" with
-            | true, value when value.ValueKind = JsonValueKind.Number ->
+            match property "nextSeq" document.RootElement with
+            | Some value when value.ValueKind = JsonValueKind.Number ->
                 match value.TryGetInt32() with
                 | true, seq -> seq
                 | _ -> 1

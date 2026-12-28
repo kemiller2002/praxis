@@ -16,7 +16,14 @@ type BacklogQueueFinding =
 /// than rejecting parse.
 [<RequireQualifiedAccess>]
 module BacklogQueueValidation =
-    let private queuePath = ".ros/work/queue.json"
+    let queuePath = ".ros/work/queue.json"
+
+    /// The field a queue file with no usable list of rows is reported under.
+    let queueItemsField = "items"
+
+    let shapeFinding (message: string) : BacklogQueueFinding =
+        { Path = queuePath; Field = queueItemsField; Message = message }
+
     let private statusValues = set [ "captured"; "ready"; "blocked"; "abandoned"; "complete" ]
     let private priorityValues = set [ "high"; "medium"; "low" ]
 
