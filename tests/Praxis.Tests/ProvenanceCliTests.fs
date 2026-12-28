@@ -87,6 +87,26 @@ module ProvenanceCliTests =
                       CliPort.exitCode 2 result
                       CliPort.contains "unknown actor kind 'robot'" result.Err) } ]
 
+    /// Every way an identity can be given: found in the environment, declared,
+    /// passed as a flag, set by a CI service, or absent. None is authenticated.
+    let private assuranceCases =
+        [ "a runtime found in the environment", [ "CLAUDE_CODE_SESSION_ID", "s-1" ], []
+          "a declared human", [], [ "--actor-kind"; "human"; "--actor"; "kevin" ]
+          "a CI service", [ "GITHUB_ACTIONS", "true"; "GITHUB_RUN_ID", "42" ], []
+          "no identity at all", [], [] ]
+
+    let private assuranceCaseTest (name: string, environment, flags) =
+        { Name = $"provenance cli: identity never claims more than self-reported assurance: {name}"
+          Run = fun () ->
+              CliPort.withRepository "Provenance Assurance" (fun root ->
+                  let json = identity root environment flags
+                  CliPort.exitCode 0 json
+                  Assert.equal "self-reported" (CliPort.text ((CliPort.parse json.Out)["assurance"]))
+
+                  let text = CliHarness.rosWith root environment ([ "provenance"; "identity" ] @ flags)
+                  CliPort.exitCode 0 text
+                  CliPort.contains "assurance: self-reported provenance, not authentication" text.Out) }
+
     let private events root =
         File.ReadAllLines(Path.Combine(root, ".ros", "events", "events.jsonl"))
         |> Array.filter (fun line -> line <> "")
@@ -141,4 +161,4 @@ module ProvenanceCliTests =
                         """{"agentToAgentRevisions":[],"humanCorrectionsOfAgentWork":[],"humanApprovedAgentWork":[],"hotspots":[]}"""
                         (audit["collaboration"])) } ]
 
-    let tests = actorTests @ followupTests
+    let tests = actorTests @ List.map assuranceCaseTest assuranceCases @ followupTests

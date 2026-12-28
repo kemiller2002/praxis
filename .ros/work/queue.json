@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "repository": "repository-operating-system",
-  "nextSeq": 129,
+  "nextSeq": 131,
   "items": [
     {
       "id": "WI-0001",
@@ -7723,6 +7723,27 @@
       "createdByActor": {
         "kind": "agent",
         "id": "claude-code",
+        "provider": "anthropic",
+        "model": "unknown",
+        "runtime": "claude-code"
+      },
+      "source": "manual",
+      "sourceReference": null
+    },
+    {
+      "id": "WI-0130",
+      "title": "No test checks the assurance label on provenance identity",
+      "description": "Reporting attested instead of self-reported passed the whole suite.",
+      "tags": [],
+      "priority": "medium",
+      "status": "ready",
+      "attachments": [],
+      "createdAt": "2026-12-28T00:15:59.000Z",
+      "updatedAt": "2026-12-28T00:15:59.000Z",
+      "createdBy": "unknown",
+      "createdByActor": {
+        "kind": "agent",
+        "id": "anthropic/claude-code",
         "provider": "anthropic",
         "model": "unknown",
         "runtime": "claude-code"
