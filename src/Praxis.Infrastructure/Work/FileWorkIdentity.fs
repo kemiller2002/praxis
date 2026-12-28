@@ -2,6 +2,7 @@ namespace Praxis.Infrastructure.Work
 
 open System
 open System.IO
+open System.Text.Json
 open System.Text.Json.Nodes
 open Praxis.Domain.Work
 open Praxis.Infrastructure.Json
@@ -23,24 +24,31 @@ module FileWorkIdentity =
     let private normalized (node: JsonNode) =
         if isNull node then "null" else CanonicalJson.stabilize node |> CanonicalJson.serializeCompact
 
+    let private readRecords (field: string) (json: string) =
+        match JsonNode.Parse json with
+        | :? JsonObject as root ->
+            match root[field] with
+            | :? JsonArray as items ->
+                items
+                |> Seq.choose (function
+                    | :? JsonObject as item ->
+                        match item["id"] with
+                        | :? JsonValue as id -> Some(id.GetValue<string>(), normalized item)
+                        | _ -> None
+                    | _ -> None)
+                |> Map.ofSeq
+            | _ -> Map.empty
+        | _ -> Map.empty
+
+    /// An unreadable store holds no records to compare; `validate` reports
+    /// what is wrong with it.
     let private records (field: string) (text: string option) =
-        text
-        |> Option.map (fun json ->
-            match JsonNode.Parse json with
-            | :? JsonObject as root ->
-                match root[field] with
-                | :? JsonArray as items ->
-                    items
-                    |> Seq.choose (function
-                        | :? JsonObject as item ->
-                            match item["id"] with
-                            | :? JsonValue as id -> Some(id.GetValue<string>(), normalized item)
-                            | _ -> None
-                        | _ -> None)
-                    |> Map.ofSeq
-                | _ -> Map.empty
-            | _ -> Map.empty)
-        |> Option.defaultValue Map.empty
+        try
+            text |> Option.map (readRecords field) |> Option.defaultValue Map.empty
+        with
+        | :? JsonException
+        | :? InvalidOperationException
+        | :? ArgumentException -> Map.empty
 
     let private viewOf (read: string -> string option) : WorkIdentityView =
         { ContextItems = records "workItems" (read contextPath)

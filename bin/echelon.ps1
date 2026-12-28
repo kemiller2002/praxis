@@ -24,6 +24,11 @@ Usage:
 }
 
 function Invoke-Installer([string]$Name, [string]$RequestedVersion) {
+    # The version becomes part of a download address, where anything but an
+    # exact version, such as `1/../..`, could name another repository.
+    if ($RequestedVersion -and $RequestedVersion -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+\z') {
+        throw "Refusing to install ${Name}: '$RequestedVersion' is not an exact MAJOR.MINOR.PATCH version. Correct it in .echelon/toolchain.json or on the command line."
+    }
     $ref = if ($RequestedVersion) { "v$RequestedVersion" } else { "main" }
     $uri = "https://raw.githubusercontent.com/kemiller2002/$Name/$ref/scripts/install-native.ps1"
     $temp = Join-Path ([IO.Path]::GetTempPath()) ("echelon-" + [Guid]::NewGuid().ToString("N") + ".ps1")
@@ -103,7 +108,7 @@ function Get-InstalledVersions([string]$Name) {
 
     return @(
         Get-ChildItem -Path $root -Directory -ErrorAction SilentlyContinue |
-            Where-Object { $_.Name -ne "current" } |
+            Where-Object { $_.Name -ne "current" -and $_.Name -notlike ".*" } |
             Sort-Object Name |
             ForEach-Object { $_.Name }
     )

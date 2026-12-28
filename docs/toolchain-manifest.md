@@ -10,7 +10,7 @@ Example:
       "praxis": "3.4.0"
     }
 
-Running echelon setup from that repository installs those exact stable releases. If the manifest is absent, echelon setup installs the latest stable Ordo and Praxis releases.
+Running echelon setup from that repository installs those exact stable releases. A pin must be an exact `MAJOR.MINOR.PATCH`: the version becomes part of a download address, so `echelon setup`, `echelon install` and `echelon doctor --fix` refuse anything else before downloading. If the manifest is absent, echelon setup installs the latest stable Ordo and Praxis releases.
 
 ## Who writes the Praxis pin
 

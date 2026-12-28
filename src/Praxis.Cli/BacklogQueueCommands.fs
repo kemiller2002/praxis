@@ -32,11 +32,15 @@ module BacklogQueueCommands =
     /// The raw backlog rows' own findings plus their agreement with the live
     /// context (`BacklogQueueValidation.contextDisagreements`), and live
     /// terminal states the event log does not back. `validate` reports all.
+    /// A queue file without readable rows is itself the finding.
     let findings root : Result<BacklogQueueFinding list, string> =
         FileWorkListRepository.readContextItems root
         |> Result.map (fun contextItems ->
-            let items = FileBacklogQueueRepository.readItems root
-            BacklogQueueValidation.findings items @ BacklogQueueValidation.contextDisagreements items (liveStates contextItems))
+            match FileBacklogQueueRepository.shapeFindings root with
+            | [] ->
+                let items = FileBacklogQueueRepository.readItems root
+                BacklogQueueValidation.findings items @ BacklogQueueValidation.contextDisagreements items (liveStates contextItems)
+            | unreadable -> unreadable)
 
     /// Everything `findings` reports, plus `historyFindings`: the `validate` contributor.
     let validationFindings root : Result<BacklogQueueFinding list, string> =

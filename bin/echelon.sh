@@ -18,6 +18,17 @@ Usage:
 EOF
 }
 
+# Whether $1 is exactly MAJOR.MINOR.PATCH. The version becomes part of a
+# download address, where anything else, such as `1/../..`, could name
+# another repository.
+is_exact_version() {
+  case "$1" in
+    *[!0-9.]*|.*|*.|*..*|*.*.*.*) return 1 ;;
+    *.*.*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
 # Downloads a tool's installer to a file before running it. Piping `curl`
 # straight into `sh` exits 0 when the download fails (a POSIX pipeline's
 # status is its last command's), which silently "succeeded" for a pinned
@@ -26,6 +37,10 @@ EOF
 run_installer() {
   repo="$1"
   version="${2:-}"
+  if [ -n "$version" ] && ! is_exact_version "$version"; then
+    printf '%s\n' "Refusing to install $repo: '$version' is not an exact MAJOR.MINOR.PATCH version. Correct it in .echelon/toolchain.json or on the command line." >&2
+    return 1
+  fi
   ref="main"
   [ -n "$version" ] && ref="v$version"
   base="${ECHELON_INSTALLER_BASE_URL:-https://raw.githubusercontent.com/kemiller2002}"

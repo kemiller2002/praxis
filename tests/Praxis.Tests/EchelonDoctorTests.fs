@@ -288,4 +288,45 @@ module EchelonDoctorTests =
                 for field in [ "nativeTools"; "repository" ] do
                     Assert.isTrue (required inventorySchema |> List.contains field) $"the inventory schema must require '{field}'" } ]
 
-    let tests = doctorTests @ inventoryTests
+    /// An installer base with one other owner beside it, whose installer
+    /// leaves `other-owner-ran` behind when anything runs it.
+    let private withOtherOwner (body: (string -> string list -> CliHarness.Run) -> (unit -> bool) -> unit) =
+        healthy (fun environment ->
+            let marker = Path.Combine(environment.Root, "other-owner-ran")
+            CliHarness.write environment.Root "other-owner/other-repo/main/scripts/install-native.sh" $"touch '{marker}'\n"
+
+            let run (pin: string) (arguments: string list) =
+                File.Delete marker
+                CliHarness.write environment.Project ".echelon/toolchain.json" (CliPort.indented $"""{{"schemaVersion":1,"ordo":"{pin}","praxis":"{pin}"}}""" + "\n")
+
+                CliHarness.runIn
+                    (Some environment.Project)
+                    "sh"
+                    (script () :: arguments)
+                    (environment.Variables @ [ "ECHELON_INSTALLER_BASE_URL", $"file://{environment.Root}/owner" ])
+
+            body run (fun () -> File.Exists marker))
+
+    let private versionTests =
+        [ { Name = "echelon setup, install and doctor --fix: a version that is not MAJOR.MINOR.PATCH never reaches a download address"
+            Run = fun () ->
+                withOtherOwner (fun run otherOwnerRan ->
+                    let refused (pin: string) (arguments: string list) =
+                        let result = run pin arguments
+                        Assert.isTrue (not (otherOwnerRan ())) $"another owner's installer ran for {arguments}"
+                        Assert.isTrue (result.Exit <> 0) $"{arguments} must fail for '{pin}'"
+                        CliPort.contains "is not an exact MAJOR.MINOR.PATCH version" result.Err
+
+                    for pin in [ "1/../../../other-owner/other-repo/main"; "1.2"; "1.2.3.4"; "v1.2.3"; "1.2.3-rc.1"; "1..3"; "1.2."; ".1.2"; "main"; "1.2.3/../../x" ] do
+                        refused pin [ "setup" ]
+                        refused pin [ "doctor"; "--fix" ]
+                        refused "1.4.0" [ "install"; "praxis"; pin ]
+                        refused "1.4.0" [ "install"; "ordo"; pin ]) }
+          { Name = "echelon: the PowerShell script checks the version before it builds the download address"
+            Run = fun () ->
+                let source = File.ReadAllText(Path.Combine(CliPort.repositoryRoot.Value, "bin", "echelon.ps1"))
+                let check = source.IndexOf @"$RequestedVersion -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+\z'"
+                Assert.isTrue (check >= 0) "echelon.ps1 must require an exact version"
+                Assert.isTrue (check < source.IndexOf "https://raw.githubusercontent.com") "the check must come before the address" } ]
+
+    let tests = doctorTests @ inventoryTests @ versionTests

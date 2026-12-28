@@ -102,6 +102,15 @@ type ServedProcess(root: string, command: string list) =
 
         client.PostAsync(path, content).Result
 
+    /// A JSON request with explicit headers, as a browser on some page sends it.
+    member _.Send(methodName: string, path: string, headers: (string * string) list, json: string) =
+        use request = new HttpRequestMessage(HttpMethod methodName, path)
+        if json <> "" then request.Content <- new StringContent(json, Encoding.UTF8, "application/json")
+        headers |> List.iter (fun (name, value) -> request.Headers.TryAddWithoutValidation(name, value) |> ignore)
+        client.SendAsync(request).Result
+
+    member _.Authority = client.BaseAddress.Authority
+
     member _.Delete(path: string) = client.DeleteAsync(path).Result
 
     interface IDisposable with
@@ -193,6 +202,67 @@ module WebInterfaceTests =
             test root server
         finally
             CliHarness.removeDirectory root
+
+    let private crossSiteTests =
+        [ { Name = "web serve: a state-changing request from another site is refused and changes nothing"
+            Run =
+              fun () ->
+                  withServer (fun root server ->
+                      let post headers = server.Send("POST", "/api/work", headers, """{"title":"posted"}""")
+                      let queue () = CliHarness.read root ".ros/work/queue.json"
+                      let before = queue ()
+
+                      for headers in
+                          [ [ "Origin", "http://other.example" ]
+                            [ "Origin", "http://localhost:1" ]
+                            [ "Origin", "http://127.0.0.1:1" ]
+                            [ "Origin", $"http://{Environment.MachineName}:1" ]
+                            [ "Origin", $"http://{server.Authority}.other.example" ]
+                            [ "Origin", "null" ]
+                            [ "Origin", "http://other.example"; "Sec-Fetch-Site", "same-origin" ]
+                            [ "Sec-Fetch-Site", "cross-site" ]
+                            [ "Sec-Fetch-Site", "same-site" ] ] do
+                          let refused = post headers
+                          Assert.equal 403 (Http.status refused)
+                          Http.contains "another site" (Http.body refused)
+
+                      Assert.equal 403 (Http.status (server.Send("POST", "/work", [ "Origin", "http://other.example" ], "")))
+                      Assert.equal before (queue ())
+
+                      // Reading, and requests from this server's own pages or no page at all, are unaffected.
+                      Assert.equal 200 (Http.status (server.Send("GET", "/api/work", [ "Origin", "http://other.example" ], "")))
+
+                      for headers in
+                          [ []
+                            [ "Origin", $"http://{server.Authority}" ]
+                            [ "Sec-Fetch-Site", "same-origin" ]
+                            [ "Sec-Fetch-Site", "none" ] ] do
+                          Assert.isTrue ((post headers).IsSuccessStatusCode) $"expected {headers} to be accepted") }
+
+          { Name = "web serve: on every interface, a Host that is neither an address nor configured is refused"
+            Run =
+              fun () ->
+                  let root = CliHarness.initializedRepository "ros-web" None
+
+                  try
+                      use server = new ServedProcess(root, [ "web"; "serve"; "--host"; "0.0.0.0"; "--allow-host"; "praxis.example" ])
+                      let get host = Http.status (server.Send("GET", "/api/work", [ "Host", host ], ""))
+                      let port = server.Authority.Split(':')[1]
+
+                      for host in [ $"127.0.0.1:{port}"; $"localhost:{port}"; $"praxis.example:{port}"; "praxis.example" ] do
+                          Assert.equal 200 (get host)
+
+                      Assert.equal 403 (get $"rebound.example:{port}")
+
+                      // A name that resolves here but was never configured agrees with its own Origin.
+                      let rebound = [ "Host", $"rebound.example:{port}"; "Origin", $"http://rebound.example:{port}" ]
+                      Assert.equal 403 (Http.status (server.Send("POST", "/api/work", rebound, """{"title":"rebound"}""")))
+
+                      // A proxy that rewrites Host is configured by name.
+                      let proxied = [ "Host", $"127.0.0.1:{port}"; "Origin", "https://praxis.example" ]
+                      Assert.isTrue (server.Send("POST", "/api/work", proxied, """{"title":"proxied"}""").IsSuccessStatusCode) "a configured origin is accepted"
+                  finally
+                      CliHarness.removeDirectory root } ]
 
     let private unitTests =
         [ { Name = "web: html escaping covers element and attribute metacharacters"
@@ -723,4 +793,4 @@ module WebInterfaceTests =
                       Http.contains "praxis-flash=;" (String.Join("|", (match shown.Headers.TryGetValues "Set-Cookie" with | true, values -> values | _ -> Seq.empty)))
                       Assert.isTrue (not ((Http.body (server.Get "/work/WI-FLASH")).Contains "forma-fault--inline")) "the flash shows once") } ]
 
-    let tests = unitTests @ apiTests @ formTests @ urlStateTests
+    let tests = unitTests @ apiTests @ formTests @ urlStateTests @ crossSiteTests

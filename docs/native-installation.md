@@ -34,6 +34,8 @@ The installer creates these command names:
 
 praxis is the preferred product-facing command. ros remains a compatibility alias.
 
+`--version` (`-Version` on Windows) accepts only an exact `MAJOR.MINOR.PATCH`. The installer copies a release to a temporary folder beside its version folder and then renames it, so a version folder is either complete or absent. An interrupted install can simply be run again, and simultaneous installs of the same version all succeed. A killed install can leave a `.install` folder under `tools/praxis`; it is never used and may be deleted.
+
 ## Using the Echelon bootstrap after installation
 
 After Praxis is installed:

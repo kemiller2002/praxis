@@ -109,6 +109,67 @@ module PersistenceTests =
                     | Error failure ->
                         Assert.equal DependencyOutcome.Failed failure.Outcome
                         Assert.isTrue (File.Exists file) "a live lock must not be deleted") }
+          { Name = "registry lock waits while another process holds the lock file open"
+            Run = fun () ->
+                withTemporaryRoot (fun root ->
+                    let resource = "artifact-registries"
+                    let file = RegistryLock.lockPath root resource
+                    Directory.CreateDirectory(Path.GetDirectoryName file) |> ignore
+
+                    // The owner is still writing: no reader may open the file.
+                    let owner = new FileStream(file, FileMode.CreateNew, FileAccess.Write, FileShare.None)
+
+                    match RegistryLock.acquire root resource noWaitSettings with
+                    | Ok _ -> failwith "a lock being written was taken"
+                    | Error failure -> Assert.isTrue (failure.Message.Contains "timed out") $"expected contention, received: {failure.Message}"
+
+                    let finish =
+                        System.Threading.Tasks.Task.Run(fun () ->
+                            System.Threading.Thread.Sleep 200
+                            File.Delete file
+                            owner.Dispose())
+
+                    match RegistryLock.acquire root resource RegistryLock.defaultSettings with
+                    | Error failure -> failwith $"Expected acquisition once released: {failure.Message}"
+                    | Ok lease -> lease.Release() |> ignore
+
+                    finish.Wait()) }
+          { Name = "registry lock serves every simultaneous caller in turn"
+            Run = fun () ->
+                withTemporaryRoot (fun root ->
+                    let inside = [| 0 |]
+
+                    let take () =
+                        for _ in 1..40 do
+                            match RegistryLock.acquire root "work-protocol" RegistryLock.defaultSettings with
+                            | Error failure -> failwith $"Expected acquisition: {failure.Message}"
+                            | Ok lease ->
+                                Assert.equal 1 (System.Threading.Interlocked.Increment(&inside[0]))
+                                System.Threading.Interlocked.Decrement(&inside[0]) |> ignore
+
+                                match lease.Release() with
+                                | Error failure -> failwith $"Expected release: {failure.Message}"
+                                | Ok() -> ()
+
+                    let threads = [| for _ in 1..8 -> System.Threading.Tasks.Task.Run(Action take) |]
+                    System.Threading.Tasks.Task.WaitAll threads) }
+          { Name = "registry lock reclaims a lock whose process number now belongs to another process"
+            Run = fun () ->
+                withTemporaryRoot (fun root ->
+                    let resource = "artifact-registries"
+                    let file = RegistryLock.lockPath root resource
+                    Directory.CreateDirectory(Path.GetDirectoryName file) |> ignore
+
+                    // This process is running, but it is not the one that took the lock.
+                    File.WriteAllText(file, (metadata Environment.ProcessId "earlier-owner" resource).Replace("{\"pid\"", "{\"processStart\":\"an earlier process\",\"pid\""))
+
+                    match RegistryLock.acquire root resource noWaitSettings with
+                    | Error failure -> failwith $"Expected recovery: {failure.Message}"
+                    | Ok lease ->
+                        // The lock just taken names this process exactly, so it holds.
+                        match RegistryLock.acquire root resource noWaitSettings with
+                        | Ok _ -> failwith "a live lock was taken"
+                        | Error _ -> lease.Release() |> ignore) }
           { Name = "registry lock reports ownership change on release"
             Run = fun () ->
                 withTemporaryRoot (fun root ->

@@ -17,6 +17,10 @@ module FindingContract =
             "Correct ros.json implementationPolicy: each exception needs an exact path (or directory ending in '/') and the accepted DF- decision approving it."
         elif finding.Field = Praxis.Domain.Work.BacklogQueueValidation.statusAgreementField then
             "If the backlog row is a different obligation that reused the ID, rename the row with './praxis work reidentify --id ID --new-id NEW-ID --reason TEXT --occurred-at TIMESTAMP'; otherwise bring both records to the same state with the work lifecycle commands. Never hand-edit .ros state."
+        elif finding.Field = Praxis.Domain.Work.BacklogQueueValidation.queueItemsField && finding.Path = Praxis.Domain.Work.BacklogQueueValidation.queuePath then
+            "Restore .ros/work/queue.json from version control ('git restore .ros/work/queue.json', or 'git checkout REVISION -- .ros/work/queue.json' for an earlier commit). Never hand-edit .ros state."
+        elif finding.Field = "base_ref" then
+            "Correct PRAXIS_BASE_REF, or fetch the commit it names: 'git fetch origin REVISION' (in CI, check out with fetch-depth: 0). A force-push leaves the previous commit on no branch: fetch it by its full ID, or set PRAXIS_BASE_REF to the merge base with the default branch."
         elif finding.Field = "work_items" then
             "Run './praxis work begin --id WORK-ID --occurred-at TIMESTAMP', perform the change, then complete it with configured evidence."
         elif finding.Message.Contains("provenance record") then

@@ -813,14 +813,13 @@ module WebInterface =
         loop arguments defaultHost defaultPortValue
 
     let serve (root: string) (arguments: string list) : int =
-        match parseServeOptions defaultPort arguments with
+        let allowedHosts, options = Praxis.Application.Web.RequestOrigin.takeAllowedHosts arguments
+        match parseServeOptions defaultPort options with
         | Error message ->
             eprintfn "ERROR %s" message
             2
         | Ok(host, port) ->
-            HttpHost.serve
-                host
-                port
+            HttpHost.serve host port allowedHosts
                 [ $"Praxis web interface: http://{host}:{port} (repository root: {root})"
                   "Bound to localhost by default; this server has no authentication -- do not expose it beyond your own machine without adding one. Listen scope: GET /api/control-plane." ]
                 (UrlGate.serve Praxis.Application.Web.UrlState.web (fun request -> WebExecutions.tryHandle { Host = host; Port = port } (CliProcess.runSelf root) request |> Option.defaultWith (fun () -> handle root request)))

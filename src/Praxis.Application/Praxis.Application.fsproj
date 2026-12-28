@@ -51,6 +51,7 @@
     <Compile Include="Planning/Operations.fs" />
     <Compile Include="Execution/Operations.fs" />
     <Compile Include="Web/HttpHeaders.fs" />
+    <Compile Include="Web/RequestOrigin.fs" />
     <Compile Include="Web/UrlState.fs" />
     <Compile Include="Web/UrlEnhancement.fs" />
     <Compile Include="Requirements/PreservationGate.fs" />

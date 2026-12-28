@@ -397,6 +397,25 @@ module HubTests =
                       Assert.equal 400 (Http.status (server.Delete $"/api/repos/{repoId}"))
                       Assert.equal 404 (Http.status (server.Get "/api/nope"))) }
 
+          { Name = "hub serve: a state-changing request from another site is refused and changes nothing"
+            Run =
+              fun () ->
+                  withRepositories 1 (fun hubRoot spokes ->
+                      use server = new ServedProcess(hubRoot, [ "hub"; "serve" ])
+                      let path = JsonObject()
+                      path["path"] <- JsonValue.Create spokes[0]
+                      let register headers = server.Send("POST", "/api/repos", headers, path.ToJsonString())
+                      Assert.equal 403 (Http.status (register [ "Origin", "http://other.example" ]))
+                      Assert.equal 403 (Http.status (register [ "Origin", "http://127.0.0.1:1" ]))
+                      Assert.equal 403 (Http.status (register [ "Sec-Fetch-Site", "cross-site" ]))
+                      Assert.equal 0 ((Http.json (server.Get "/api/repos")).AsArray().Count)
+
+                      let registered = register [ "Origin", $"http://{server.Authority}" ]
+                      Assert.equal 200 (Http.status registered)
+                      let repoId = Http.text (Http.json registered) "id"
+                      Assert.equal 403 (Http.status (server.Send("DELETE", $"/api/repos/{repoId}", [ "Origin", "http://other.example" ], "")))
+                      Assert.equal 1 ((Http.json (server.Get "/api/repos")).AsArray().Count)) }
+
           { Name = "hub serve: the page registers, creates with an attachment, lists and unregisters through form posts"
             Run =
               fun () ->
