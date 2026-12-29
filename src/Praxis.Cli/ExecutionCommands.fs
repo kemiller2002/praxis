@@ -232,6 +232,9 @@ module ExecutionCommands =
                         printfn "evaluation: %s" (EvaluationOutcome.toWire record.Outcome)
                         match record.Outcome with
                         | EvaluationOutcome.Passed _ -> 0
+                        | EvaluationOutcome.EvaluatorUnavailable why ->
+                            eprintfn "%s" why
+                            3
                         | _ -> 3))
                 |> exitWith
             | "launch" :: rest -> on rest (fun s more -> ExecutionService.launch ports requester kind s.Envelope.ExecutionId (hasFlag "--dry-run" more) |> Result.map printLaunch) |> exitWith

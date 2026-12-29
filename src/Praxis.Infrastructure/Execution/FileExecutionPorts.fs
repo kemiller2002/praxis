@@ -28,7 +28,7 @@ module FileExecutionPorts =
 
     /// Where the POSIX shell may be, best first. Windows has none of its own;
     /// Git for Windows, which Praxis needs anyway, brings one, found from
-    /// `git --exec-path` (`<Git>/mingw64/libexec/git-core`). `bin/sh.exe` also
+    /// `git --exec-path` (`<Git>/ucrt64/libexec/git-core`; `mingw64` before 2.56). `bin/sh.exe` also
     /// puts Git and the POSIX tools on the path; a minimal Git has only the other.
     /// Only an installation in a folder of its own on a drive or a network share
     /// counts: elsewhere, somebody else could have put a shell.
@@ -39,7 +39,7 @@ module FileExecutionPorts =
             let isDrive (part: string) = part.Length = 2 && Char.IsAsciiLetter part[0] && part[1] = ':'
 
             match gitExecPath.Replace('\\', '/').TrimEnd('/').Split '/' |> Array.toList |> List.rev with
-            | "git-core" :: ("libexec" | "lib") :: ("mingw64" | "mingw32" | "clangarm64" | "usr") :: install ->
+            | "git-core" :: ("libexec" | "lib") :: ("ucrt64" | "mingw64" | "mingw32" | "clang64" | "clangarm64" | "usr") :: install ->
                 let own =
                     match List.rev install with
                     | "" :: "" :: _server :: _share :: _ -> true

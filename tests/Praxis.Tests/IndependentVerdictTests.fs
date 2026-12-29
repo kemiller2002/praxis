@@ -479,6 +479,10 @@ module IndependentVerdictTests =
               Assert.equal
                   [ "D:/tools/git/bin/sh.exe"; "D:/tools/git/usr/bin/sh.exe" ]
                   (FileExecutionPorts.shells true "D:\\tools\\git\\clangarm64\\libexec\\git-core\\")
+              // Since version 2.56, Git for Windows keeps its programs under ucrt64.
+              Assert.equal
+                  [ "C:/Program Files/Git/bin/sh.exe"; "C:/Program Files/Git/usr/bin/sh.exe" ]
+                  (FileExecutionPorts.shells true "C:/Program Files/Git/ucrt64/libexec/git-core")
               Assert.equal
                   [ "//server/tools/Git/bin/sh.exe"; "//server/tools/Git/usr/bin/sh.exe" ]
                   (FileExecutionPorts.shells true "//server/tools/Git/mingw64/libexec/git-core")
@@ -489,6 +493,12 @@ module IndependentVerdictTests =
               for command, code in [ "test ! -e src/a.txt", 1; "test \"$PRAXIS_X\" = 'a b' && git show HEAD:src/a.txt >/dev/null", 0 ] do
                   match FileExecutionPorts.runShell root command [ "PRAXIS_X", "a b" ] with
                   | ObservedFact.CommandExited(_, found) -> Assert.equal code found
-                  | other -> failwith $"%A{other}") ]
+                  | other -> failwith $"%A{other}")
+          t "an evaluation that cannot run says why" (fun root ->
+              let id = verifier root
+              File.Delete(Path.Combine(root, "tests", "gate.sh"))
+              let code, _, error = run root [ "evaluate"; id ]
+              Assert.equal 3 code
+              contains "gate.sh does not exist" error) ]
 
     let tests = shell @ rule @ baseline @ leftovers @ advice @ cost @ uncommitted @ routes
