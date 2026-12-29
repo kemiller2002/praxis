@@ -156,12 +156,18 @@ module ExecutionStore =
     /// holds the lifecycle lease, so no two verdicts of one checkout get the
     /// same place.
     let private nextVerdict root =
-        list root
-        |> List.collect (fun id -> readable (fun () -> verdictLines root id) |> Result.defaultValue [] |> List.choose (Result.toOption >> Option.bind _.Sequence))
-        |> List.fold max 0L
-        |> function
-            | Int64.MaxValue -> Error "the ledgers under .ros/executions already hold the highest possible sequence number, so no later verdict can be ordered after it; correct that entry, which Praxis did not write"
-            | highest -> Ok(highest + 1L)
+        let numbered =
+            list root
+            |> List.collect (fun id ->
+                readable (fun () -> verdictLines root id) |> Result.defaultValue [] |> List.choose (Result.toOption >> Option.bind _.Sequence) |> List.map (fun order -> order, id))
+
+        match numbered with
+        | [] -> Ok 1L
+        | _ ->
+            match List.maxBy fst numbered with
+            | Int64.MaxValue, id ->
+                Error $"the ledger .ros/executions/{id}/events.jsonl already holds the highest possible sequence number, so no later verdict can be ordered after it; correct that entry, which Praxis did not write"
+            | highest, _ -> Ok(highest + 1L)
 
     let appendVerification root id (record: VerificationRecord) =
         nextVerdict root |> Result.map (fun next -> appendLine root id (ExecutionJson.ledgerVerdict { Sequence = Some next; Record = record }))
@@ -200,6 +206,9 @@ module GitWorkspace =
             Error ex.Message
 
     let private run cwd arguments = output cwd arguments |> Result.map _.Trim()
+
+    /// Where Git keeps its own programs.
+    let execPath cwd = run cwd [ "--exec-path" ]
 
     let head cwd = run cwd [ "rev-parse"; "HEAD" ]
 
@@ -245,6 +254,17 @@ module GitWorkspace =
 
     let removeWorktree cwd (path: string) = run cwd [ "worktree"; "remove"; path ]
 
+    /// Undo a worktree this process has just created: nobody has worked in it,
+    /// so what a checkout hook left there goes too. The branch goes only while
+    /// it still points at `baseline`; one with a commit of its own is kept.
+    let discardWorktree cwd (branch: string) (path: string) (baseline: string) =
+        run cwd [ "worktree"; "remove"; "--force"; path ]
+        |> Result.mapError (fun e -> $"the worktree {path} and its branch {branch} were left behind: {e}")
+        |> Result.bind (fun _ ->
+            run cwd [ "update-ref"; "-d"; "refs/heads/" + branch; baseline ]
+            |> Result.mapError (fun _ -> $"the branch {branch} was kept, because it no longer points at {baseline}"))
+        |> Result.map ignore
+
     /// Resources mutated since the baseline: committed changes plus the
     /// working tree (including untracked files) of the workspace.
     let changedPaths cwd (baseline: string) =
@@ -259,23 +279,37 @@ module GitWorkspace =
                 |> List.sort))
 
     /// Whether the workspace has changes no commit captures (Praxis state
-    /// under `.ros/` excluded).
+    /// under `.ros/` excluded). A rename counts when either of its names lies
+    /// outside `.ros/`: a file appeared, or disappeared, there.
     let hasUncommittedChanges cwd =
-        // Not trimmed: the first column of a status line may be a space.
-        output cwd [ "status"; "--porcelain" ]
+        // With -z a path is written as it is, and an entry for a rename or a
+        // copy is followed by the name the file came from.
+        let rec paths entries =
+            match entries with
+            | (entry: string) :: from :: rest when entry.Length > 3 && entry.Substring(0, 2).IndexOfAny [| 'R'; 'C' |] >= 0 ->
+                entry.Substring 3 :: (if entry.Substring(0, 2).Contains 'R' then [ from ] else []) @ paths rest
+            | entry :: rest when entry.Length > 3 -> entry.Substring 3 :: paths rest
+            | _ :: rest -> paths rest
+            | [] -> []
+
+        output cwd [ "status"; "--porcelain"; "-z" ]
         |> Result.map (fun out ->
-            out.Split('\n')
-            |> Array.map (fun l -> if l.Length > 3 then l.Substring(3).Trim() else "")
-            |> Array.exists (fun p -> p.Length > 0 && not (p.StartsWith(".ros/", StringComparison.Ordinal))))
+            out.Split '\000' |> Array.toList |> paths |> List.exists (fun p -> not (p.StartsWith(".ros/", StringComparison.Ordinal))))
         |> Result.defaultValue false
 
     /// Content digest of a file, as evaluator-closure evidence.
     let fileDigest (path: string) =
-        if File.Exists path then
-            use stream = File.OpenRead path
-            Ok("sha256:" + Convert.ToHexString(SHA256.HashData stream).ToLowerInvariant())
-        else
-            Error $"{path} does not exist"
+        try
+            if File.Exists path then
+                use stream = File.OpenRead path
+                Ok("sha256:" + Convert.ToHexString(SHA256.HashData stream).ToLowerInvariant())
+            else
+                Error $"{path} does not exist"
+        with
+        | :? FileNotFoundException
+        | :? DirectoryNotFoundException -> Error $"{path} is a symbolic link whose target {FileInfo(path).LinkTarget} does not exist"
+        | :? IOException
+        | :? UnauthorizedAccessException as ex -> Error $"{path} cannot be read: {ex.Message}"
 
     /// Whether Git tracks the file. A new worktree holds tracked files only.
     let isTracked cwd (path: string) = run cwd [ "ls-files"; "--error-unmatch"; "--"; path ] |> Result.isOk

@@ -15,7 +15,7 @@ module WebSurfaces =
     /// Fixture work items, one per state each scenario starts from.
     let private captured = [ "WI-QREADY"; "WI-EDIT"; "WI-ABANDON"; "WI-READY" ]
     let private ready = [ "WI-START"; "WI-BBLOCK" ]
-    let private active = [ "WI-BLOCK"; "WI-DONE"; "WI-EXEC"; "WI-EXEC2" ]
+    let private active = [ "WI-BLOCK"; "WI-DONE"; "WI-EXEC"; "WI-EXEC2"; "WI-EXEC3" ]
     let private liveBlocked = [ "WI-QRESUME"; "WI-RESUME" ]
 
     let private seed (server: ServedProcess) =
@@ -340,7 +340,7 @@ module WebSurfaces =
         @ navScenarios "item" origin (detail "WI-EDIT")
         @ shareScenarios "item" origin (detail "WI-EDIT")
 
-    let private executionScenarios (origin: string) (executionId: string) (secondExecution: string) =
+    let private executionScenarios (origin: string) (executionId: string) (secondExecution: string) (thirdExecution: string) =
         let path = $"/executions/{executionId}"
 
         [ { Id = "execution-back"
@@ -378,6 +378,15 @@ module WebSurfaces =
             Outcome = notice "Transition accepted."
             Intent = "abandon the execution through a legal transition"
             ExpectedOutcome = "\"Transition accepted.\""
+            Reset = "disposable fixture execution (terminal)" }
+          { Id = "execution-complete"
+            Path = $"/executions/{thirdExecution}"
+            Prepare = fun page -> Observe.fill page (textbox "Reason for complete") "operator completes the attempt"
+            RuleId = "ULI-A02"
+            Action = button "complete"
+            Outcome = notice "Transition accepted."
+            Intent = "complete the execution through a legal transition"
+            ExpectedOutcome = "\"Transition accepted.\""
             Reset = "disposable fixture execution (terminal)" } ]
         @ shareScenarios "execution" origin path
 
@@ -398,6 +407,7 @@ module WebSurfaces =
             seed server
             let executionId = executionOf server "WI-EXEC"
             let secondExecution = executionOf server "WI-EXEC2"
+            let thirdExecution = executionOf server "WI-EXEC3"
             let ids = rows server
             browser.GrantClipboard origin
             let page = browser.NewPage true
@@ -428,7 +438,7 @@ module WebSurfaces =
             // scenarios first, then each mutation on its own fixture item.
             let queue = surface "web-queue" "/" "product" queueGroups (queueScenarios origin ids) [] nothing [ rtl; print; "same-named row buttons (Mark ready, Resume) on other rows share rowActionCell; one per name is exercised" ]
             let validate = surface "web-validate" "/validate" "product" [] (navScenarios "validate" origin "/validate" @ shareScenarios "validate" origin "/validate") [] nothing [ rtl; print ]
-            let execution = surface "web-execution" $"/executions/{executionId}" "product" [] (executionScenarios origin executionId secondExecution) [] nothing [ rtl; print; "execution abandon/rebind/complete transitions: same form as block; only block is exercised" ]
+            let execution = surface "web-execution" $"/executions/{executionId}" "product" [] (executionScenarios origin executionId secondExecution thirdExecution) [] nothing [ rtl; print; "execution rebind transition: same form as block, which is exercised" ]
             let item = surface "web-item" (detail "WI-EDIT") "product" [] (detailScenarios origin executionId) [] nothing [ rtl; print ]
             [ queue; item; validate; execution ]
         finally

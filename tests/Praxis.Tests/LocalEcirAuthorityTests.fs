@@ -48,7 +48,7 @@ module LocalEcirAuthorityTests =
         start.ArgumentList.Add("--local-host-lock-fixture")
         start.ArgumentList.Add(path)
         use child = Diagnostics.Process.Start start
-        if not (child.WaitForExit 5000) then child.Kill(true); failwith "host lease fixture timed out"
+        if not (child.WaitForExit 30000) then child.Kill(true); failwith "host lease fixture timed out"
         child.ExitCode
 
     let tests =

@@ -43,6 +43,8 @@ type WorkspacePort =
       Repository: unit -> string option
       CreateWorktree: string -> string -> string -> Result<unit, string>
       RemoveWorktree: string -> Result<unit, string>
+      /// Undo `CreateWorktree branch path baseline`, or say what stays.
+      DiscardWorktree: string -> string -> string -> Result<unit, string>
       /// Resolve a stored (relative) workspace path to a directory.
       Absolute: string -> string
       /// Store a directory relative to the root (never as an absolute path).
@@ -355,14 +357,20 @@ module ExecutionService =
                                 identity.Inputs
                                 |> traverse (fun i ->
                                     if i.Digest.StartsWith("commit:", StringComparison.Ordinal) then
-                                        ports.Workspace.Digest(IO.Path.Combine(path, i.Reference)) |> Result.map (fun digest -> { i with Digest = digest })
+                                        let file = IO.Path.Combine(path, i.Reference)
+
+                                        ports.Workspace.Digest file
+                                        |> Result.map (fun digest -> { i with Digest = digest })
+                                        |> Result.mapError (fun why ->
+                                            $"evaluator file {i.Reference} is in the baseline commit but cannot be read in the execution's worktree: {why.Replace(file, i.Reference)}; a sparse checkout must include it, and a symbolic link needs its target in that commit")
                                     else
                                         Ok i)
                                 |> Result.bind EvaluatorIdentity.create
                                 |> Result.map (fun read -> workspace, Containment.SemanticOnly "git-worktree", Some read)
                                 |> Result.mapError (fun e ->
-                                    ports.Workspace.RemoveWorktree path |> ignore
-                                    ExecutionFailure.Invalid $"the evaluator cannot be read in the execution worktree: {e}")
+                                    match ports.Workspace.DiscardWorktree branch path baselineSha with
+                                    | Ok() -> ExecutionFailure.Invalid e
+                                    | Error left -> ExecutionFailure.Invalid $"{e}; {left}")
                             | None -> Ok(workspace, Containment.SemanticOnly "git-worktree", None))
                     else
                         Ok({ Id = "checkout:" + id; Branch = ports.Workspace.Branch root; Path = None; Mechanism = "working-directory" }, Containment.SemanticOnly "working-directory", ev)

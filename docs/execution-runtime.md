@@ -49,8 +49,9 @@ Gemini or CI performs the same role with the same capabilities.
   its absolute path it keeps that path, and the path inside the repository is
   protected as well. When the start creates a worktree, by `--worktree` or by
   policy, the evaluator files are those of the baseline commit, read in that
-  worktree, whatever this checkout holds. A tracked file that commit does not
-  hold refuses the start.
+  worktree, whatever this checkout holds. The start is refused, and leaves no
+  worktree or branch, when that commit does not hold a tracked file, a sparse
+  checkout leaves it out, or it is a symbolic link without its target.
 - **Work identity** is repository-qualified (`owner/repo:WORK-ID`) from the
   Git remote, so it is globally unambiguous.
 
@@ -194,7 +195,10 @@ start with `--evaluator-command` (PRX-VER-001). `execution evaluate` is the
 legal transition `execution.evaluate`: it is unavailable when the execution
 is not active, declares no evaluator or no evaluator command, or its role
 lacks `evaluator.invoke` (specification, review, administration). Passing a
-different `--command` is refused and nothing runs.
+different `--command` is refused and nothing runs. Commands run under `sh -c`
+on every system: `/bin/sh`, or on Windows the `sh` of Git for Windows, found
+through the `git` on the `PATH`. Without it the result is
+`evaluator-unavailable`, with that reason.
 
 Each evaluation re-digests the evaluator closure in the workspace. If it
 changed since the baseline the result is `evaluator-changed`, not pass and
@@ -278,6 +282,10 @@ Known limits and what to do about them:
 - **Numbers from merged checkouts say nothing about time.** Each checkout counts
   for itself, so after a merge a pass with a higher number outranks a failure
   with a lower one that was recorded later. Evaluate again after merging.
+- **Line endings are part of the evaluator.** Where `core.autocrlf` converts
+  files, a file written with LF in this checkout is CRLF in a new worktree, so
+  the two differ as evaluators. Fix the line endings in `.gitattributes`
+  (`* text=auto eol=lf`, as `praxis init` scaffolds for a new project).
 - **Never abandon the worker's own execution** in `praxis local run`; the
   dispatch cannot finish without it.
 

@@ -1181,7 +1181,8 @@ module Verdicts =
             | Some(source, _, _), _ -> VerdictStanding.Withdrawn source.ExecutionId
             | None, Some(source, _, v) when v.Record.Candidate <> Some commit -> VerdictStanding.OnAnotherCommit(source.ExecutionId, v.Record)
             | _ ->
-                // The same files with other content: judging again gives the same answer.
+                // The same files with other content. Which side is current is not
+                // known here; only this execution's own evaluation can tell.
                 let files (e: EvaluatorIdentity) = e.Inputs |> List.map (fun i -> i.Kind, i.Reference) |> List.sort
 
                 sources
@@ -1278,7 +1279,7 @@ module Verdicts =
                     [ $"verification is stale or its evaluator changed{by execution}; restore the evaluator and evaluate again, or, if the change is intended, {abandon} and start again{superseded execution}" ]
                 | EvaluationOutcome.EvaluatorUnavailable reason -> [ $"the evaluator could not be run: {reason}{by execution}; correct that, then {record commit}{superseded execution}" ]
             | VerdictStanding.ByAnotherVersion execution ->
-                [ $"{name} {short commit} was judged by a different version of the evaluator (execution {execution}): its files changed since this execution started, or differ from that commit; restore them and start the verification again, or, if the change is intended, {abandon} and start again with the current evaluator" ]
+                [ $"no verdict by the evaluator this execution declares is recorded on {name} {short commit}; execution {execution} judged it with a different version of the evaluator; {record commit}. Only if that again finds a different version, the evaluator files changed after this execution started: restore them, or, if the change is intended, {abandon} and start again with the current evaluator" ]
             | VerdictStanding.OnAnotherCommit(execution, { Candidate = Some judged }) ->
                 [ $"verification judged candidate {short judged}, not {name} {short commit}; evaluate again{by execution}: {record commit}" ]
             | VerdictStanding.OnAnotherCommit(execution, _) -> [ $"the verdict does not name the commit it judged{by execution}; {record commit}" ]

@@ -26,24 +26,55 @@ module FileExecutionPorts =
         | "" -> None
         | value -> Some value
 
-    /// Run `command` under `/bin/sh -c` in `cwd`; the host observes only the
+    /// Where the POSIX shell may be, best first. Windows has none of its own;
+    /// Git for Windows, which Praxis needs anyway, brings one, found from
+    /// `git --exec-path` (`<Git>/mingw64/libexec/git-core`). `bin/sh.exe` also
+    /// puts Git and the POSIX tools on the path; a minimal Git has only the other.
+    let shells (windows: bool) (gitExecPath: string) =
+        if not windows then
+            [ "/bin/sh" ]
+        else
+            match gitExecPath.Replace('\\', '/').TrimEnd('/').Split '/' |> Array.toList |> List.rev with
+            | _ :: _ :: _ :: (_ :: _ as install) ->
+                let install = install |> List.rev |> String.concat "/"
+                [ install + "/bin/sh.exe"; install + "/usr/bin/sh.exe" ]
+            | _ -> []
+
+    let private shell =
+        lazy
+            (if not (OperatingSystem.IsWindows()) then
+                 Ok "/bin/sh"
+             else
+                 GitWorkspace.execPath Environment.SystemDirectory
+                 |> Result.toOption
+                 |> Option.map (shells true)
+                 |> Option.defaultValue []
+                 |> List.tryFind File.Exists
+                 |> Option.map Ok
+                 |> Option.defaultValue (Error "no POSIX shell was found: Praxis runs commands with the sh of Git for Windows; install Git for Windows and put its git on the PATH"))
+
+    /// Run `command` under the POSIX shell (`sh -c`) in `cwd`, the same on
+    /// every system, so a command means the same; the host observes only the
     /// exit code. A process that cannot be started is an unknown outcome,
     /// never a failure or a success.
     let runShell (cwd: string) (command: string) (environment: (string * string) list) =
-        let info = ProcessStartInfo("/bin/sh", [ "-c"; command ])
-        info.WorkingDirectory <- cwd
-        info.UseShellExecute <- false
+        match shell.Force() with
+        | Error why -> ObservedFact.CommandOutcomeUnknown(command, why)
+        | Ok sh ->
+            let info = ProcessStartInfo(sh, [ "-c"; command ])
+            info.WorkingDirectory <- cwd
+            info.UseShellExecute <- false
 
-        for name, value in environment do
-            info.Environment[name] <- value
+            for name, value in environment do
+                info.Environment[name] <- value
 
-        try
-            use p = Process.Start info
-            p.WaitForExit()
-            ObservedFact.CommandExited(command, p.ExitCode)
-        with
-        | :? Win32Exception as ex -> ObservedFact.CommandOutcomeUnknown(command, ex.Message)
-        | :? InvalidOperationException as ex -> ObservedFact.CommandOutcomeUnknown(command, ex.Message)
+            try
+                use p = Process.Start info
+                p.WaitForExit()
+                ObservedFact.CommandExited(command, p.ExitCode)
+            with
+            | :? Win32Exception as ex -> ObservedFact.CommandOutcomeUnknown(command, ex.Message)
+            | :? InvalidOperationException as ex -> ObservedFact.CommandOutcomeUnknown(command, ex.Message)
 
     let private parseFile (path: string) : Result<JsonNode, string> =
         if not (File.Exists path) then
@@ -133,6 +164,7 @@ module FileExecutionPorts =
               Repository = fun () -> repository.Force()
               CreateWorktree = fun branch path baseline -> GitWorkspace.createWorktree root branch path baseline |> Result.map ignore
               RemoveWorktree = fun path -> GitWorkspace.removeWorktree root path |> Result.map ignore
+              DiscardWorktree = GitWorkspace.discardWorktree root
               Absolute = absolute
               Relative = GitWorkspace.relativeTo root }
           Host =

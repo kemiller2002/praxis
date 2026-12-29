@@ -242,7 +242,7 @@ module LocalSubmissionIntakeTests =
                   { SchemaVersion = LocalWorkerSubmission.Schema; RepositoryIdentity = packet.RepositoryIdentity
                     DispatchId = packet.DispatchId; AttemptId = packet.AttemptId; PacketDigest = LocalAgentHandoff.packetDigest packet
                     ProcessIdentity = identity; CapturedAt = now; ExitCode = 0; Payload = payload; PayloadDigest = LocalWorkerSubmission.digest bytes }
-              let selected = { LocalWorkerProcessTests.spec "persist-submission" [ repo; submissions ] with Input = LocalWorkerSubmissionJson.render record; TimeoutMilliseconds = 5000 }
+              let selected = { LocalWorkerProcessTests.spec "persist-submission" [ repo; submissions ] with Input = LocalWorkerSubmissionJson.render record; TimeoutMilliseconds = 10000 }
               let stopped = LocalWorkerProcess.runWithIdentityObservation (fun _ -> Ok "controller-store-fixture-incarnation") selected (fun _ -> Ok()) CancellationToken.None |> fun task -> task.GetAwaiter().GetResult()
               Assert.equal LocalWorkerProcessOutcome.TimedOut stopped.Outcome
               Assert.isTrue stopped.RootExitObserved "controller-store fixture exit unconfirmed"

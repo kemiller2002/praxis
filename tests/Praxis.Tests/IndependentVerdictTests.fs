@@ -308,10 +308,62 @@ module IndependentVerdictTests =
               contains "different version of the evaluator" error
               contains $"praxis execution transition {work} --action abandon" error) ]
 
+    /// A refused start whose worktree existed already leaves nothing of it.
+    let private leavesNothing root (setUp: string list) (expected: string list) =
+        let branches () = git root [ "for-each-ref"; "--format=%(refname) %(objectname)"; "refs/heads" ]
+        let before = branches ()
+
+        let code, _, error =
+            run root ([ "start"; "--work-item"; "WI-1"; "--role"; "verification"; "--worktree"; "--evaluator-command"; "true" ] @ setUp)
+
+        Assert.isTrue (code = 2) $"the start exited {code}, not 2: {error}"
+        for part in expected do contains part error
+        Assert.equal 1 (worktrees root)
+        Assert.equal before (branches ())
+        Assert.isTrue (ExecutionStore.list root |> List.isEmpty) "a refused start recorded an execution"
+
+    let leftovers =
+        [ t "an evaluator a sparse checkout leaves out refuses the start and leaves no worktree or branch" (fun root ->
+              git root [ "sparse-checkout"; "set"; "--no-cone"; "/src/" ] |> ignore
+              leavesNothing root closure [ "tests/gate.sh"; "sparse" ])
+          t "an evaluator that is a symbolic link without its target refuses the start and leaves no worktree or branch" (fun root ->
+              File.CreateSymbolicLink(Path.Combine(root, "tests", "link.sh"), "gone.sh") |> ignore
+              git root [ "add"; "tests/link.sh" ] |> ignore
+              git root [ "commit"; "-q"; "-m"; "link" ] |> ignore
+              leavesNothing root [ "--evaluator"; "gate-code=tests/link.sh" ] [ "tests/link.sh"; "symbolic link" ])
+          t "a refused start keeps a branch that has a commit of its own" (fun root ->
+              // The hook is the only thing that can commit before the start is refused.
+              File.CreateSymbolicLink(Path.Combine(root, "tests", "link.sh"), "gone.sh") |> ignore
+              git root [ "add"; "tests/link.sh" ] |> ignore
+              git root [ "commit"; "-q"; "-m"; "link" ] |> ignore
+              let hook = Path.Combine(root, ".git", "hooks", "post-checkout")
+              Directory.CreateDirectory(Path.GetDirectoryName hook) |> ignore
+              File.WriteAllText(hook, "#!/bin/sh\ngit commit -q --allow-empty -m kept\n")
+              File.SetUnixFileMode(hook, UnixFileMode.UserRead ||| UnixFileMode.UserWrite ||| UnixFileMode.UserExecute)
+              let code, _, error = run root [ "start"; "--work-item"; "WI-1"; "--role"; "verification"; "--worktree"; "--evaluator"; "gate-code=tests/link.sh"; "--evaluator-command"; "true" ]
+              Assert.equal 2 code
+              let kept = git root [ "for-each-ref"; "--format=%(refname:short)"; "refs/heads/praxis" ]
+              Assert.isTrue (kept.Trim().Length > 0) "a branch with a commit of its own was deleted"
+              contains (kept.Trim()) error) ]
+
     // ---------------------------------------------- what the refusals advise
 
     let advice =
-        [ t "a failed verifier that stays open is named, with the command that abandons it, and then no longer blocks" (fun root ->
+        [ t "after a changed evaluator, abandoning and starting again as advised leads to completion" (fun root ->
+              let declared = [ "--role"; "implementation"; "--evaluator-command"; "sh tests/gate.sh" ] @ closure
+              let first = start root declared
+              save root "tests/gate.sh" "exit 0 # newer\n"
+              evaluate 3 root first
+              contains $"praxis execution transition {first} --action abandon" (refused root first)
+              abandon root first
+              let second = start root declared
+              let error = refused root second
+              let next = $"run praxis execution evaluate {second}"
+              contains next error
+              Assert.isTrue (error.IndexOf next < error.IndexOf "restore") "evaluating comes before restoring or abandoning"
+              evaluate 0 root second
+              completes root second)
+          t "a failed verifier that stays open is named, with the command that abandons it, and then no longer blocks" (fun root ->
               let work = start root ([ "--role"; "implementation"; "--scope"; "feature:a"; "--allow"; "feature:a=src/**" ] @ closure)
               let gate = [ "--role"; "verification"; "--worktree"; "--evaluator-command"; "grep -q good src/a.txt" ] @ closure
               let first = start root gate
@@ -366,6 +418,7 @@ module IndependentVerdictTests =
               let code, _, error = run root [ "evaluate"; check ]
               Assert.equal 3 code
               contains "sequence" error
+              contains $".ros/executions/{check}/events.jsonl" error
               Assert.equal kept (File.ReadAllText(ledger root check)))
           t "a new verdict is numbered after every readable verdict of a damaged ledger" (fun root ->
               let first, second = verifier root, verifier root
@@ -396,6 +449,41 @@ module IndependentVerdictTests =
               Assert.isTrue (not (GitWorkspace.hasUncommittedChanges root)) "Praxis state counted as uncommitted work"
               git root [ "checkout"; "-q"; "--"; ".ros/state.json" ] |> ignore
               GitFixture.write root "b" "two\n"
-              Assert.isTrue (GitWorkspace.hasUncommittedChanges root) "a changed file was missed") ]
+              Assert.isTrue (GitWorkspace.hasUncommittedChanges root) "a changed file was missed")
+          t "quoted names and renames are read as the paths they are" (fun root ->
+              let counts expected why = Assert.isTrue (GitWorkspace.hasUncommittedChanges root = expected) why
+              let undo () = git root [ "reset"; "-q"; "--hard" ] |> ignore
+              save root ".ros/q x" "a long enough state file\nto be recognised as renamed\n"
+              GitFixture.write root ".ros/q x" "changed\n"
+              counts false "a quoted path under .ros counted"
+              undo ()
+              git root [ "mv"; ".ros/q x"; ".ros/ü y" ] |> ignore
+              counts false "a rename within .ros counted"
+              undo ()
+              git root [ "mv"; ".ros/q x"; "src/out" ] |> ignore
+              counts true "a file renamed out of .ros was missed"
+              undo ()
+              git root [ "mv"; "src/a.txt"; ".ros/in" ] |> ignore
+              counts true "a file renamed into .ros was missed"
+              undo ()
+              GitFixture.write root "src/a b" "new\n"
+              counts true "a new file with a space was missed") ]
 
-    let tests = rule @ baseline @ advice @ cost @ uncommitted @ routes
+    let shell =
+        [ t "commands run in the POSIX shell: the system's, or on Windows the one Git for Windows brings" (fun root ->
+              Assert.equal [ "/bin/sh" ] (FileExecutionPorts.shells false "/usr/lib/git-core")
+              // `git --exec-path` answers with forward slashes on Windows.
+              Assert.equal
+                  [ "C:/Program Files/Git/bin/sh.exe"; "C:/Program Files/Git/usr/bin/sh.exe" ]
+                  (FileExecutionPorts.shells true "C:/Program Files/Git/mingw64/libexec/git-core")
+              Assert.equal
+                  [ "D:/tools/git/bin/sh.exe"; "D:/tools/git/usr/bin/sh.exe" ]
+                  (FileExecutionPorts.shells true "D:\\tools\\git\\clangarm64\\libexec\\git-core\\")
+              Assert.equal [] (FileExecutionPorts.shells true "git-core")
+
+              for command, code in [ "test ! -e src/a.txt", 1; "test \"$PRAXIS_X\" = 'a b' && git show HEAD:src/a.txt >/dev/null", 0 ] do
+                  match FileExecutionPorts.runShell root command [ "PRAXIS_X", "a b" ] with
+                  | ObservedFact.CommandExited(_, found) -> Assert.equal code found
+                  | other -> failwith $"%A{other}") ]
+
+    let tests = shell @ rule @ baseline @ leftovers @ advice @ cost @ uncommitted @ routes

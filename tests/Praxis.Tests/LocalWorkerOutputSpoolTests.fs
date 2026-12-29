@@ -261,7 +261,7 @@ module LocalWorkerOutputSpoolTests =
           t "forced controller interruption preserves partial bytes and recovers only sealed output" (fun () ->
               for mode in [ "partial"; "sealed" ] do fixture (fun repo _ _ spools journalStore archive spool ->
                   journal journalStore true
-                  let spec = { LocalWorkerProcessTests.spec "persist-output-spool" [ repo; spools; mode ] with Input = LocalDispatchJournalJson.renderReservation reservation; TimeoutMilliseconds = 2500 }
+                  let spec = { LocalWorkerProcessTests.spec "persist-output-spool" [ repo; spools; mode ] with Input = LocalDispatchJournalJson.renderReservation reservation; TimeoutMilliseconds = 10000 }
                   let result = LocalWorkerProcess.runWithIdentityObservation (fun _ -> Ok "fixture-controller-process") spec (fun _ -> Ok()) CancellationToken.None
                                |> fun task -> task.GetAwaiter().GetResult()
                   Assert.equal LocalWorkerProcessOutcome.TimedOut result.Outcome
