@@ -43,7 +43,14 @@ Gemini or CI performs the same role with the same capabilities.
   (gate code, configuration, test selection, schemas, fixtures, generated
   inputs, policies, dependencies) — byte-for-byte Ordo's algorithm. The
   closure is excluded from the writable boundary; an envelope whose boundary
-  admits it is refused.
+  admits it is refused. A file inside the repository is recorded by the path
+  Git reports for it, so `./tests/gate.sh` and `tests/gate.sh` protect the
+  same file. A file Git does not track has no copy in a new worktree: given by
+  its absolute path it keeps that path, and the path inside the repository is
+  protected as well. When the start creates a worktree, by `--worktree` or by
+  policy, the evaluator files are those of the baseline commit, read in that
+  worktree, whatever this checkout holds. A tracked file that commit does not
+  hold refuses the start.
 - **Work identity** is repository-qualified (`owner/repo:WORK-ID`) from the
   Git remote, so it is globally unambiguous.
 
@@ -65,6 +72,19 @@ Either way the execution ledger records a `contract` entry with its `source`
 (`contract-file:PATH` or `operator-flags`) and `sha256` before the start
 transition, and the evaluator identity the contract requires is resolved and
 recorded in the envelope at start.
+
+A human-only rule names a transition. The names are exactly these:
+`step.start`, `step.retry`, `step.reconcile`, `step.observe`,
+`step.declare`, `scope.resolve`, `scope.expand`, `execution.checkpoint`,
+`execution.block`, `execution.resume`, `execution.complete`,
+`execution.abandon`, `execution.evaluate`, `execution.launch`,
+`execution.rebind` and `workspace.cleanup`. A start with any other name, from
+`--human-only` or from a contract file, is refused (exit 2) and records
+nothing; the message gives the name probably meant and the whole list. An
+execution recorded earlier with another name stays readable and usable. Every
+command that names it, and `work complete`, prints a `WARN` that the name
+protects nothing; `execution show --json` and the execution page carry the
+same `warnings`.
 
 ## Workspaces
 
@@ -112,8 +132,9 @@ started with `praxis execution start`:
   `complete` are blocked while it has diverged.
 - **`work complete`** first consults recorded receipts (PRX-EXEC-026): it is
   refused (exit 3, nothing changes) while any open execution of the item has
-  a mismatched or unknown step receipt, an unresolved scope effect, a failed
-  or stale verification, or a human-only completion and a non-human actor. A
+  a mismatched or unknown step receipt, an unresolved scope effect, a
+  declared evaluator whose newest verdict on the commit is not a pass, or a
+  human-only completion and a non-human actor. A
   mismatch is resolved by governed rework, for example abandoning that
   execution and starting another; the ledger keeps it.
 - **`work continue`** marks the predecessor's envelope `interrupted` and binds
@@ -121,7 +142,10 @@ started with `praxis execution start`:
 - **Runtime-free fallback** (`praxis reconcile --envelope FILE`) binds the
   envelope's execution with origin `fallback`, its recorded base commit and
   branch, and its actor, then applies its block/resume/complete requests in
-  order. A replay binds the same execution again, never a second one.
+  order. A replay binds the same execution again, never a second one. A
+  completion is rejected (`execution-verdict-required`, exit 2) while an open
+  execution of the item declares an evaluator whose newest verdict on the
+  commit is not a pass; the same envelope applies once the pass exists.
 
 An invalid host containment report (`PRAXIS_CONTAINMENT_EVIDENCE`) or
 execution policy refuses `work begin` before anything changes. Any other
@@ -181,6 +205,81 @@ command, the **candidate commit** it judged, the evaluator fingerprint, the
 produced **evidence** references (PRX-VER-002). A verification of a candidate
 other than the workspace HEAD is stale: `execution.complete` asks for a new
 evaluation.
+
+### The verdict completion needs
+
+An execution that declares an evaluator completes only when the **newest
+verdict on its candidate commit is a pass**. An execution that declares no
+evaluator needs no verdict.
+
+The verdict may come from any execution of the same qualified work item
+(PRX-EXEC-004, PRX-VER-013). An implementer can declare the evaluator without
+running it, and a separate `--role verification` execution judges the commit:
+
+```
+praxis execution start --work-item WI-7 --role verification \
+  --evaluator gate-code=tests/gate.sh --evaluator configuration=ros.json \
+  --evaluator-command "sh tests/gate.sh" --baseline COMMIT --worktree
+praxis execution evaluate EXE-…
+```
+
+- **Which verdicts count.** The recording execution must declare the same
+  evaluator, by fingerprint, and have a role that may evaluate. When the
+  completing execution declares an evaluator command, the verdict must be by
+  the same command.
+- **The candidate** is the HEAD of the completing execution's own workspace.
+  In `praxis local run` it is the integrated commit.
+- **Newest** is the recorded order, not a time. Each `verification` entry gets
+  the next `sequence` over all ledgers of the checkout, under the lifecycle
+  lease; append order decides within one ledger. A later failure outweighs an
+  earlier pass, and a later pass outweighs an earlier failure. An evaluation
+  that found the evaluator changed or unavailable counts as a verdict that
+  does not pass.
+- **A tie** goes to the verdict that does not pass. A tie can occur after
+  checkouts that evaluated separately are merged. Entries written before
+  `sequence` existed are older than any numbered entry; among themselves the
+  time the recording host observed decides.
+- **An abandoned execution's** pass does not count: abandoning withdraws it.
+  Its failure still counts, so abandoning cannot erase a failure.
+- **A record that cannot be read** is not ignored. If only the envelope is
+  damaged, its ledger's verdicts that do not pass still count and its passes do
+  not. If the ledger is damaged, completion is refused until it is restored
+  from Git. If it was never committed, keep a copy of its `events.jsonl`,
+  correct or remove only the lines that cannot be read, and evaluate again, so
+  that a newer verdict decides. A `sequence` that is not a positive whole number
+  makes the ledger unreadable; it is never taken as "no number".
+
+The rule holds for `execution transition --action complete`, `work complete`,
+fallback reconciliation and `praxis local run`, for humans as well as agents. A
+HEAD that cannot be read refuses completion. Each refusal says what to do.
+
+`execution show` names the verdict that counts and the execution that recorded
+it; with `--json` it is `completionVerdict`. The completion entry in the ledger
+records it as `verdictExecution`.
+
+An execution without `--evaluator-command`, or whose role may not invoke the
+evaluator, cannot record a verdict itself. Its start succeeds with a `WARN`
+that gives the commands for a separate verification execution. Abandoning is
+the last resort.
+
+Known limits and what to do about them:
+
+- **Use `--worktree` for a separate verifier.** In a shared checkout an
+  evaluation can judge uncommitted files, and its verdict is still recorded
+  for HEAD. Praxis does not detect this.
+- **A failed verifier in its own worktree stays open** on the commit it judged,
+  and blocks `work complete` even after another one passed on a later commit.
+  Abandon it: `praxis execution transition EXE-… --action abandon --reason TEXT`.
+  Its failure still counts for the commit it judged.
+- **An older Praxis in the same checkout** writes no `sequence`. An execution's
+  verdict without a number is older than every numbered one in other ledgers, so
+  a later failure it records loses to an earlier numbered pass. Use one version
+  of Praxis per checkout.
+- **Numbers from merged checkouts say nothing about time.** Each checkout counts
+  for itself, so after a merge a pass with a higher number outranks a failure
+  with a lower one that was recorded later. Evaluate again after merging.
+- **Never abandon the worker's own execution** in `praxis local run`; the
+  dispatch cannot finish without it.
 
 Every ledger entry Praxis appends (declare, start, observe, reconcile)
 carries an `attribution`: actor id and kind, role, workspace revision and
@@ -283,7 +382,12 @@ evaluator fingerprint, glob matching, mutation-boundary classification and
 scope expansion are Ordo.Core's; `Praxis.Domain.Execution` keeps Praxis's
 persisted wire shapes and translates by wire name. Tests fail when the
 vocabularies diverge, when the vendored package's digest differs from the
-lock, or when Governance.fs re-implements an Ordo rule. To move to a new Ordo
+lock, or when Governance.fs re-implements an Ordo rule.
+`Praxis.Domain.Execution.TransitionNames` is the one list of transition names:
+`ordo` holds Ordo's, `praxis` those Praxis adds. The pinned Ordo does not
+check the names itself, so Praxis does. Which verdict supports completion is
+Praxis's rule too: Ordo's completion check receives one evaluation outcome and
+knows neither its commit, its execution nor its place in the order. To move to a new Ordo
 release, replace the package, the lock and the `PackageReference` version
 together.
 

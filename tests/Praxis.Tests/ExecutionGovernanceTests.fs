@@ -279,7 +279,7 @@ module ExecutionGovernanceTests =
             Run =
               fun () ->
                   let root = repository ()
-                  let id, node = start root [ "--worktree" ]
+                  let id, node = start root [ "--worktree"; "--evaluator-command"; "sh tests/gate.sh" ]
                   let workspace = Path.Combine(root, textAt node [ "workspaceBinding"; "path" ])
                   let run args = capture (fun () -> ExecutionCommands.run root agent args) |> fst
 
@@ -298,6 +298,8 @@ module ExecutionGovernanceTests =
                   Assert.equal 3 (run [ "transition"; id; "--action"; "complete" ])
                   git workspace [ "add"; "-A" ] |> ignore
                   git workspace [ "commit"; "-q"; "-m"; $"write b (Praxis-Execution: {id})" ] |> ignore
+                  Assert.equal 3 (run [ "transition"; id; "--action"; "complete" ])
+                  Assert.equal 0 (run [ "evaluate"; id ])
                   Assert.equal 0 (run [ "transition"; id; "--action"; "complete" ])
                   let candidate = git workspace [ "rev-parse"; "HEAD" ]
                   Assert.equal 0 (run [ "cleanup"; id ])

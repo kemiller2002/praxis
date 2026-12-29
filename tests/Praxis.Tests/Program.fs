@@ -131,6 +131,8 @@ let main argv =
     @ ExecutionGovernanceTests.tests
     @ ExecutionRuntimeTests.tests
     @ ExecutionBindingTests.tests
+    @ CompletionVerdictTests.tests
+    @ IndependentVerdictTests.tests
     @ ExecutionLifecycleLeaseTests.tests
     @ FileLocalGitCandidatesTests.tests
     @ LocalRuntimeCliTests.tests

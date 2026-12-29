@@ -120,7 +120,51 @@ module ExecutionStore =
 
     let recordField = field
 
-    let appendVerification root id (record: VerificationRecord) = appendLine root id (ExecutionJson.verification record)
+    /// Every verdict in the ledger, in append order, a line at a time: a line
+    /// that is not JSON, or a verdict that is not understood, says why.
+    let private verdictLines root id =
+        lines root id
+        |> List.indexed
+        |> List.choose (fun (index, line) ->
+            try
+                match parseLine line with
+                | Some node when kindOf node = "verification" ->
+                    match ExecutionJson.readLedgerVerdict node with
+                    | Some verdict -> Some(Ok verdict)
+                    | None -> Some(Error $"entry {index + 1} is a verification this Praxis does not understand")
+                | _ -> None
+            with
+            | :? Text.Json.JsonException -> Some(Error $"line {index + 1} is not JSON")
+            | :? InvalidOperationException -> Some(Error $"line {index + 1} is not a ledger entry"))
+
+    let private readable (read: unit -> 'a) =
+        try
+            Ok(read ())
+        with
+        | :? IOException
+        | :? UnauthorizedAccessException as ex -> Error ex.Message
+
+    /// Every verdict in the ledger. One line that cannot be read makes the
+    /// whole ledger unreadable: it may be the newest verdict.
+    let readVerdicts root id : Result<LedgerVerdict list, string> =
+        readable (fun () -> verdictLines root id)
+        |> Result.bind (List.fold (fun acc line -> acc |> Result.bind (fun held -> line |> Result.map (fun v -> v :: held))) (Ok []))
+        |> Result.map List.rev
+
+    /// The next place in the repository's recorded order of verdicts, over
+    /// every verdict that can be read, also in a damaged ledger. The caller
+    /// holds the lifecycle lease, so no two verdicts of one checkout get the
+    /// same place.
+    let private nextVerdict root =
+        list root
+        |> List.collect (fun id -> readable (fun () -> verdictLines root id) |> Result.defaultValue [] |> List.choose (Result.toOption >> Option.bind _.Sequence))
+        |> List.fold max 0L
+        |> function
+            | Int64.MaxValue -> Error "the ledgers under .ros/executions already hold the highest possible sequence number, so no later verdict can be ordered after it; correct that entry, which Praxis did not write"
+            | highest -> Ok(highest + 1L)
+
+    let appendVerification root id (record: VerificationRecord) =
+        nextVerdict root |> Result.map (fun next -> appendLine root id (ExecutionJson.ledgerVerdict { Sequence = Some next; Record = record }))
 
     let readVerification root id =
         readRecords root id "verification" |> List.tryLast |> Option.bind ExecutionJson.readVerification
@@ -139,7 +183,7 @@ module ExecutionStore =
 /// an isolation *mechanism*, never a security sandbox (ORD-EXEC-032).
 [<RequireQualifiedAccess>]
 module GitWorkspace =
-    let private run (cwd: string) (arguments: string list) =
+    let private output (cwd: string) (arguments: string list) =
         let info = ProcessStartInfo("git", arguments)
         info.WorkingDirectory <- cwd
         info.RedirectStandardOutput <- true
@@ -151,9 +195,11 @@ module GitWorkspace =
             let out = p.StandardOutput.ReadToEnd()
             let err = p.StandardError.ReadToEnd()
             p.WaitForExit()
-            if p.ExitCode = 0 then Ok(out.Trim()) else Error(err.Trim())
+            if p.ExitCode = 0 then Ok out else Error(err.Trim())
         with ex ->
             Error ex.Message
+
+    let private run cwd arguments = output cwd arguments |> Result.map _.Trim()
 
     let head cwd = run cwd [ "rev-parse"; "HEAD" ]
 
@@ -215,7 +261,8 @@ module GitWorkspace =
     /// Whether the workspace has changes no commit captures (Praxis state
     /// under `.ros/` excluded).
     let hasUncommittedChanges cwd =
-        run cwd [ "status"; "--porcelain" ]
+        // Not trimmed: the first column of a status line may be a space.
+        output cwd [ "status"; "--porcelain" ]
         |> Result.map (fun out ->
             out.Split('\n')
             |> Array.map (fun l -> if l.Length > 3 then l.Substring(3).Trim() else "")
@@ -229,6 +276,12 @@ module GitWorkspace =
             Ok("sha256:" + Convert.ToHexString(SHA256.HashData stream).ToLowerInvariant())
         else
             Error $"{path} does not exist"
+
+    /// Whether Git tracks the file. A new worktree holds tracked files only.
+    let isTracked cwd (path: string) = run cwd [ "ls-files"; "--error-unmatch"; "--"; path ] |> Result.isOk
+
+    /// Whether the commit holds a file at this repository path.
+    let holdsFile cwd (commit: string) (path: string) = run cwd [ "cat-file"; "-t"; commit + ":" + path ] = Ok "blob"
 
     let relativeTo (root: string) (path: string) =
         Path.GetRelativePath(root, path).Replace('\\', '/')

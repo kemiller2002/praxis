@@ -215,7 +215,9 @@ module ExecutionRuntimeTests =
             run root ([ "start"; "--work-item"; "WI-1"; "--role"; role; "--evaluator"; "gate-code=tests/gate.sh"; "--json" ] @ extra)
 
         Assert.equal 0 code
-        let node = JsonNode.Parse out
+        // `capture` appends standard error, where a start without an evaluator
+        // command warns; the JSON document is standard output.
+        let node = JsonNode.Parse(out.Split("WARN ").[0])
         node["executionId"].GetValue<string>(), node
 
     let private events root id =

@@ -11,8 +11,11 @@ type ExecutionStorePort =
       ReadEntries: string -> Result<StepEntry list, string>
       AppendEntry: string -> StepEntry -> EntryAttribution -> unit
       AppendRecord: string -> string -> (string * string option) list -> unit
-      AppendVerification: string -> VerificationRecord -> unit
+      /// Refused when the verdict cannot be given a place in the recorded order.
+      AppendVerification: string -> VerificationRecord -> Result<unit, string>
       ReadVerification: string -> VerificationRecord option
+      /// Every verdict in one ledger, or why the ledger cannot be read.
+      ReadVerdicts: string -> Result<LedgerVerdict list, string>
       Attributions: string -> (string * EntryAttribution) list
       ResolvedResources: string -> Set<string>
       List: unit -> string list
@@ -32,6 +35,11 @@ type WorkspacePort =
       DirectoryExists: string -> bool
       Commits: string -> string -> string -> Result<string list, string>
       Digest: string -> Result<string, string>
+      /// Whether Git tracks a file of the repository.
+      Tracked: string -> bool
+      /// Whether a commit holds a file at a path of the repository.
+      Holds: string -> string -> bool
+      /// The repository's identity, read once for these ports.
       Repository: unit -> string option
       CreateWorktree: string -> string -> string -> Result<unit, string>
       RemoveWorktree: string -> Result<unit, string>
@@ -157,6 +165,21 @@ module ExecutionService =
     let private policy (ports: ExecutionPorts) =
         ports.Host.Policy() |> Result.mapError (fun e -> ExecutionFailure.Invalid("ros.json execution policy is invalid: " + e))
 
+    /// Every ledger that may hold a verdict on this execution's work: those of
+    /// the same work item, and those whose envelope cannot be read. Nothing is
+    /// read for an execution that declares no evaluator.
+    let private verdictSources (ports: ExecutionPorts) (envelope: ExecutionEnvelope) =
+        let item = qualifyWorkItem ports envelope.WorkItem
+
+        let source id =
+            let loaded = try ports.Store.Load id |> Result.toOption with _ -> None
+
+            match loaded with
+            | Some other when qualifyWorkItem ports other.WorkItem <> item -> None
+            | readable -> Some { ExecutionId = id; Envelope = readable; Records = ports.Store.ReadVerdicts id }
+
+        if envelope.Evaluator.IsNone then [] else ports.Store.List() |> List.choose source
+
     /// Observe everything the legal-action computation needs.
     let observe (ports: ExecutionPorts) (envelope: ExecutionEnvelope) (entries: StepEntry list) (policy: ExecutionPolicy) : ExecutionObservation =
         let dir = workspaceDirectory ports envelope
@@ -167,6 +190,8 @@ module ExecutionService =
         { Steps = StepLedger.reconstruct entries
           Effects = scopeEffects ports envelope
           Verification = ports.Store.ReadVerification envelope.ExecutionId
+          Verdicts = verdictSources ports envelope
+          Candidate = CompletionCandidate.WorkspaceHead
           Uncommitted = workspace.Present && ports.Workspace.Uncommitted dir
           Head = workspace.Head
           Divergence = if terminal then [] else WorkspaceBinding.divergence envelope workspace
@@ -215,16 +240,34 @@ module ExecutionService =
 
     // ---------------------------------------------------------------- start
 
-    let private evaluatorFrom (ports: ExecutionPorts) (specs: string list) =
+    /// The declared evaluator files as this execution will find them. With
+    /// `commit`, the start creates a worktree on it: a file of that commit is
+    /// digested there once it exists, with that commit's own attributes and
+    /// filters, never in this checkout; until then its digest is `commit:<sha>`.
+    let private evaluatorFrom (ports: ExecutionPorts) (commit: string option) (specs: string list) =
         specs
         |> traverse (fun spec ->
             match spec.IndexOf '=' with
             | -1 -> Error $"--evaluator expects KIND=PATH, got '{spec}'"
             | i ->
                 let kind, path = spec.Substring(0, i), spec.Substring(i + 1)
+                let file = ports.Workspace.Absolute path
 
-                ports.Workspace.Digest(ports.Workspace.Absolute path)
-                |> Result.map (fun digest -> { Kind = kind; Reference = path.Replace('\\', '/'); Digest = digest }))
+                // A file inside the repository is recorded by the path Git
+                // reports for it, however it was written, so the closure
+                // protects the file itself and a worktree judges its own copy.
+                // A worktree has no copy of a file Git does not track, so its
+                // absolute path stays the reference and the path inside the
+                // repository is protected beside it.
+                let here reference beside = ports.Workspace.Digest file |> Result.map (fun digest -> { Kind = kind; Reference = reference; Digest = digest }, beside)
+
+                match ports.Workspace.Relative file, commit with
+                | outside, _ when outside = ".." || outside.StartsWith("../", StringComparison.Ordinal) || IO.Path.IsPathRooted outside -> here (path.Replace('\\', '/')) None
+                | inside, Some sha when ports.Workspace.Holds sha inside -> Ok({ Kind = kind; Reference = inside; Digest = "commit:" + sha }, None)
+                | inside, Some sha when ports.Workspace.Tracked file ->
+                    Error $"evaluator file {inside} does not exist in the baseline commit {sha.Substring(0, min 12 sha.Length)}, so the execution's worktree would not hold it; give --baseline a commit that holds it, or declare the evaluator that commit has"
+                | inside, _ when IO.Path.IsPathRooted path && not (ports.Workspace.Tracked file) -> here (path.Replace('\\', '/')) (Some inside)
+                | inside, _ -> here inside None)
 
     let private projections (allow: string list) =
         allow
@@ -258,10 +301,16 @@ module ExecutionService =
             |> Option.defaultWith (fun () -> ports.Workspace.Head root)
             |> Result.mapError (fun e -> ExecutionFailure.Invalid $"cannot resolve the baseline revision: {e}")
 
+        let governing = policy ports
+        let worktree = request.Worktree || (governing |> Result.toOption |> Option.exists (ExecutionPolicy.requiresWorktree request.Role))
+
         let evaluator =
             match request.Evaluators with
-            | [] -> Ok None
-            | specs -> evaluatorFrom ports specs |> Result.bind EvaluatorIdentity.create |> Result.map Some |> Result.mapError ExecutionFailure.Invalid
+            | [] -> Ok(None, [])
+            | specs ->
+                evaluatorFrom ports (if worktree then Result.toOption baseline else None) specs
+                |> Result.bind (fun inputs -> inputs |> List.map fst |> EvaluatorIdentity.create |> Result.map (fun identity -> Some identity, inputs |> List.choose snd))
+                |> Result.mapError ExecutionFailure.Invalid
 
         let boundary =
             match request.Boundary.Scopes |> List.tryFind (MutationBoundary.isScope >> not) with
@@ -273,21 +322,22 @@ module ExecutionService =
             | Some _, [] -> invalid "--evaluator-command needs a declared evaluator closure (--evaluator KIND=PATH)"
             | c, _ -> Ok c
 
-        match baseline, evaluator, boundary, command, policy ports, hostProfile ports request.ContainmentEvidence with
+        match baseline, evaluator, boundary, command, governing, hostProfile ports request.ContainmentEvidence with
         | Error e, _, _, _, _, _
         | _, Error e, _, _, _, _
         | _, _, Error e, _, _, _
         | _, _, _, Error e, _, _
         | _, _, _, _, Error e, _
         | _, _, _, _, _, Error e -> Error e
-        | Ok baselineSha, Ok ev, Ok bound, Ok evaluatorCommand, Ok policy, Ok profile ->
+        | _, Ok(_, beside), Ok bound, _, _, _ when beside |> List.exists (MutationBoundary.admits { bound with EvaluatorReferences = [] }) ->
+            refuse ("the mutation boundary admits evaluator inputs: " + String.concat ", " beside)
+        | Ok baselineSha, Ok(ev, beside), Ok declared, Ok evaluatorCommand, Ok _, Ok profile ->
+            let bound = { declared with EvaluatorReferences = declared.EvaluatorReferences @ beside }
             let id = ports.Store.NewId()
 
             match ExecutionEnvelope.create id workItem requester.Actor (RoleAuthority.defaultFor request.Role) baselineSha bound ev now with
             | Error e -> refuse e
             | Ok envelope ->
-                let worktree = request.Worktree || ExecutionPolicy.requiresWorktree request.Role policy
-
                 let workspace =
                     if worktree then
                         let parent = request.WorktreeRoot |> Option.defaultValue (IO.Path.Combine(root, "..", IO.Path.GetFileName(IO.Path.TrimEndingDirectorySeparator(IO.Path.GetFullPath root)) + ".worktrees"))
@@ -295,18 +345,34 @@ module ExecutionService =
                         let branch = $"praxis/{localWorkId workItem |> String.map (fun c -> if Char.IsAsciiLetterOrDigit c || c = '-' || c = '_' || c = '.' then c else '-')}/{id}"
 
                         ports.Workspace.CreateWorktree branch path baselineSha
-                        |> Result.map (fun () ->
-                            { Id = "worktree:" + id; Branch = Some branch; Path = Some(ports.Workspace.Relative path); Mechanism = "git-worktree" },
-                            Containment.SemanticOnly "git-worktree")
                         |> Result.mapError (fun e -> ExecutionFailure.Invalid $"could not create the execution worktree: {e}")
+                        |> Result.bind (fun () ->
+                            let workspace = { Id = "worktree:" + id; Branch = Some branch; Path = Some(ports.Workspace.Relative path); Mechanism = "git-worktree" }
+
+                            // A file only this checkout has stays as it was declared here.
+                            match ev with
+                            | Some identity ->
+                                identity.Inputs
+                                |> traverse (fun i ->
+                                    if i.Digest.StartsWith("commit:", StringComparison.Ordinal) then
+                                        ports.Workspace.Digest(IO.Path.Combine(path, i.Reference)) |> Result.map (fun digest -> { i with Digest = digest })
+                                    else
+                                        Ok i)
+                                |> Result.bind EvaluatorIdentity.create
+                                |> Result.map (fun read -> workspace, Containment.SemanticOnly "git-worktree", Some read)
+                                |> Result.mapError (fun e ->
+                                    ports.Workspace.RemoveWorktree path |> ignore
+                                    ExecutionFailure.Invalid $"the evaluator cannot be read in the execution worktree: {e}")
+                            | None -> Ok(workspace, Containment.SemanticOnly "git-worktree", None))
                     else
-                        Ok({ Id = "checkout:" + id; Branch = ports.Workspace.Branch root; Path = None; Mechanism = "working-directory" }, Containment.SemanticOnly "working-directory")
+                        Ok({ Id = "checkout:" + id; Branch = ports.Workspace.Branch root; Path = None; Mechanism = "working-directory" }, Containment.SemanticOnly "working-directory", ev)
 
                 workspace
-                |> Result.map (fun (w, containment) ->
+                |> Result.map (fun (w, containment, evaluator) ->
                     let envelope =
                         { envelope with
                             Workspace = Some w
+                            Evaluator = evaluator
                             Containment = containment
                             HumanOnlyTransitions = request.HumanOnly
                             Parent = request.Parent
@@ -439,7 +505,8 @@ module ExecutionService =
                           At = ports.Host.Now() }
 
                     ports.Store.AppendVerification s.Envelope.ExecutionId record
-                    Ok record
+                    |> Result.map (fun () -> record)
+                    |> Result.mapError (fun e -> ExecutionFailure.Refused("the verdict was not recorded: " + e))
             | _ -> refuse "this execution declares no evaluator command")
 
     // -------------------------------------------------------------- scope
@@ -511,7 +578,8 @@ module ExecutionService =
         | "abandon" -> apply "execution.abandon" (ExecutionState.Abandoned reason) (fun e -> e, [])
         | "complete" ->
             let candidate = ports.Workspace.Head(workspaceDirectory ports s.Envelope) |> Result.toOption
-            apply "execution.complete" ExecutionState.Completed (fun e -> { e with CandidateRevision = candidate }, recordCandidate ports s.Envelope candidate)
+            let verdict = LegalActions.countedVerdict s.Envelope s.Observation |> Option.map (fun (execution, _) -> "verdictExecution", Some execution) |> Option.toList
+            apply "execution.complete" ExecutionState.Completed (fun e -> { e with CandidateRevision = candidate }, recordCandidate ports s.Envelope candidate @ verdict)
         | _ -> invalid "--action block|resume|complete|abandon is required"
 
     /// An explicit, recorded rebind to the workspace as it is now
@@ -779,18 +847,76 @@ module ExecutionBinding =
                 )
             )
 
+    /// Ports for one read-only check over several executions: each envelope
+    /// and each ledger of verdicts is read once, so all see the same records.
+    let private readingOnce (ports: ExecutionPorts) =
+        let once (read: string -> 'a) =
+            let known = Collections.Generic.Dictionary<string, 'a>()
+
+            fun id ->
+                match known.TryGetValue id with
+                | true, value -> value
+                | _ ->
+                    let value = read id
+                    known[id] <- value
+                    value
+
+        let ids = lazy ports.Store.List()
+
+        { ports with
+            Store = { ports.Store with Load = once ports.Store.Load; ReadVerdicts = once ports.Store.ReadVerdicts; List = fun () -> ids.Force() } }
+
+    /// The execution as completion with this candidate would see it.
+    let private asCompleting (ports: ExecutionPorts) (envelope: ExecutionEnvelope) (candidate: CompletionCandidate) =
+        ExecutionService.snapshot ports envelope.Actor.Kind envelope.ExecutionId
+        |> Result.map (fun s -> { s with Observation = { s.Observation with Candidate = candidate } })
+
+    /// Why this execution's declared evaluator does not support completing it
+    /// with the candidate: none when it declares no evaluator, or when the
+    /// newest verdict on that commit passed. A record that cannot be read is
+    /// not a verdict.
+    let verdictBlockers (ports: ExecutionPorts) (envelope: ExecutionEnvelope) (candidate: CompletionCandidate) =
+        if envelope.Evaluator.IsNone then
+            []
+        else
+            match asCompleting ports envelope candidate with
+            | Error(ExecutionFailure.Invalid why | ExecutionFailure.Refused why) -> [ "the verdict of its declared evaluator cannot be checked: " + why ]
+            | Ok s -> LegalActions.verdictBlockers s.Envelope s.Observation
+
+    /// The execution whose verdict supports completion with the candidate.
+    let verdictExecution (ports: ExecutionPorts) (envelope: ExecutionEnvelope) (candidate: CompletionCandidate) =
+        if envelope.Evaluator.IsNone then
+            None
+        else
+            asCompleting ports envelope candidate |> Result.toOption |> Option.bind (fun s -> LegalActions.countedVerdict s.Envelope s.Observation) |> Option.map fst
+
+    /// `verdictBlockers` over every open execution of the items, for the
+    /// routes that complete work without `preflightComplete`.
+    let withoutVerdict (ports: ExecutionPorts) (candidate: CompletionCandidate) (workItems: string list) =
+        let ports = readingOnce ports
+
+        workItems
+        |> List.collect (forWorkItem ports)
+        |> List.filter (fun e -> not (ExecutionState.isTerminal e.State))
+        |> List.collect (fun e -> verdictBlockers ports e candidate |> List.map (fun reason -> $"execution {e.ExecutionId}: {reason}"))
+
     /// Before `work complete`: recorded receipts and verification outrank
     /// any claim (PRX-EXEC-026). Every open execution of the item, explicit
     /// or work-bound, must have no mismatched or unknown receipt, unresolved
-    /// scope effect, or failed or stale verification, and a human-only
-    /// completion needs a human.
+    /// scope effect, or, when it declares an evaluator, anything but a
+    /// current passing verdict; and a human-only completion needs a human.
     let preflightComplete (ports: ExecutionPorts) (requester: Requester) (workItem: string) =
+        let ports = readingOnce ports
+
         let blockers =
             forWorkItem ports workItem
             |> List.filter (fun e -> not (ExecutionState.isTerminal e.State))
             |> List.choose (fun e ->
                 match ExecutionService.snapshot ports requester.Actor.Kind e.ExecutionId with
-                | Error _ -> None
+                | Error _ ->
+                    match verdictBlockers ports e CompletionCandidate.WorkspaceHead with
+                    | [] -> None
+                    | reasons -> Some $"""execution {e.ExecutionId}: {String.concat "; " reasons}"""
                 | Ok s ->
                     let human =
                         if List.contains "execution.complete" e.HumanOnlyTransitions && requester.Actor.Kind <> "human" then

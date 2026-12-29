@@ -221,14 +221,14 @@ host (PRX-UI-034, PRX-CTL-006).
 |---|---|---|
 | `GET` | `/api/control-plane` | the declared listen scope (`praxis.control-plane/1`: host, port, `loopbackOnly`, authentication none) |
 | `GET` | `/api/executions?workItem=ID` | `praxis execution list [--work-item ID] --json` |
-| `GET` | `/api/executions/:id` | `praxis execution show ID --json`: envelope, actor and execution host, role, steps with receipt state and attributions, scope effects, verification, divergence, containment profile, legal actions |
+| `GET` | `/api/executions/:id` | `praxis execution show ID --json`: envelope, actor and execution host, role, steps with receipt state and attributions, scope effects, verification, divergence, containment profile, legal actions, `completionVerdict` when a declared evaluator has one, and `warnings` when a human-only name protects nothing |
 | `GET` | `/api/executions/:id/actions` | `praxis execution actions ID --json` |
 | `POST` | `/api/executions/:id/transitions` `{action, reason?}` | `praxis execution transition ID --action ACTION` (or `rebind`); answers the new state, or `409 {"error", "refused": true}` for a governance refusal (exit 3) with nothing changed |
 | `GET` | `/executions/:id` | the execution page |
 | `POST` | `/executions/:id/transitions` (form) | the same transition, then a redirect with the CLI's notice or error |
 
 The work detail page lists the item's executions. The execution page shows
-state and blocked reason, actor and execution host (provider, model and
+state and blocked reason, any warning, actor and execution host (provider, model and
 runtime are attributes of the actor, never the owner of the work,
 PRX-CTL-012), evaluator and verification, step receipts labelled `receipt
 matches`, `receipt mismatch` or `unknown effect`, obligations (unresolved

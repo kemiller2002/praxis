@@ -85,6 +85,8 @@ module LocalRuntimeService =
         node["targetCommit"] <- JsonValue.Create outcome.TargetCommit
         node["completedMembers"] <- JsonArray(outcome.CompletedMembers |> List.map (fun id -> JsonValue.Create id :> JsonNode) |> List.toArray)
         outcome.WorkerWorktree |> Option.iter (fun path -> node["workerWorktree"] <- JsonValue.Create path)
+        if not outcome.WorkerExecutionOpen.IsEmpty then
+            node["workerExecutionOpen"] <- JsonArray(outcome.WorkerExecutionOpen |> List.map (fun reason -> JsonValue.Create reason :> JsonNode) |> List.toArray)
         node
 
     /// Dispatches run in order and stop at the first refusal; `completed`

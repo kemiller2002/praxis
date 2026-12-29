@@ -5,9 +5,11 @@ open System.IO
 open System.Security.Cryptography
 open System.Text
 open System.Text.Json
+open Praxis.Application.Execution
 open Praxis.Application.Work
 open Praxis.Domain.Work
 open Praxis.Infrastructure.Artifacts
+open Praxis.Infrastructure.Execution
 open Praxis.Infrastructure.Git
 open Praxis.Infrastructure.Work
 
@@ -37,7 +39,12 @@ module EnvelopeReconciliationCommands =
           LocalInstance = Praxis.Infrastructure.Identity.FileInstanceIdentityStore.local root }
 
     let private applyRequests root envelopePath envelopeHash headCommit clock envelope =
-        FileEnvelopeReconciliationDispatcher.apply root envelopePath envelopeHash headCommit clock envelope
+        let completes = envelope.Requests |> List.exists (fun request -> request.RequestType = "work.complete")
+        match (if completes then ExecutionBinding.withoutVerdict (FileExecutionPorts.createSerialized root) Praxis.Domain.Execution.CompletionCandidate.WorkspaceHead [ envelope.WorkItem ] else []) with
+        | [] -> FileEnvelopeReconciliationDispatcher.apply root envelopePath envelopeHash headCommit clock envelope
+        | reasons ->
+            reasons |> List.iter (eprintfn "REFUSED %s")
+            Error(EnvelopeApplyFailure.Invalid [ "execution-verdict-required" ])
 
     let private reconcileUnlocked root envelopePath =
         let fullEnvelopePath = Path.GetFullPath envelopePath

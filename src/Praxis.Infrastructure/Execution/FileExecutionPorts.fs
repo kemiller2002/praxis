@@ -96,6 +96,8 @@ module FileExecutionPorts =
     /// callers that already hold the lifecycle lease scope.
     let private build (root: string) (write: (unit -> unit) -> unit) : ExecutionPorts =
         let absolute (relative: string) = Path.GetFullPath(Path.Combine(root, relative))
+        // One command, one set of ports: the remote is read at most once.
+        let repository = lazy (GitWorkspace.remoteUrl root |> Option.bind Praxis.Domain.Installation.Target.repositoryFromRemote)
 
         { Store =
             { Load = ExecutionStore.loadEnvelope root
@@ -104,8 +106,12 @@ module FileExecutionPorts =
               ReadEntries = ExecutionStore.readEntries root
               AppendEntry = fun id entry attribution -> write (fun () -> ExecutionStore.appendEntry root id entry attribution)
               AppendRecord = fun id kind fields -> write (fun () -> ExecutionStore.appendRecord root id kind fields DateTimeOffset.UtcNow)
-              AppendVerification = fun id record -> write (fun () -> ExecutionStore.appendVerification root id record)
+              AppendVerification = fun id record ->
+                  let cell = ref (Ok())
+                  write (fun () -> cell.Value <- ExecutionStore.appendVerification root id record)
+                  cell.Value
               ReadVerification = ExecutionStore.readVerification root
+              ReadVerdicts = ExecutionStore.readVerdicts root
               Attributions = ExecutionStore.attributions root
               ResolvedResources = ExecutionStore.resolvedResources root
               List = fun () -> ExecutionStore.list root
@@ -122,7 +128,9 @@ module FileExecutionPorts =
               DirectoryExists = Directory.Exists
               Commits = GitWorkspace.commits
               Digest = GitWorkspace.fileDigest
-              Repository = fun () -> GitWorkspace.remoteUrl root |> Option.bind Praxis.Domain.Installation.Target.repositoryFromRemote
+              Tracked = GitWorkspace.isTracked root
+              Holds = GitWorkspace.holdsFile root
+              Repository = fun () -> repository.Force()
               CreateWorktree = fun branch path baseline -> GitWorkspace.createWorktree root branch path baseline |> Result.map ignore
               RemoveWorktree = fun path -> GitWorkspace.removeWorktree root path |> Result.map ignore
               Absolute = absolute
