@@ -30,14 +30,24 @@ module FileExecutionPorts =
     /// Git for Windows, which Praxis needs anyway, brings one, found from
     /// `git --exec-path` (`<Git>/mingw64/libexec/git-core`). `bin/sh.exe` also
     /// puts Git and the POSIX tools on the path; a minimal Git has only the other.
+    /// Only an installation in a folder of its own on a drive or a network share
+    /// counts: elsewhere, somebody else could have put a shell.
     let shells (windows: bool) (gitExecPath: string) =
         if not windows then
             [ "/bin/sh" ]
         else
+            let isDrive (part: string) = part.Length = 2 && Char.IsAsciiLetter part[0] && part[1] = ':'
+
             match gitExecPath.Replace('\\', '/').TrimEnd('/').Split '/' |> Array.toList |> List.rev with
-            | _ :: _ :: _ :: (_ :: _ as install) ->
+            | "git-core" :: ("libexec" | "lib") :: ("mingw64" | "mingw32" | "clangarm64" | "usr") :: install ->
+                let own =
+                    match List.rev install with
+                    | "" :: "" :: _server :: _share :: _ -> true
+                    | drive :: _folder :: _ -> isDrive drive
+                    | _ -> false
+
                 let install = install |> List.rev |> String.concat "/"
-                [ install + "/bin/sh.exe"; install + "/usr/bin/sh.exe" ]
+                if own then [ install + "/bin/sh.exe"; install + "/usr/bin/sh.exe" ] else []
             | _ -> []
 
     let private shell =

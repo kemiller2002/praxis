@@ -479,7 +479,12 @@ module IndependentVerdictTests =
               Assert.equal
                   [ "D:/tools/git/bin/sh.exe"; "D:/tools/git/usr/bin/sh.exe" ]
                   (FileExecutionPorts.shells true "D:\\tools\\git\\clangarm64\\libexec\\git-core\\")
-              Assert.equal [] (FileExecutionPorts.shells true "git-core")
+              Assert.equal
+                  [ "//server/tools/Git/bin/sh.exe"; "//server/tools/Git/usr/bin/sh.exe" ]
+                  (FileExecutionPorts.shells true "//server/tools/Git/mingw64/libexec/git-core")
+              // Any other layout could name a folder outside the installation, where somebody else may have put a shell.
+              for elsewhere in [ "git-core"; "/usr/lib/git-core"; "C:/Git/libexec/git-core"; "tools/Git/mingw64/libexec/git-core"; "C:tools/mingw64/libexec/git-core"; "C:/mingw64/libexec/git-core"; "" ] do
+                  Assert.equal [] (FileExecutionPorts.shells true elsewhere)
 
               for command, code in [ "test ! -e src/a.txt", 1; "test \"$PRAXIS_X\" = 'a b' && git show HEAD:src/a.txt >/dev/null", 0 ] do
                   match FileExecutionPorts.runShell root command [ "PRAXIS_X", "a b" ] with

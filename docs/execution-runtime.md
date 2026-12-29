@@ -198,7 +198,8 @@ lacks `evaluator.invoke` (specification, review, administration). Passing a
 different `--command` is refused and nothing runs. Commands run under `sh -c`
 on every system: `/bin/sh`, or on Windows the `sh` of Git for Windows, found
 through the `git` on the `PATH`. Without it the result is
-`evaluator-unavailable`, with that reason.
+`evaluator-unavailable`, with that reason. A minimal Git for Windows may lack
+tools that a command needs. The command then fails, and so does the evaluation.
 
 Each evaluation re-digests the evaluator closure in the workspace. If it
 changed since the baseline the result is `evaluator-changed`, not pass and
