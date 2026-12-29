@@ -82,6 +82,7 @@ module LocalRuntimeCommands =
             let! dispatches = pairs '=' "--dispatch" arguments
             let json = flag "--json" arguments
             let announce (outcome: LocalRunReport) =
+                outcome.WorkerExecutionOpen |> List.iter (eprintfn "WARN the worker's execution stays open: %s")
                 if not json then
                     printfn "%s: %s -> %s %s; completed %s" outcome.DispatchId (LocalRuntimeService.stageName outcome.Stage)
                         outcome.TargetRef outcome.TargetCommit (String.concat ", " outcome.CompletedMembers)

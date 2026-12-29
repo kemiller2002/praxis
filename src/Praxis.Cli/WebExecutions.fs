@@ -124,9 +124,11 @@ module WebExecutions =
         let unknown = steps |> List.filter (fun s -> str s "status" = "indeterminate")
         let actions = items node "legalActions"
         let blocked = if str node "state" = "blocked" then $"""<p><strong>Blocked:</strong> {e (str node "stateReason")}</p>""" else ""
+        let warnings = items node "warnings" |> List.map (fun w -> $"<p><strong>Warning:</strong> {e (w.ToString())}</p>") |> String.concat "\n"
+        let shown (value: string) = if value = "" then "not recorded" else value
+        let verdict = match node["completionVerdict"] with null -> "" | v -> $"""<p>Completion verdict: {e (str v "outcome")} on <code>{e (shown (str v "candidate"))}</code>, recorded by execution {e (str v "execution")}</p>"""
         let list title (xs: string list) = match xs with [] -> $"<p>No {title}.</p>" | _ -> xs |> List.map (fun x -> $"<li>{e x}</li>") |> String.concat "" |> sprintf "<ul>%s</ul>"
         let profile = node["containmentProfile"]
-        let shown (value: string) = if value = "" then "not recorded" else value
 
         let receipts =
             match steps with
@@ -143,6 +145,8 @@ module WebExecutions =
                   $"<section id=\"execution\" class=\"forma-section\" aria-label=\"Execution\"><h2>{e id}</h2>"
                   $"""<p class="forma-cluster">{lozenge (str node "state") (str node "state")} <span>role <strong>{e (str node "role")}</strong></span></p>"""
                   blocked
+                  warnings
+                  verdict
                   $"""<dl><dt>Actor</dt><dd>{e (str actor "id")} ({e (str actor "kind")})</dd><dt>Execution host</dt><dd>{e (if host = "" then "not reported" else host)}</dd><dt>Baseline</dt><dd><code>{e (shown (str node "baselineRevision"))}</code></dd><dt>Candidate</dt><dd><code>{e (shown (str node "candidateRevision"))}</code></dd><dt>Evaluator</dt><dd><code>{e (shown (str node["evaluator"] "fingerprint"))}</code></dd><dt>Verification</dt><dd>{e (shown (str node["verification"] "outcome"))}</dd><dt>Containment</dt><dd>{e (str node "containment")} (source: {e (match str profile "source" with "" -> "no host report" | s -> s)})</dd></dl></section>"""
                   "<section id=\"receipts\" class=\"forma-section\" aria-label=\"Step receipts\"><h3>Step receipts</h3>"
                   receipts

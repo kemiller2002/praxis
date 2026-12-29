@@ -96,7 +96,9 @@ module LocalWorkerProcessTests =
         { Executable = executable; ExecutableDigest = "sha256:" + (SHA256.HashData binary |> Convert.ToHexString).ToLowerInvariant()
           Arguments = prefix @ [ "--local-worker-fixture"; mode ] @ arguments
           WorkingDirectory = Path.GetFullPath(Path.GetTempPath()); Environment = Map.empty; Input = "typed packet fixture"
-          TimeoutMilliseconds = 3000; MaxOutputBytes = 65536 }
+          // Generous: a freshly started process can stall on a busy machine. A
+          // test about the timeout sets its own short limit.
+          TimeoutMilliseconds = 30000; MaxOutputBytes = 65536 }
     // Synthetic fixture identity deliberately does not qualify OS incarnation observation.
     let private run candidate callback cancellation =
         LocalWorkerProcess.runWithIdentityObservation (fun child -> Ok(sprintf "fixture-pid:%d/nonce:%s" child.Id (Guid.NewGuid().ToString("N")))) candidate callback cancellation

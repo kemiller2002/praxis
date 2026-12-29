@@ -184,7 +184,24 @@ Dispatches run in order and stop at the first refusal. Exit `0` means every
 member completed natively; `3` means refused (the message names the failing
 check); `2` means invalid arguments. `praxis local status --host-config FILE
 --dispatch ID` shows the dispatch and integration journals. The worker's child
-execution is closed with the integrated candidate. Merge or push the target
+execution is closed with the integrated candidate. Completion is refused, after
+integration, while an open execution of a member, or the worker's child
+execution, declares an evaluator whose newest verdict on the **integrated
+commit** is not a pass. A pass recorded before dispatch judged another commit and
+does not count. Judge the integrated commit in a separate verification execution
+of the same work item (for the child, the coordinator's item), then run the same
+dispatch again:
+
+```bash
+./praxis execution start --work-item WI-A --role verification \
+  --evaluator KIND=PATH --evaluator-command CMD --baseline <integrated commit> --worktree
+./praxis execution evaluate <verification execution>
+```
+
+Do not abandon the worker's child execution to get past a refusal: the dispatch
+cannot finish without it. If the verdict on the child changes while the
+dispatch completes, the child stays open, with a `WARN` and
+`workerExecutionOpen` in the report. Merge or push the target
 branch with your normal review process; the runtime never touches your
 checked-out branch or working tree.
 

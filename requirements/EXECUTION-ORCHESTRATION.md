@@ -444,9 +444,9 @@ that covers it.
 | PRX-EXEC-001 | Implemented | `ExecutionRole` has the five roles plus administration. Tested. | - |
 | PRX-EXEC-002 | Partial | Capability sets come from a local copy of Ordo's `RoleAuthority.defaultFor`, not from the governing authority. | PRAXIS-FND-01 |
 | PRX-EXEC-003 | Implemented | Role and effective capabilities are persisted in the envelope. Tested. | - |
-| PRX-EXEC-004 | Implemented | Verification prohibits implementation changes. Tested. | - |
+| PRX-EXEC-004 | Implemented | Verification prohibits implementation changes, and its verdict supports the implementer's completion. Tested. | - |
 | PRX-EXEC-005 | Implemented | `execution launch` and `execution start --launch` run the repository-configured launcher for the role. Tested. | PRAXIS-EXEC-03 |
-| PRX-EXEC-006 | Implemented | `--human-only TRANSITION`; legal actions refuse it to non-human actors. Tested. | - |
+| PRX-EXEC-006 | Implemented | `--human-only TRANSITION`; legal actions refuse it to non-human actors. A start refuses a name that is not a transition. Tested. | - |
 | PRX-EXEC-010 | Implemented | `ros.json` `execution.worktree.required` makes `execution start` create the worktree for listed roles. Tested. | PRAXIS-EXEC-03 |
 | PRX-EXEC-011 | Implemented | Workspace ID, branch, path, baseline and candidate are in the envelope. Tested. | - |
 | PRX-EXEC-012 | Implemented | A worktree is `semantic-only`, never a sandbox. Tested. | - |
@@ -458,7 +458,7 @@ that covers it.
 | PRX-EXEC-023 | Implemented | A mismatch blocks `step.start` and completion. Tested. | - |
 | PRX-EXEC-024 | Implemented | Every appended ledger entry carries actor, role, workspace revision and evaluator fingerprint. Tested. | PRAXIS-EXEC-02 |
 | PRX-EXEC-025 | Implemented | `events.jsonl` is append-only. Tested. | - |
-| PRX-EXEC-026 | Implemented | `work complete` refuses while a bound execution has a mismatched or unknown receipt or a failed or stale verification. Tested. | PRAXIS-EXEC-01 |
+| PRX-EXEC-026 | Implemented | `work complete` refuses while a bound execution has a mismatched or unknown receipt, or declares an evaluator whose newest verdict on the candidate commit is not a pass. Fallback reconciliation and `praxis local run` apply the same verdict rule. Tested. | PRAXIS-EXEC-01 |
 | PRX-EXEC-030 | Implemented | `work begin` (also under remote execution and `plan execute-group`), `work continue` and fallback reconciliation bind a durable envelope sharing the telemetry execution ID. Tested. | PRAXIS-EXEC-01 |
 | PRX-EXEC-031 | Implemented | All envelope fields are present. Tested. | - |
 | PRX-EXEC-032 | Implemented | Provider, model and runtime are actor attributes, separate from the role. | - |
@@ -511,8 +511,8 @@ that covers it.
 | PRX-VER-010 | Partial | The evaluator closure comes from `--evaluator` flags, not Ordo policy. | PRAXIS-FND-02 |
 | PRX-VER-011 | Implemented | sha256 closure fingerprint, byte-identical to Ordo. Tested. | - |
 | PRX-VER-012 | Implemented | All closure kinds. Tested. | - |
-| PRX-VER-013 | Implemented | The verdict carries the fingerprint. Tested. | - |
-| PRX-VER-014 | Implemented | A stale verdict is invalidated, also for a new candidate. Tested. | - |
+| PRX-VER-013 | Implemented | The verdict carries the fingerprint; a verdict by the same evaluator counts for completion whichever execution of the work item recorded it, and completion records that execution. Tested. | - |
+| PRX-VER-014 | Implemented | A stale verdict is invalidated, also for a new candidate, and does not support completion; nor does a verdict that names no candidate. Tested. | - |
 | PRX-VER-015 | Implemented | `evaluator-changed` is distinct from `failed`. Tested. | - |
 | PRX-SEC-001 | Implemented | A host supplies `praxis.containment-evidence/1`; policy binds roles to required restrictions. Tested. | PRAXIS-EXEC-04 |
 | PRX-SEC-002 | Implemented | Containment is recorded separately from capabilities. Tested. | - |

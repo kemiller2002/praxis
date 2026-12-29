@@ -550,6 +550,32 @@ module ExecutionJson =
               Evidence = items "evidence" node |> List.choose (fun x -> match x with :? JsonValue as v -> (match v.TryGetValue<string>() with | true, s -> Some s | _ -> None) | _ -> None)
               At = optionalText "at" node |> Option.bind (parseTime >> Result.toOption) |> Option.defaultValue DateTimeOffset.MinValue })
 
+    /// A verdict as its ledger holds it: the record and its place in the
+    /// repository's recorded order.
+    let ledgerVerdict (v: LedgerVerdict) : JsonNode =
+        let node = verification v.Record
+        v.Sequence |> Option.iter (fun order -> node["sequence"] <- JsonValue.Create order)
+        node
+
+    /// `None` for an entry that is not understood. An entry from before the
+    /// order was kept has no `sequence`; one that is there but is not a
+    /// positive whole number is never read as "no number".
+    let readLedgerVerdict (node: JsonNode) : LedgerVerdict option =
+        let sequence =
+            match node with
+            | :? JsonObject as o when o.ContainsKey "sequence" ->
+                match o["sequence"] with
+                | :? JsonValue as v ->
+                    match v.TryGetValue<int64>() with
+                    | true, order when order > 0L -> Some(Some order)
+                    | _ -> None
+                | _ -> None
+            | _ -> Some None
+
+        match sequence, readVerification node with
+        | Some order, Some record -> Some { Sequence = order; Record = record }
+        | _ -> None
+
     let attribution (a: EntryAttribution) : JsonNode =
         obj
             [ "actor", obj [ "id", str a.ActorId; "kind", str a.ActorKind ]
@@ -675,4 +701,20 @@ module ExecutionJson =
         node["divergence"] <- arr (s.Observation.Divergence |> List.map str)
         node["launcher"] <- (s.Observation.Launcher |> Option.map (fun l -> obj [ "id", str l.Id; "command", str l.Command ]) |> Option.toObj)
         node["legalActions"] <- legalActions s.LegalActions
+
+        // The verdict completion rests on, and the execution that recorded
+        // it; present only when a declared evaluator has one.
+        match LegalActions.countedVerdict s.Envelope s.Observation with
+        | None -> ()
+        | Some(execution, verdict) ->
+            let counted = ledgerVerdict verdict :?> JsonObject
+            counted.Remove "entry" |> ignore
+            counted["execution"] <- str execution
+            node["completionVerdict"] <- counted
+
+        // Present only when there is something to warn about.
+        match ExecutionWarnings.protection s.Envelope with
+        | [] -> ()
+        | warnings -> node["warnings"] <- arr (warnings |> List.map str)
+
         node

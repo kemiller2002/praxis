@@ -410,6 +410,11 @@
 | WI-0129 | Group main CI per ref, never per commit (Conditor CIP-001, R7-REM-004) | complete |  | medium |
 | WI-0130 | No test checks the assurance label on provenance identity | complete |  | medium |
 | WI-0131 | Refuse cross-site changes and unsafe versions, and report damaged state | complete |  | medium |
+| WI-0132 | Require the evaluator's current pass before completion | complete |  | medium |
+| WI-0133 | Run evaluators on Windows, and give advice that ends | complete |  | medium |
+| WI-0134 | Use only the shell inside a Git for Windows installation | complete |  | medium |
+| WI-0135 | Find the shell of Git for Windows 2.56 and say why an evaluation cannot run | complete |  | medium |
+| WI-0136 | Keep the reason for an unavailable evaluator out of the command line code | complete |  | medium |
 | WI-ACTIVE | Active item | abandoned |  | medium |
 | WI-READY | Ready item | abandoned |  | medium |
 | WI-UPSTREAM-SYNC-20261001 | Add elapsed-time upstream synchronization policy and drift reporting | complete | governance, git, agents | high |

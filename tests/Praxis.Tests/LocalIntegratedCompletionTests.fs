@@ -37,7 +37,8 @@ module LocalIntegratedCompletionTests =
               CandidateEvidence = fun _ _ -> Ok evidence
               Evidence = { Observe = fun _ -> EvidencePathObservation.Present }
               QualityGate = fun _ _ -> Ok()
-              CheckpointGuard = fun _ -> Ok() }
+              CheckpointGuard = (fun _ -> Ok())
+              VerdictGuard = fun _ _ -> Ok() }
         test ports journal native evidence head swaps clock enabled)
 
     let tests =

@@ -113,7 +113,11 @@ module ExecutionBindingCommands =
             | WorkGate.Resume ->
                 items
                 |> List.fold (fun acc item -> acc |> Result.bind (fun () -> ExecutionBinding.preflightResume ports who item (optionValue "--rebind-reason" arguments) |> Result.map ignore)) (Ok())
-            | WorkGate.Complete -> items |> List.fold (fun acc item -> acc |> Result.bind (fun () -> ExecutionBinding.preflightComplete ports who item)) (Ok())
+            | WorkGate.Complete ->
+                for e in items |> List.collect (ExecutionBinding.forWorkItem ports) |> List.filter (fun e -> not (ExecutionState.isTerminal e.State)) do
+                    ExecutionWarnings.protection e |> List.iter (eprintfn "WARN execution %s: %s" e.ExecutionId)
+
+                items |> List.fold (fun acc item -> acc |> Result.bind (fun () -> ExecutionBinding.preflightComplete ports who item)) (Ok())
             | WorkGate.Block
             | WorkGate.Abandon -> Ok()
 

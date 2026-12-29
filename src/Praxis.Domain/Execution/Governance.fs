@@ -236,6 +236,12 @@ module EvaluationOutcome =
         | EvaluationOutcome.Failed(fp, _) -> fp = current.Fingerprint
         | _ -> false
 
+    /// Why the evaluator could not judge at all.
+    let whyUnavailable outcome =
+        match outcome with
+        | EvaluationOutcome.EvaluatorUnavailable why -> Some why
+        | _ -> None
+
     let toWire outcome =
         match outcome with
         | EvaluationOutcome.Passed _ -> "passed"
@@ -486,10 +492,27 @@ module MutationBoundary =
     let private projections (items: BoundaryProjection list) : Ordo.Core.MutationBoundary.PhysicalProjection list =
         items |> List.choose (fun p -> scopeOf p.Scope |> Option.map (fun s -> { Scope = s; Patterns = p.Patterns }))
 
+    /// The path Git reports for a relative reference written another way
+    /// (`./tests/gate.sh`, `tests//gate.sh`). The pinned Ordo compares
+    /// references as text, so without this such a reference protects nothing.
+    /// A rooted reference, or one that leaves the repository, is kept as is.
+    let private gitPath (reference: string) =
+        let segments =
+            reference.Replace('\\', '/').Split '/'
+            |> Array.fold
+                (fun held segment ->
+                    match segment, held with
+                    | ("" | "."), _ -> held
+                    | "..", last :: rest when last <> ".." -> rest
+                    | _ -> segment :: held)
+                []
+
+        if reference.StartsWith '/' || segments.IsEmpty then reference else segments |> List.rev |> String.concat "/"
+
     let private toOrdo (boundary: MutationBoundary) : Ordo.Core.MutationBoundary.MutationBoundary =
         { Scopes = boundary.Scopes |> List.choose scopeOf
           Projections = projections boundary.Projections
-          EvaluatorReferences = boundary.EvaluatorReferences }
+          EvaluatorReferences = boundary.EvaluatorReferences |> List.map gitPath }
 
     let private ofOrdo (boundary: Ordo.Core.MutationBoundary.MutationBoundary) : MutationBoundary =
         { Scopes = boundary.Scopes |> List.map scopeName
@@ -502,6 +525,12 @@ module MutationBoundary =
         | Ordo.Core.MutationBoundary.WithinBoundary scope -> MutationClass.Within(scopeName scope)
         | Ordo.Core.MutationBoundary.OutsideBoundary -> MutationClass.Outside
         | Ordo.Core.MutationBoundary.EvaluatorAuthorityMutation -> MutationClass.EvaluatorAuthority
+
+    /// Whether the boundary makes the file a reference names writable.
+    let admits (boundary: MutationBoundary) (reference: string) =
+        match classify boundary (gitPath reference) with
+        | MutationClass.Within _ -> true
+        | _ -> false
 
     /// Out-of-bound mutations become explicit effects; explanations are kept
     /// and change nothing (ORD-EXEC-123/124).
@@ -775,12 +804,7 @@ module ExecutionEnvelope =
     let create executionId workItem actor authority baseline boundary (evaluator: EvaluatorIdentity option) startedAt =
         let refs = evaluator |> Option.map (fun e -> e.Inputs |> List.map _.Reference) |> Option.defaultValue []
 
-        let admitted =
-            refs
-            |> List.filter (fun r ->
-                match MutationBoundary.classify { boundary with EvaluatorReferences = [] } r with
-                | MutationClass.Within _ -> true
-                | _ -> false)
+        let admitted = refs |> List.filter (MutationBoundary.admits { boundary with EvaluatorReferences = [] })
 
         if String.IsNullOrWhiteSpace baseline then
             Error "an execution needs a baseline revision"
@@ -1042,12 +1066,245 @@ module ExecutionPolicy =
     let requiresWorktree role (policy: ExecutionPolicy) = policy.WorktreeRequired.Contains role
     let requiredRestrictions role (policy: ExecutionPolicy) = policy.RequiredRestrictions |> Map.tryFind role |> Option.defaultValue []
 
+/// The commit a completion is about: what the execution's workspace has
+/// checked out, or the commit a local dispatch integrated the work into.
+[<RequireQualifiedAccess>]
+type CompletionCandidate =
+    | WorkspaceHead
+    | IntegratedCommit of commit: string
+
+/// One recorded evaluation. `Sequence` is its place in the repository's
+/// recorded order; a verdict from before that order was kept has none.
+type LedgerVerdict =
+    { Sequence: int64 option
+      Record: VerificationRecord }
+
+/// What one execution's ledger says about evaluation. `Envelope` is `None`
+/// when the envelope cannot be read, so whose work it judged is unknown.
+type VerdictSource =
+    { ExecutionId: string
+      Envelope: ExecutionEnvelope option
+      Records: Result<LedgerVerdict list, string> }
+
+/// The verdict that decides whether an execution may complete.
+[<RequireQualifiedAccess>]
+type VerdictStanding =
+    /// The newest verdict on the candidate commit, passing or not.
+    | Counted of execution: string * LedgerVerdict
+    /// Only a verdict on another commit, or on none, is recorded.
+    | OnAnotherCommit of execution: string * VerificationRecord
+    /// The commit was judged by another version of the declared evaluator.
+    | ByAnotherVersion of execution: string
+    /// The only pass on the commit belongs to an abandoned execution.
+    | Withdrawn of execution: string
+    /// A record that may hold a newer verdict cannot be read.
+    | Unreadable of execution: string * why: string
+    | Missing
+
+/// Which recorded verdict speaks for a commit. A verdict is about a commit,
+/// so it counts whichever execution of the work item recorded it: a separate
+/// verification execution may judge what an implementer produced.
+[<RequireQualifiedAccess>]
+module Verdicts =
+    let private isPass (record: VerificationRecord) =
+        match record.Outcome with
+        | EvaluationOutcome.Passed _ -> true
+        | _ -> false
+
+    /// Whether the record is by the evaluator and command this execution
+    /// declares, from an execution whose role may evaluate. What an unreadable
+    /// envelope would answer is not held against a verdict that does not pass.
+    let private applies (envelope: ExecutionEnvelope) (evaluator: EvaluatorIdentity) (source: VerdictSource) (record: VerificationRecord) =
+        let judgedBy =
+            match record.Outcome with
+            | EvaluationOutcome.Passed fp
+            | EvaluationOutcome.Failed(fp, _)
+            | EvaluationOutcome.EvaluatorChanged(fp, _, _) -> fp = evaluator.Fingerprint
+            | EvaluationOutcome.EvaluatorUnavailable _ -> true
+
+        judgedBy
+        && envelope.EvaluatorCommand |> Option.forall ((=) record.Command)
+        && source.Envelope
+           |> Option.forall (fun e -> e.Evaluator |> Option.map _.Fingerprint = Some evaluator.Fingerprint && RoleAuthority.allows Capability.InvokeEvaluator e.Authority)
+
+    /// Abandoning an execution withdraws its passes but not its failures:
+    /// otherwise abandoning would erase a failure.
+    let private withdrawn (source: VerdictSource) =
+        match source.Envelope |> Option.map _.State with
+        | Some(ExecutionState.Abandoned _)
+        | Some(ExecutionState.Failed _) -> true
+        | _ -> false
+
+    /// A ledger's verdicts with their place in the recorded order. Append
+    /// order decides within a ledger, so a verdict without a number follows
+    /// the ones before it. Where no order was recorded at all, the time the
+    /// recording host observed stands in for it.
+    let private ordered (records: LedgerVerdict list) =
+        records
+        |> List.scan (fun (reached, _) verdict -> max reached (verdict.Sequence |> Option.defaultValue 0L), Some verdict) (0L, None)
+        |> List.choose (fun (reached, verdict) ->
+            verdict |> Option.map (fun v -> (reached, (if reached = 0L then v.Record.At else DateTimeOffset.MinValue)), v))
+
+    /// The verdict that decides on `commit`, over every ledger that may hold
+    /// one. On a tie, a verdict that does not pass outweighs one that does.
+    let standing (envelope: ExecutionEnvelope) (evaluator: EvaluatorIdentity) (commit: string) (sources: VerdictSource list) =
+        let relevant =
+            sources
+            |> List.collect (fun source ->
+                match source.Records with
+                | Error _ -> []
+                | Ok records ->
+                    ordered records
+                    |> List.filter (fun (_, v) -> applies envelope evaluator source v.Record)
+                    |> List.map (fun (order, v) -> source, order, v))
+
+        // A verdict that does not pass and names no commit may be about this one.
+        let onCommit =
+            relevant |> List.filter (fun (_, _, v) -> v.Record.Candidate = Some commit || (v.Record.Candidate.IsNone && not (isPass v.Record)))
+
+        let counts (source, _, v) = not (isPass v.Record) || (source.Envelope.IsSome && not (withdrawn source))
+
+        let newest =
+            onCommit
+            |> List.filter counts
+            |> List.groupBy (fun (source, _, _) -> source.ExecutionId)
+            |> List.map (snd >> List.last)
+            |> List.sortBy (fun (_, order, v) -> order, not (isPass v.Record))
+            |> List.tryLast
+
+        let unreadable =
+            sources
+            |> List.tryPick (fun source ->
+                match source.Records with
+                | Error why when source.Envelope |> Option.forall (fun e -> e.Evaluator |> Option.map _.Fingerprint = Some evaluator.Fingerprint) -> Some(source.ExecutionId, why)
+                | _ -> None)
+
+        match unreadable, newest with
+        | Some found, _ -> VerdictStanding.Unreadable found
+        | None, Some(source, _, v) -> VerdictStanding.Counted(source.ExecutionId, v)
+        | None, None ->
+            match onCommit |> List.tryFind (fun (source, _, _) -> withdrawn source), relevant |> List.sortBy (fun (_, order, _) -> order) |> List.tryLast with
+            | Some(source, _, _), _ -> VerdictStanding.Withdrawn source.ExecutionId
+            | None, Some(source, _, v) when v.Record.Candidate <> Some commit -> VerdictStanding.OnAnotherCommit(source.ExecutionId, v.Record)
+            | _ ->
+                // The same files with other content. Which side is current is not
+                // known here; only this execution's own evaluation can tell.
+                let files (e: EvaluatorIdentity) = e.Inputs |> List.map (fun i -> i.Kind, i.Reference) |> List.sort
+
+                sources
+                |> List.tryFindBack (fun source ->
+                    match source.Envelope |> Option.bind _.Evaluator, source.Records with
+                    | Some other, Ok records ->
+                        other.Fingerprint <> evaluator.Fingerprint && files other = files evaluator && records |> List.exists (fun v -> v.Record.Candidate = Some commit)
+                    | _ -> false)
+                |> Option.map (fun source -> VerdictStanding.ByAnotherVersion source.ExecutionId)
+                |> Option.defaultValue VerdictStanding.Missing
+
+    /// The commands that record the verdict in a verification execution of its
+    /// own, on `commit` in a worktree of its own.
+    let separately (envelope: ExecutionEnvelope) (commit: string) =
+        let quoted (value: string) =
+            if value |> Seq.forall (fun c -> Char.IsAsciiLetterOrDigit c || "-_./:=#".Contains c) then value else "'" + value.Replace("'", "'\\''") + "'"
+
+        let closure = envelope.Evaluator |> Option.map _.Inputs |> Option.defaultValue [] |> List.map (fun i -> " --evaluator " + quoted (i.Kind + "=" + i.Reference)) |> String.concat ""
+        let command = envelope.EvaluatorCommand |> Option.map quoted |> Option.defaultValue "CMD"
+
+        $"praxis execution start --work-item {quoted envelope.WorkItem} --role verification{closure} --evaluator-command {command} --baseline {commit} --worktree, then praxis execution evaluate with the new execution ID"
+
+    /// Why the execution cannot record its own verdict, if it cannot.
+    let private incapable (envelope: ExecutionEnvelope) =
+        if envelope.EvaluatorCommand.IsNone then
+            Some("this execution has no evaluator command, so it cannot record a verdict itself", "--evaluator-command CMD")
+        elif not (RoleAuthority.allows Capability.InvokeEvaluator envelope.Authority) then
+            Some($"role {ExecutionRole.toWire envelope.Authority.Role} may not invoke the evaluator", "a role that may")
+        else
+            None
+
+    /// What to know at the start about an evaluator this execution declares
+    /// but cannot run.
+    let startWarning (envelope: ExecutionEnvelope) =
+        match envelope.Evaluator, incapable envelope with
+        | Some _, Some(why, remedy) ->
+            let commit = "COMMIT"
+            Some $"{why}; before it can complete, record a pass on the commit it completes with in a separate verification execution ({separately envelope commit}), or start again with {remedy}"
+        | _ -> None
+
+    /// Why the declared evaluator does not support completion with this
+    /// commit: anything but a pass as the newest verdict on it. Each reason
+    /// says what to do next.
+    let blockers (envelope: ExecutionEnvelope) (evaluator: EvaluatorIdentity) (candidate: CompletionCandidate) (head: string option) (sources: VerdictSource list) =
+        let short (sha: string) = if sha.Length > 12 then sha.Substring(0, 12) else sha
+        let abandoning execution = $"praxis execution transition {execution} --action abandon --reason TEXT"
+
+        // A dispatch cannot finish once the worker's own execution is abandoned.
+        let abandon =
+            match candidate with
+            | CompletionCandidate.IntegratedCommit _ -> $"abandon this execution, unless it is the worker's own ({abandoning envelope.ExecutionId})"
+            | CompletionCandidate.WorkspaceHead -> $"abandon this execution ({abandoning envelope.ExecutionId})"
+
+        let subject =
+            match candidate with
+            | CompletionCandidate.IntegratedCommit commit -> Some("the integrated commit", commit)
+            | CompletionCandidate.WorkspaceHead -> head |> Option.map (fun commit -> "the workspace HEAD", commit)
+
+        /// Own evaluation judges the workspace HEAD, so it cannot speak for an
+        /// integrated commit.
+        let record commit =
+            match incapable envelope, candidate with
+            | Some(why, remedy), _ -> $"{why}; record one in a separate verification execution ({separately envelope commit}), or, as a last resort, {abandon} and start again with {remedy}"
+            | None, CompletionCandidate.IntegratedCommit _ -> $"record one in a separate verification execution ({separately envelope commit}) and run the same dispatch again"
+            | None, CompletionCandidate.WorkspaceHead -> $"run praxis execution evaluate {envelope.ExecutionId}"
+
+        match subject with
+        | None ->
+            [ $"the workspace HEAD cannot be read, so no verdict can be shown to be about the current commit; make git rev-parse HEAD work in the workspace again and retry, or, if the workspace is gone, {abandon} and start again" ]
+        | Some(name, commit) ->
+            let by execution = if execution = envelope.ExecutionId then "" else $" (recorded by execution {execution})"
+
+            // A verifier in a worktree of its own stays on the commit it judged,
+            // so it stays open, and blocks its item, after another has passed.
+            let superseded execution =
+                let verifier =
+                    sources |> List.exists (fun s -> s.ExecutionId = execution && s.Envelope |> Option.exists (fun e -> e.Authority.Role = ExecutionRole.Verification && not (ExecutionState.isTerminal e.State)))
+
+                match candidate with
+                | CompletionCandidate.WorkspaceHead when verifier ->
+                    $"; once a corrected commit is judged by another execution, abandon the verification execution that failed ({abandoning execution}): left open, it blocks work complete"
+                | _ -> ""
+
+            match standing envelope evaluator commit sources with
+            | VerdictStanding.Counted(execution, verdict) ->
+                match verdict.Record.Outcome with
+                | EvaluationOutcome.Passed _ -> []
+                | EvaluationOutcome.Failed(_, reason) ->
+                    match candidate with
+                    | CompletionCandidate.WorkspaceHead -> [ $"""verification failed: {reason}{by execution}; correct the work and commit it; then {record "COMMIT"}{superseded execution}""" ]
+                    | CompletionCandidate.IntegratedCommit _ ->
+                        [ $"verification failed on {name} {short commit}: {reason}{by execution}; dispatch corrected work, or, if the failure was not about the work, {record commit}" ]
+                | EvaluationOutcome.EvaluatorChanged _ ->
+                    [ $"verification is stale or its evaluator changed{by execution}; restore the evaluator and evaluate again, or, if the change is intended, {abandon} and start again{superseded execution}" ]
+                | EvaluationOutcome.EvaluatorUnavailable reason -> [ $"the evaluator could not be run: {reason}{by execution}; correct that, then {record commit}{superseded execution}" ]
+            | VerdictStanding.ByAnotherVersion execution ->
+                [ $"no verdict by the evaluator this execution declares is recorded on {name} {short commit}; execution {execution} judged it with a different version of the evaluator; {record commit}. Only if that again finds a different version, the evaluator files changed after this execution started: restore them, or, if the change is intended, {abandon} and start again with the current evaluator" ]
+            | VerdictStanding.OnAnotherCommit(execution, { Candidate = Some judged }) ->
+                [ $"verification judged candidate {short judged}, not {name} {short commit}; evaluate again{by execution}: {record commit}" ]
+            | VerdictStanding.OnAnotherCommit(execution, _) -> [ $"the verdict does not name the commit it judged{by execution}; {record commit}" ]
+            | VerdictStanding.Withdrawn execution -> [ $"the only pass on {name} {short commit} was recorded by execution {execution}, which was abandoned, so it does not count; {record commit}" ]
+            | VerdictStanding.Unreadable(execution, why) ->
+                [ $"the ledger of execution {execution} cannot be read and may hold a newer verdict ({why}); restore .ros/executions/{execution} from Git, then try again; if it was never committed, keep a copy of .ros/executions/{execution}/events.jsonl elsewhere, correct or remove only the lines that cannot be read, and evaluate {short commit} again, so that a verdict newer than anything lost decides" ]
+            | VerdictStanding.Missing -> [ $"no verdict is recorded for the declared evaluator on {name} {short commit}; {record commit}" ]
+
 /// Everything observed about an execution besides its envelope: the input
 /// of the one legal-action computation.
 type ExecutionObservation =
     { Steps: StepView list
       Effects: ScopeEffect list
+      /// The last evaluation this execution recorded itself.
       Verification: VerificationRecord option
+      /// Every ledger that may hold a verdict on its work; read only for an
+      /// execution that declares an evaluator.
+      Verdicts: VerdictSource list
+      Candidate: CompletionCandidate
       Uncommitted: bool
       Head: string option
       Divergence: string list
@@ -1060,6 +1317,8 @@ module ExecutionObservation =
         { Steps = []
           Effects = []
           Verification = None
+          Verdicts = []
+          Candidate = CompletionCandidate.WorkspaceHead
           Uncommitted = false
           Head = None
           Divergence = []
@@ -1088,6 +1347,40 @@ type ExecutionSnapshot =
 module LegalActions =
     let private short (sha: string) = if sha.Length > 12 then sha.Substring(0, 12) else sha
 
+    let private commitOf (observed: ExecutionObservation) =
+        match observed.Candidate with
+        | CompletionCandidate.IntegratedCommit commit -> Some commit
+        | CompletionCandidate.WorkspaceHead -> observed.Head
+
+    /// The ledgers that may hold a verdict; an observation of this execution
+    /// alone holds its own last one.
+    let private sources (envelope: ExecutionEnvelope) (observed: ExecutionObservation) =
+        if observed.Verdicts |> List.exists (fun source -> source.ExecutionId = envelope.ExecutionId) then
+            observed.Verdicts
+        else
+            { ExecutionId = envelope.ExecutionId
+              Envelope = Some envelope
+              Records = Ok(observed.Verification |> Option.map (fun record -> { Sequence = None; Record = record }) |> Option.toList) }
+            :: observed.Verdicts
+
+    /// The verdict that decides on completion and the execution that recorded
+    /// it, passing or not; `None` when no evaluator is declared.
+    let countedVerdict (envelope: ExecutionEnvelope) (observed: ExecutionObservation) =
+        match envelope.Evaluator, commitOf observed with
+        | Some evaluator, Some commit ->
+            match Verdicts.standing envelope evaluator commit (sources envelope observed) with
+            | VerdictStanding.Counted(execution, verdict) -> Some(execution, verdict)
+            | _ -> None
+        | _ -> None
+
+    /// Why the declared evaluator does not support completion. An execution
+    /// that declares no evaluator needs no verdict. Shared by every route that
+    /// completes.
+    let verdictBlockers (envelope: ExecutionEnvelope) (observed: ExecutionObservation) =
+        match envelope.Evaluator with
+        | None -> []
+        | Some evaluator -> Verdicts.blockers envelope evaluator observed.Candidate observed.Head (sources envelope observed)
+
     /// What recorded receipts and verification say about completion
     /// (PRX-EXEC-026): the reasons completion may not rely on an agent's
     /// claim. Shared by `execution.complete` and `work complete`.
@@ -1098,12 +1391,9 @@ module LegalActions =
               yield "unknown effects require reconciliation"
           if not observed.Effects.IsEmpty then
               yield "out-of-boundary mutations are unresolved"
-          match envelope.Evaluator, observed.Verification with
-          | Some current, Some v when not (EvaluationOutcome.isCurrent current v.Outcome) -> yield "verification is stale or its evaluator changed"
-          | Some _, Some { Outcome = EvaluationOutcome.Failed(_, reason) } -> yield "verification failed: " + reason
-          | _ -> ()
-          match observed.Verification |> Option.bind _.Candidate, observed.Head with
-          | Some judged, Some head when judged <> head ->
+          yield! verdictBlockers envelope observed
+          match envelope.Evaluator, observed.Verification |> Option.bind _.Candidate, observed.Head with
+          | None, Some judged, Some head when judged <> head ->
               yield $"verification judged candidate {short judged}, not the workspace HEAD {short head}; evaluate again"
           | _ -> () ]
 
@@ -1217,3 +1507,17 @@ module LegalActions =
                 Verification = record
                 Uncommitted = uncommitted }
             actorKind
+
+/// What an operator should know about an execution that is allowed but does
+/// not do what its declaration suggests. Warnings refuse nothing.
+[<RequireQualifiedAccess>]
+module ExecutionWarnings =
+    /// Human-only names that match no transition, as older executions may
+    /// carry; new ones are refused at the start.
+    let protection (envelope: ExecutionEnvelope) =
+        match TransitionNames.unknown envelope.HumanOnlyTransitions with
+        | [] -> []
+        | names -> [ TransitionNames.warning names ]
+
+    /// A declared evaluator that this execution cannot run itself.
+    let atStart (envelope: ExecutionEnvelope) = Verdicts.startWarning envelope |> Option.toList

@@ -263,6 +263,14 @@ module LocalRuntimeCliTests =
 
     let private tip pilot = GitFixture.git pilot.Clone [ "rev-parse"; target ]
 
+    /// An explicit execution of an item that declares README.md as its gate.
+    let private evaluatorExecution pilot item role command extra =
+        PraxisCli.run pilot.Clone (Some coordinator)
+            ([ "execution"; "start"; "--work-item"; item; "--role"; role; "--evaluator"; "gate-code=README.md"; "--evaluator-command"; command; "--json" ] @ extra)
+        |> ok |> fun started -> text started.Json["executionId"]
+
+    let private evaluate pilot id = PraxisCli.run pilot.Clone (Some coordinator) [ "execution"; "evaluate"; id ]
+
     let tests =
         [ t "coordinator delegates two workers whose independently checked candidates integrate and complete natively" (fun () ->
               withPilot (fun pilot ->
@@ -290,6 +298,49 @@ module LocalRuntimeCliTests =
                       Assert.equal (Some candidate) closed.CandidateRevision
                   // The controller's own working tree was never used for staging.
                   Assert.isTrue (not (File.Exists(Path.Combine(pilot.Clone, "src", "b.txt")))) "staging touched the controller checkout"))
+          t "a member's pass recorded before dispatch does not count for the integrated commit it never saw" (fun () ->
+              withPilot (fun pilot ->
+                  let command = "test ! -e src/a.txt"
+                  let member' = evaluatorExecution pilot "WI-A" "implementation" command [ "--parent"; execution pilot "WI-A" ]
+                  evaluate pilot member' |> ok |> ignore
+                  let delegation = delegated pilot "A" []
+                  let refused = dispatch pilot delegation
+                  Assert.equal 3 refused.ExitCode
+                  Assert.isTrue (refused.Error.Contains member' && refused.Error.Contains "integrated commit" && not (refused.Error.Contains "workspace HEAD")) refused.Error
+                  Assert.equal "active" (state pilot "WI-A")
+                  // Judged on the integrated commit the same command fails, and that refuses too.
+                  let check = evaluatorExecution pilot "WI-A" "verification" command [ "--parent"; execution pilot "WI-A"; "--baseline"; tip pilot; "--worktree" ]
+                  Assert.equal 3 (evaluate pilot check).ExitCode
+                  let failed = dispatch pilot delegation
+                  Assert.equal 3 failed.ExitCode
+                  Assert.isTrue (failed.Error.Contains "verification failed" && failed.Error.Contains check) failed.Error))
+          t "an evaluator that needs the work is satisfied by a separate verification of the integrated commit, for a member and for the worker" (fun () ->
+              withPilot (fun pilot ->
+                  let command = "git show HEAD:src/a.txt"
+                  let member' = evaluatorExecution pilot "WI-A" "implementation" command [ "--parent"; execution pilot "WI-A" ]
+                  // The worker's own execution declares the evaluator too.
+                  let load id = ExecutionStore.loadEnvelope pilot.Clone id |> function Ok envelope -> envelope | Error error -> failwith error
+                  let own = child pilot "worker-a"
+                  ExecutionStore.saveEnvelope pilot.Clone { load own with Evaluator = (load member').Evaluator; EvaluatorCommand = Some command }
+                  let delegation = delegated pilot "A" []
+                  let refused = dispatch pilot delegation
+                  Assert.equal 3 refused.ExitCode
+                  Assert.isTrue (refused.Error.Contains "no verdict is recorded" && refused.Error.Contains("--baseline " + tip pilot)) refused.Error
+                  let verify item parent =
+                      evaluate pilot (evaluatorExecution pilot item "verification" command [ "--parent"; parent; "--baseline"; tip pilot; "--worktree" ]) |> ok |> ignore
+                  verify "WI-A" (execution pilot "WI-A")
+                  // The worker's execution belongs to the coordinator's item and
+                  // still has no verdict; nothing completes until it has.
+                  let worker = dispatch pilot delegation
+                  Assert.equal 3 worker.ExitCode
+                  Assert.isTrue (worker.Error.Contains own && not (worker.Error.Contains member') && worker.Error.Contains "integrated commit" && not (worker.Error.Contains "workspace HEAD")) worker.Error
+                  Assert.equal "active" (state pilot "WI-A")
+                  verify "WI-COORD" (execution pilot "WI-COORD")
+                  let resumed = dispatch pilot delegation |> ok
+                  Assert.equal "complete" (state pilot "WI-A")
+                  Assert.isTrue (isNull (JsonNode.Parse resumed.Output).[0].["workerExecutionOpen"]) resumed.Output
+                  Assert.equal Praxis.Domain.Execution.ExecutionState.Completed (load own).State
+                  Assert.equal (Some(tip pilot)) (load own).CandidateRevision))
           t "completion interrupted after integration and telemetry finalization resumes without a second update" (fun () ->
               withPilot (fun pilot ->
                   let edit (change: JsonNode -> unit) =

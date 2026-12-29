@@ -36,9 +36,10 @@ module ExecutionContracts =
         | Ok contract ->
             let roleName = Ordo.Core.ExecutionRole.ExecutionRole.toWire contract.Role
 
-            match ExecutionRole.tryParse roleName with
-            | None -> Error $"this host cannot run role '{roleName}'"
-            | Some role ->
+            match ExecutionRole.tryParse roleName, TransitionNames.unknown contract.HumanOnly with
+            | None, _ -> Error $"this host cannot run role '{roleName}'"
+            | _, (_ :: _ as names) -> Error("the execution contract is invalid: " + TransitionNames.refusal names)
+            | Some role, [] ->
                 let scope = Ordo.Core.MutationBoundary.SemanticScope.toWire
 
                 Ok

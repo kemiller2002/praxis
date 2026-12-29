@@ -30,7 +30,9 @@ type LocalRunStage = Dispatched | Resumed
 
 type LocalRunReport =
     { DispatchId: string; Stage: LocalRunStage; TargetRef: string; TargetCommit: string
-      CompletedMembers: string list; WorkerWorktree: string option }
+      CompletedMembers: string list; WorkerWorktree: string option
+      /// Why the worker's own execution was left open; empty when it closed.
+      WorkerExecutionOpen: string list }
 
 /// Production composition of the portable host, concrete validators, Git
 /// staging and the native completion effect. Authority is the signed host
@@ -252,7 +254,19 @@ module FileLocalRuntime =
                   CandidateEvidence = fun snapshot plan -> FileLocalGitCandidates.candidateEvidence git root configuration.CompletionEvidence snapshot plan cancellation
                   Evidence = FileLocalGitCandidates.evidenceRepository git root request.TargetRef cancellation
                   QualityGate = policy.QualityGate
-                  CheckpointGuard = policy.CheckpointGuard }
+                  CheckpointGuard = policy.CheckpointGuard
+                  // The worker's own execution closes with this dispatch too, and
+                  // a completed dispatch cannot be run again, so it is asked here.
+                  VerdictGuard = fun members integrated ->
+                    let ports, candidate = FileExecutionPorts.createSerialized root, CompletionCandidate.IntegratedCommit integrated
+                    let worker =
+                        match ports.Store.Load request.Packet.ChildExecutionId with
+                        | Ok child when child.State = ExecutionState.Active ->
+                            ExecutionBinding.verdictBlockers ports child candidate |> List.map (fun reason -> $"execution {child.ExecutionId}: {reason}")
+                        | _ -> []
+                    match ExecutionBinding.withoutVerdict ports candidate members @ worker with
+                    | [] -> Ok()
+                    | reasons -> Error("completion is not supported by a current verdict: " + String.concat " | " reasons) }
             let acceptance : LocalWorkerAcceptanceBindings =
                 { EvidenceRoot = configuration.EvidenceRoot; IntegrationJournalRoot = configuration.IntegrationRoot
                   EvidenceAccess = configuration.FileAccess
@@ -264,7 +278,10 @@ module FileLocalRuntime =
 
     /// Mirror completed members into their execution envelopes under the
     /// lifecycle lease, as the standalone completion command does, and close
-    /// the worker's own child execution with the integrated candidate.
+    /// the worker's own child execution with the integrated candidate. A child
+    /// that declares an evaluator closes only with a verdict on that candidate.
+    /// The verdict guard asked before the members completed; if the verdict
+    /// changed since, the child stays open and the reasons are returned.
     let private mirrorCompleted root (actor: Actor) (packet: LocalWorkerPacket) (target: string) =
         ExecutionLifecycleLease.within root (fun () ->
             let ports = FileExecutionPorts.createLocked root
@@ -275,12 +292,18 @@ module FileLocalRuntime =
             for item in packet.Members do ExecutionBinding.mirror ports requester item.WorkItemId "work.complete" ExecutionState.Completed None |> ignore
             match ports.Store.Load packet.ChildExecutionId with
             | Ok child when child.State = ExecutionState.Active ->
+              let integrated = CompletionCandidate.IntegratedCommit target
+              match ExecutionBinding.verdictBlockers ports child integrated with
+              | _ :: _ as reasons -> reasons
+              | [] ->
+                let verdict = [ "verdictExecution", ExecutionBinding.verdictExecution ports child integrated ] |> List.filter (snd >> Option.isSome)
                 ports.Store.Save { child with State = ExecutionState.Completed; CandidateRevision = Some target }
                 ports.Store.AppendRecord child.ExecutionId "transition"
-                    [ "transition", Some "execution.complete"; "state", Some(ExecutionState.toWire ExecutionState.Completed)
-                      "reason", Some("worker output integrated by local dispatch " + packet.DispatchId)
-                      "actor", Some requester.Actor.Id; "actorKind", Some requester.Actor.Kind; "candidate", Some target ]
-            | _ -> ())
+                    ([ "transition", Some "execution.complete"; "state", Some(ExecutionState.toWire ExecutionState.Completed)
+                       "reason", Some("worker output integrated by local dispatch " + packet.DispatchId)
+                       "actor", Some requester.Actor.Id; "actorKind", Some requester.Actor.Kind; "candidate", Some target ] @ verdict)
+                []
+            | _ -> [])
 
     let private dispatchPhase (configuration: LocalHostConfiguration) dispatchId =
         FileLocalDispatchJournal.create configuration.RepositoryRoot configuration.JournalRoot
@@ -326,7 +349,8 @@ module FileLocalRuntime =
                             |> Result.bind (fun target ->
                                 mirrorCompleted configuration.RepositoryRoot actor packet target
                                 |> Result.mapError (fun error -> "native completion succeeded but execution envelopes were not mirrored: " + error)
-                                |> Result.map (fun () ->
+                                |> Result.map (fun open' ->
                                     { DispatchId = packet.DispatchId; Stage = stage; TargetRef = request.TargetRef; TargetCommit = target
-                                      CompletedMembers = members; WorkerWorktree = worktrees |> Seq.tryHead })))))
+                                      CompletedMembers = members; WorkerWorktree = worktrees |> Seq.tryHead
+                                      WorkerExecutionOpen = open' })))))
         finally cleanup ()

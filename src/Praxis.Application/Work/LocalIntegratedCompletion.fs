@@ -16,7 +16,9 @@ type LocalIntegratedCompletionPorts =
       CandidateEvidence: LocalSubmissionInspection -> LocalIntegrationPlan -> Result<Map<string, WorkEvidence list>, string>
       Evidence: WorkEvidenceRepository
       QualityGate: string -> WorkEvidence list -> Result<unit, string>
-      CheckpointGuard: string list -> Result<unit, string> }
+      CheckpointGuard: string list -> Result<unit, string>
+      /// Whether the members' declared evaluators passed on the integrated commit.
+      VerdictGuard: string list -> string -> Result<unit, string> }
 
 /// Ephemeral planning output only. It cannot authorize a later write or replace
 /// native telemetry finalization, journal recovery, quality or checkpoint gates.
@@ -122,7 +124,9 @@ module LocalIntegratedCompletion =
                                             snapshot.Packet snapshot.Result integration.CandidateCommit |> Result.bind (fun verified ->
                                         ports.CandidateEvidence snapshot integration |> Result.bind (fun evidence ->
                                             ports.ObserveNative() |> Result.bind (fun observed ->
-                                                ports.CheckpointGuard (snapshot.Packet.Members |> List.map _.WorkItemId) |> Result.bind (fun () ->
+                                                ports.CheckpointGuard (snapshot.Packet.Members |> List.map _.WorkItemId)
+                                                |> Result.bind (fun () -> ports.VerdictGuard (snapshot.Packet.Members |> List.map _.WorkItemId) integration.CandidateCommit)
+                                                |> Result.bind (fun () ->
                                                     nativePlan ports snapshot journal observed evidence |> Result.bind (fun planned ->
                                                         // Every slow observer/gate precedes final state, target
                                                         // and authority reads. Still not a reusable approval.

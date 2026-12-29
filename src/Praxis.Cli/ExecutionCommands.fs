@@ -24,6 +24,7 @@ module ExecutionCommands =
 
     let private hasFlag name (arguments: string list) = List.contains name arguments
     let private print (node: JsonNode) = printfn "%s" (node.ToJsonString ExecutionJson.options)
+    let private warn warnings = warnings |> List.iter (eprintfn "WARN %s")
 
     let private exitWith (result: Result<int, ExecutionFailure>) =
         match result with
@@ -86,8 +87,7 @@ module ExecutionCommands =
                   Parent = optionValue "--parent" arguments
                   ContainmentEvidence = optionValue "--containment-evidence" arguments }
             |> Result.bind (fun envelope ->
-                if hasFlag "--json" arguments then
-                    print (ExecutionJson.envelope envelope)
+                if hasFlag "--json" arguments then print (ExecutionJson.envelope envelope)
                 else
                     printfn "work item:   %s" envelope.WorkItem
                     printfn "execution:   %s" envelope.ExecutionId
@@ -98,22 +98,22 @@ module ExecutionCommands =
                     printfn "role:        %s" (ExecutionRole.toWire contract.Role)
                     printfn "containment: %s%s" (Containment.toWire envelope.Containment) (if Containment.isSecuritySandbox envelope.Containment then "" else " (not a security sandbox)")
                     envelope.Evaluator |> Option.iter (fun e -> printfn "evaluator:   %s" e.Fingerprint)
+                warn (ExecutionWarnings.atStart envelope)
 
-                // The start is accepted first; only then is the role's
-                // launcher run (PRX-UI-025).
+                // The launcher runs only after the start is accepted (PRX-UI-025).
                 if hasFlag "--launch" arguments then
                     ExecutionService.launch ports requester actorKind envelope.ExecutionId false |> Result.map printLaunch
                 else
                     Ok 0)
 
     let private render (s: ExecutionSnapshot) (arguments: string list) =
-        if hasFlag "--json" arguments then
-            print (ExecutionJson.snapshot s)
+        if hasFlag "--json" arguments then print (ExecutionJson.snapshot s)
         else
             printfn "%s  %s  %s  %s" s.Envelope.ExecutionId (ExecutionRole.toWire s.Envelope.Authority.Role) (ExecutionState.toWire s.Envelope.State) s.Envelope.WorkItem
             s.Observation.Steps |> List.iter (fun v -> printfn "  step %-20s %A (attempts %d)" v.StepId v.Status v.Attempts)
             s.Observation.Effects |> List.iter (fun e -> printfn "  scope effect: %s (%A)" e.Resource e.Classification)
             s.Observation.Divergence |> List.iter (printfn "  divergence: %s")
+            LegalActions.countedVerdict s.Envelope s.Observation |> Option.iter (fun (execution, v) -> printfn "  verdict: %s on %s, recorded by execution %s" (EvaluationOutcome.toWire v.Record.Outcome) (v.Record.Candidate |> Option.defaultValue "an unnamed commit") execution)
 
         0
 
@@ -199,7 +199,7 @@ module ExecutionCommands =
 
     let private withExecution ports actorKind (arguments: string list) (f: ExecutionSnapshot -> string list -> Result<int, ExecutionFailure>) =
         match arguments with
-        | id :: rest when not (id.StartsWith "--") -> ExecutionService.snapshot ports actorKind id |> Result.bind (fun s -> f s rest)
+        | id :: rest when not (id.StartsWith "--") -> ExecutionService.snapshot ports actorKind id |> Result.bind (fun s -> warn (ExecutionWarnings.protection s.Envelope); f s rest)
         | _ -> Error(ExecutionFailure.Invalid "an execution id is required")
 
     let run (root: string) (actor: Actor) (arguments: string list) =
@@ -230,9 +230,8 @@ module ExecutionCommands =
                     ExecutionService.evaluate ports requester s (optionValue "--command" more) (optionValues "--evidence" more)
                     |> Result.map (fun record ->
                         printfn "evaluation: %s" (EvaluationOutcome.toWire record.Outcome)
-                        match record.Outcome with
-                        | EvaluationOutcome.Passed _ -> 0
-                        | _ -> 3))
+                        EvaluationOutcome.whyUnavailable record.Outcome |> Option.iter (eprintfn "%s")
+                        if record.Outcome.IsPassed then 0 else 3))
                 |> exitWith
             | "launch" :: rest -> on rest (fun s more -> ExecutionService.launch ports requester kind s.Envelope.ExecutionId (hasFlag "--dry-run" more) |> Result.map printLaunch) |> exitWith
             | "expand-scope" :: rest ->
