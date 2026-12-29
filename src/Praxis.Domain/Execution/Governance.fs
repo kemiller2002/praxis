@@ -236,6 +236,12 @@ module EvaluationOutcome =
         | EvaluationOutcome.Failed(fp, _) -> fp = current.Fingerprint
         | _ -> false
 
+    /// Why the evaluator could not judge at all.
+    let whyUnavailable outcome =
+        match outcome with
+        | EvaluationOutcome.EvaluatorUnavailable why -> Some why
+        | _ -> None
+
     let toWire outcome =
         match outcome with
         | EvaluationOutcome.Passed _ -> "passed"

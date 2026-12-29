@@ -414,6 +414,7 @@
 | WI-0133 | Run evaluators on Windows, and give advice that ends | complete |  | medium |
 | WI-0134 | Use only the shell inside a Git for Windows installation | complete |  | medium |
 | WI-0135 | Find the shell of Git for Windows 2.56 and say why an evaluation cannot run | complete |  | medium |
+| WI-0136 | Keep the reason for an unavailable evaluator out of the command line code | ready |  | medium |
 | WI-ACTIVE | Active item | abandoned |  | medium |
 | WI-READY | Ready item | abandoned |  | medium |
 | WI-UPSTREAM-SYNC-20261001 | Add elapsed-time upstream synchronization policy and drift reporting | complete | governance, git, agents | high |

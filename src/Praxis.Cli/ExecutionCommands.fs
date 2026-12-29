@@ -230,12 +230,8 @@ module ExecutionCommands =
                     ExecutionService.evaluate ports requester s (optionValue "--command" more) (optionValues "--evidence" more)
                     |> Result.map (fun record ->
                         printfn "evaluation: %s" (EvaluationOutcome.toWire record.Outcome)
-                        match record.Outcome with
-                        | EvaluationOutcome.Passed _ -> 0
-                        | EvaluationOutcome.EvaluatorUnavailable why ->
-                            eprintfn "%s" why
-                            3
-                        | _ -> 3))
+                        EvaluationOutcome.whyUnavailable record.Outcome |> Option.iter (eprintfn "%s")
+                        if record.Outcome.IsPassed then 0 else 3))
                 |> exitWith
             | "launch" :: rest -> on rest (fun s more -> ExecutionService.launch ports requester kind s.Envelope.ExecutionId (hasFlag "--dry-run" more) |> Result.map printLaunch) |> exitWith
             | "expand-scope" :: rest ->
