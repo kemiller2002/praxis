@@ -7841,10 +7841,10 @@
       "description": null,
       "tags": [],
       "priority": "medium",
-      "status": "ready",
+      "status": "complete",
       "attachments": [],
       "createdAt": "2026-12-29T15:00:06Z",
-      "updatedAt": "2026-12-29T15:00:07Z",
+      "updatedAt": "2026-12-29T15:00:17Z",
       "createdBy": "unknown",
       "createdByActor": {
         "kind": "agent",
